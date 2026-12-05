@@ -29,7 +29,9 @@ jobs:
         run: npm run test:unit
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # Pinned. ubuntu-latest moved to 26.04, where Playwright 1.60 cannot install
+    # Chromium. Lift the pin with the Playwright upgrade that supports it.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
