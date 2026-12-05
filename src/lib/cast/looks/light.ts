@@ -6,8 +6,8 @@
  * The dictionary makes it "a variant of the fire sigil" that "manifests as light
  * rather than ordinary flame or heat", so its material is fire with everything
  * but the emission taken away. It keeps fire's full emission and drops fire's
- * flicker, and like fire it is unbanded. Weight is the table's minimum, since
- * light has no body to accelerate.
+ * flicker. Weight is the table's minimum, since light has no body to
+ * accelerate.
  */
 
 import type { LookRow } from './look.js';
@@ -19,7 +19,6 @@ const GOLD = [244, 214, 118] as const;
 export const LIGHT_LOOKS: LookRow = {
 	material: {
 		emissive: 1,
-		bands: 0,
 		garnishDensity: 0.45,
 		flicker: 0.12,
 		undulation: 0.3,

@@ -1,29 +1,31 @@
 /**
- * @file The vortex cell: R-05's circulation, performed as a swirl-dominant flow
- * with a hollow eye.
+ * @file The vortex cell: R-05's circulation, and R-21's spun column. One
+ * funnel, and never a count of anything.
  *
  * | beat      | the cell                                                        |
  * | --------- | --------------------------------------------------------------- |
  * | charge    | nothing. R-01 lets only the ambient medium manifest here.        |
  * | strike    | the funnel is thrown up past where it settles, and spins up.     |
- * | body      | it stands and turns, dense on the wall and fed from the floor.   |
- * | release   | it commits: lets go of the floor, stretches taller and thinner.   |
+ * | body      | it turns, writhes as one rope and walks the seal on its foot.    |
+ * | release   | the feed has stopped and the turn winds down. It stretches tall. |
  * | afterglow | it unwinds, widening and losing its wall as it goes.             |
  *
- * Strength arrives as one number — the height the score asked for — and it buys
+ * Strength arrives as one number, the height the score asked for, and it buys
  * stature, tightness of foot and winding together, so a weak swirl is a flat
  * wide whirl and a strong one a tall tight column.
  *
- * The flare is the pinch run backwards. A column's boundary narrows with height;
- * a funnel's widens, which is the same `narrow` term negative. The eye stays
- * open because birth is on the wall and the ring attractor pushes matter back
- * out of the exact center (R-16's hollow, the substrate's own law).
+ * The cell asks for a funnel and for an uneven feed, and the flow does the
+ * rest. The wall turns faster at its narrow foot than at its wide crown, so
+ * whatever is uneven in the feed is wound into a helix as it climbs. That is
+ * what shows the turn. The seal's fold is not read: three signs and four turn
+ * the same whirl, at the strength their ink paid for (R-05).
  */
 
-import { burnAt, punchAt, shapeAt, shapeOf, type BeatShape } from './arc.js';
-import { hushed, reportOf } from './perform.js';
-import { SPAWN } from '../volume/flow.js';
-import { BOUNDARY_WANDER } from '../volume/tuning.js';
+import { burnAt, punchAt, shapeAt, shapeOf, unrestAt, type BeatShape } from './arc.js';
+import { feedLeft, hushed, reportOf } from './perform.js';
+import { createWhirlTerm } from '../field/whirl.js';
+import { MOUTH } from '../volume/emitter.js';
+import { wander } from '../volume/noise.js';
 import { mulberry32 } from '../rng.js';
 import { clamp } from '../../utils/geometry.js';
 import type { Cell, CellConstraint, CellContext, CellReport } from './cell.js';
@@ -54,7 +56,7 @@ const FLARE: BeatShape = {
 	afterglow: (t) => 1.25 + 0.5 * t
 };
 
-/** How much of the wall is in the air. */
+/** How much of the wall is fed, and how firmly it holds what rides it. */
 const PRESENCE: BeatShape = {
 	charge: () => 0,
 	strike: (t) => 0.5 + 0.5 * t,
@@ -63,70 +65,79 @@ const PRESENCE: BeatShape = {
 	afterglow: (t) => 0.55 * (1 - t)
 };
 
-/** Past the drive envelope a spun body still turns, slower. */
-const COAST = 0.4;
-
-/** A whirl's matter lives longer than its element's default, so it completes arcs. */
-const WHIRL_LIFE = 1.5;
-
-/**
- * A reach the holder's shell allows. R-18's ceiling caps how far the form may
- * spread, never how fast it turns, and a grip that is only half closed only half
- * caps it, so capture reads as a squeeze rather than as a snap.
- */
-function heldWithin(reach: number, held: CellConstraint | null): number {
-	if (!held || held.closed <= 0) {
-		return reach;
-	}
-	return reach + (Math.min(reach, held.radius) - reach) * clamp(held.closed);
-}
+const VORTEX = {
+	/** Past the drive envelope a spun body still turns, slower. */
+	coast: 0.4,
+	/**
+	 * Per second: how fast the turn takes up its drive, and how slowly it gives
+	 * it back. A spun body has to wind down.
+	 */
+	spinUp: 12,
+	windDown: 1.5,
+	/**
+	 * Share of the wall's own motion a birth joins it with. Thrown harder, a
+	 * heavy row leaves the wall on its own line and stands as separate ropes
+	 * instead of one turning spout.
+	 */
+	joins: 0.6,
+	/** How uneven the feed is around the foot. The flow winds it into the helix. */
+	streak: 0.94,
+	/** How fast the unevenness drifts around the foot, as a share of the wall's own turn. */
+	streakDrift: 0.7,
+	/** Seal units the crown leans off the axis per unit of height, at a perfect drawing. */
+	sway: 0.17,
+	/** Radians per second the bends travel at a full turn. */
+	swayRate: 2.1,
+	/** Seal units the foot walks off the centre of its opening, before its row's undulation scales it. */
+	walk: 0.2,
+	/** Share of its foot a funnel breathes by, for a row at full undulation. */
+	breath: 0.12,
+	/** Radians per second the walk wanders at, and per second it takes its stride up. */
+	walkRate: 0.9,
+	walkEase: 1.4,
+	/** Share of the funnel's height its births are spread over. */
+	mouthDepth: 0.14
+} as const;
 
 export function createVortexCell(track: Track<'vortex'>, ctx: CellContext): Cell {
 	const params = track.params;
 	const { channel } = ctx;
 	const rng = mulberry32(ctx.seed);
-	const lobePhase = rng() * Math.PI * 2;
+	const streakSeed = rng() * Math.PI * 2;
 	const swaySeed = rng() * Math.PI * 2;
-	const sense = Math.sign(params.spin) || 1;
+	const walkSeed = [rng(), rng(), rng(), rng()].map((unit) => unit * Math.PI * 2);
+	const lens = Math.max(1, ctx.focus);
 	const stature = clamp(params.height / 1.5);
-	const foot = params.footRadius * (1 + 0.34 * (1 - stature));
-	const crown = params.crownRadius * (1 + 0.55 * (1 - stature));
+	const foot = (params.footRadius * (1 + 0.34 * (1 - stature))) / lens;
+	const crown = (params.crownRadius * (1 + 0.55 * (1 - stature))) / lens;
 	// Radians per second on the wall. One phase, and everything reads it.
-	const omega = params.spin / Math.max(0.12, (foot + crown) / 2);
-	const arms = Math.round(clamp(params.symmetry ?? ctx.look.material.bands, 3, 6));
-	const pitch = sense * (1 + 0.7 * (1 - stature));
+	const omega = (params.spin * lens) / Math.max(0.12, (foot + crown) / 2);
+	const undulation = ctx.look.material.undulation;
+	const supple = 0.4 + undulation;
+	// Quality is form roughness and never magnitude: a sloppier seal's funnel
+	// sways further off its axis rather than turning slower.
+	const sway = VORTEX.sway * (1 + 2 * (1 - clamp(ctx.quality))) * supple;
+	// The foot walks only as far as its opening has room for, so the whole
+	// mouth stays on the part of the seal that emits.
+	const room = ctx.aperture.radius - foot * (1 + VORTEX.breath * undulation);
+	const walk = Math.max(0, Math.min(VORTEX.walk * supple, room));
 	let spinPhase = 0;
-	let swayPhase = swaySeed;
+	let swayPhase = 0;
+	let walkPhase = 0;
+	let stride = 0;
+	let turn = 0;
 	let held: CellConstraint | null = null;
 	const tip: Vec3 = { x: 0, y: 0, z: 0 };
+	const step = { x: 0, y: 0 };
 
-	const flow = channel.flow;
-	flow.spawn = SPAWN.swirl;
-	flow.lobePhase = lobePhase;
-	flow.footprint = foot;
-	// The flare: a negative narrow widens the boundary with height where a
-	// column's narrows it.
-	flow.narrow = -Math.max(0, crown / Math.max(foot, 1e-3) - 1);
-	// Firm enough to hold the flared wall. The pinch only acts outside the
-	// boundary, so it can never fill the eye; the ring attractor keeps that.
-	flow.pinchMul = 0.55;
-	flow.wander = BOUNDARY_WANDER * (0.6 + 0.5 * (1 - clamp(ctx.quality)));
-	// A whirl is coherent circulation: its own turbulence has to lose to the
-	// turn, or the churn scatters mass back into the eye and the funnel reads
-	// as a bonfire that happens to have angular momentum. Gusts halve for the
-	// same reason, or a wind funnel's own sway washes its arms out.
-	flow.turbMul = 0.35;
-	flow.gustMul = 0.45;
-	// The visible turn. The mass is born into `arms` and herded onto them, and
-	// the pattern advances on the same spin phase the wall moves by, trailing
-	// with height so the funnel reads wound the way it turns.
-	flow.arms = arms;
-	flow.armPitch = -pitch;
-	// A whirl is read from how far a parcel travels around it, so its matter has
-	// to live long enough to go round: short lives make a fountain of any field.
-	flow.lifeMul = WHIRL_LIFE;
-	// The wall the mass rides, between the foot and the crown.
-	flow.pool = (foot + crown) / 2;
+	const term = createWhirlTerm();
+	ctx.field.add(term);
+
+	const emitter = channel.emitter;
+	emitter.mouth = MOUTH.ring;
+	emitter.streak = VORTEX.streak;
+	emitter.throw = VORTEX.joins;
+	emitter.scatter = 0.3;
 
 	return {
 		update(frame) {
@@ -136,32 +147,46 @@ export function createVortexCell(track: Track<'vortex'>, ctx: CellContext): Cell
 			const seconds = frame.dtMs / 1000;
 			const punch = punchAt(frame);
 			const presence = shapeAt(PRESENCE, frame);
-			const turn = Math.max(frame.drive, COAST * presence);
+			const asked = Math.max(frame.drive, VORTEX.coast * presence);
+			const taking = asked > turn ? VORTEX.spinUp : VORTEX.windDown;
+			turn += (asked - turn) * (1 - Math.exp(-taking * seconds));
 			spinPhase += omega * turn * seconds;
-			swayPhase += 1.1 * turn * seconds;
+			swayPhase += VORTEX.swayRate * turn * seconds;
+			walkPhase += VORTEX.walkRate * turn * seconds;
+			// The funnel rises on the seal's centre and only then sets off.
+			stride += (unrestAt(frame) - stride) * (1 - Math.exp(-VORTEX.walkEase * seconds));
+			const height = params.height * shapeAt(STATURE, frame);
+			const breath = 1 + VORTEX.breath * Math.sin(swayPhase) * undulation;
 
-			const height = heldWithin(params.height * shapeAt(STATURE, frame), held);
-			const spread = heldWithin(crown * shapeAt(FLARE, frame), held);
-			flow.reach = Math.max(0.12, height);
-			flow.footprint = foot * (1 + 0.12 * Math.sin(swayPhase) * ctx.look.material.undulation);
-			flow.narrow = -Math.max(0, spread / Math.max(flow.footprint, 1e-3) - 1);
-			// The updraft carries matter up the wall; the swirl mouth reads it.
-			flow.speed = params.updraft * 1.25 * frame.drive;
-			flow.swirl = omega * turn * 1.9;
-			flow.armPhase = lobePhase + spinPhase;
-			flow.armGain = 2.3 * (0.35 + 0.65 * turn);
-			// The floor boundary layer, as the signed ring attractor: matter is
-			// drawn onto the wall at the foot and pushed back out of the eye.
-			flow.sink = params.feed * 1.9 * frame.drive;
-			flow.punch = punch;
-			flow.burn = burnAt(frame);
-			flow.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
-			flow.emission = Math.min(
-				0.92,
-				shapeOf(frame.emission, track.emission.gain) * presence + 0.45 * punch
-			);
+			term.spin = params.spin * lens * turn;
+			term.foot = foot * breath;
+			term.crown = crown * shapeAt(FLARE, frame);
+			term.height = height;
+			term.updraft = params.updraft * 1.25 * lens * turn;
+			term.feed = params.feed * turn;
+			term.spill = params.spill * turn;
+			term.sway = sway * height;
+			term.swayPhase = swaySeed + swayPhase;
+			// The foot wanders the seal and does not circle it.
+			wander(walkPhase, walkSeed, step);
+			term.footX = walk * stride * step.x;
+			term.footY = walk * stride * step.y;
+			term.strength = presence;
+
+			emitter.x = term.footX;
+			emitter.y = term.footY;
+			emitter.radius = term.foot;
+			emitter.width = 0.5 * term.foot;
+			emitter.depth = VORTEX.mouthDepth * height;
+			emitter.streakPhase = streakSeed + spinPhase * VORTEX.streakDrift;
+			emitter.punch = punch;
+			emitter.unrest = unrestAt(frame);
+			emitter.burn = burnAt(frame);
+			emitter.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
+			emitter.rate =
+				Math.min(0.92, shapeOf(frame.emission, track.emission.gain) * presence + 0.45 * punch) *
+				feedLeft(held);
 			tip.z = height;
-			channel.perform(frame.tMs);
 		},
 		bind(constraint) {
 			held = constraint;
@@ -169,20 +194,19 @@ export function createVortexCell(track: Track<'vortex'>, ctx: CellContext): Cell
 		report(): CellReport {
 			return reportOf(
 				channel,
-				clamp(flow.emission),
+				clamp(emitter.rate),
 				SEAL_ORIGIN,
 				{ ...tip },
 				{
-					foot: flow.footprint,
-					crown: flow.footprint * (1 - flow.narrow),
+					foot: term.foot,
+					crown: term.crown,
 					height: tip.z,
-					spin: spinPhase,
-					pitch,
-					arms
+					spin: spinPhase
 				}
 			);
 		},
 		dispose() {
+			term.strength = 0;
 			channel.reset();
 		}
 	};

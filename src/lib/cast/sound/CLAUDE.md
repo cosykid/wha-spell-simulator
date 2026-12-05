@@ -99,6 +99,12 @@ carries its own scatter. R-01's charge, which no track carries, is designed
 here as a swell over the charge beat. The row's grains are then drawn against
 the manifested layers.
 
+Ten kinds have no voice of their own yet. `VOICED_AS` in `layers.ts` hears each
+through the nearest kind that has one: a cloud, a wave and a spray as a
+spreading sheet, a rain as an inhale, a suspension and an orbit as a hum, a
+whirlpool as a whirl, and what is broken, thrown or thrust as a push. Their motion is still their own, so a crumble pulses once to a break and
+a volley once to a bolt, panned the way it flies.
+
 **Perform.** `performSoundScore(ctx, out, sound, clock)` schedules all of it in
 one pass into a dry bus and a room. Every source is given its own stop time. A
 cast left alone ends itself, and a hidden tab or a stalled frame loop cannot
@@ -172,9 +178,11 @@ Effect Lab are the two hosts that hear.
   row's material, the way the eight rows do.
 - **New sigil row:** add a file and one line in `VOICES`. Keying is by sigil id,
   so it takes precedence over the element row underneath it automatically.
-- **New kind:** a case in `motionFor` and a level in `LAYER_LEVEL` in
-  `layers.ts`, and `FULL_RATE` stops type-checking until the kind's rate is
-  named. The synth needs no change: every layer is the same graph.
+- **New kind:** a case in `motionFor`, and `FULL_RATE` and `VOICED_AS` in
+  `layers.ts` stop type-checking until the kind's rate and its voice are named.
+  A kind that should sound like nothing else also gets a `LayerKind` and a
+  level in `LAYER_LEVEL`. The synth needs no change: every layer is the same
+  graph.
 - **New grain kind:** a case in `performGrain`, and `PITCH_SCATTER` in
   `grains.ts` stops type-checking until it is scattered.
 - **Audition it:** `/tools/spell-effect-lab`, with its Sound checkbox on. Pick a

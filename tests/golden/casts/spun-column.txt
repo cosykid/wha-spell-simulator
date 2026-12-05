@@ -2,80 +2,105 @@ cast spun-column
 
 @0850ms beat=charge beatT=0.8673
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=21.7311 drive=1.0000
-  ink=0.0513 marks=157 born=157 parcels=290
-  at=(0.0972, -0.0432, 0.1003) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.7523 presence=0.2054 reach=1.5869 speed=0.2180
-  tracers pooled=25 bands=[105.3 0.0 0.0 0.0] rings=[0.0 27.2 78.2] grid=6f816910
+  ink=0.0898 marks=115 born=115 parcels=290
+  at=(-0.0105, 0.0052, 0.1048) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2056 cap=0.1000 crest=0.2330 inhale=0.7523 presence=0.3594 reach=1.5853 speed=0.1895 turn=0.1707
+  tracers settled=12 bands=[75.7 0.0 0.0 0.0] rings=[0.0 16.1 59.6] grid=74a29da4
   ceiling none
 track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
   ink=0.0000 marks=0 born=0 parcels=929
   at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
-  detail front=0.0000 reach=0.0000 speed=0.0000
-  tracers pooled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  detail breadth=0.0000 crest=0.0000 front=0.0000 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
   ceiling none
 track vortex-circulation kind=vortex look=body population=own emission=0.0000 drive=0.0000
   ink=0.0000 marks=0 born=0 parcels=1381
   at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
-  detail arms=6.0000 crown=0.5800 foot=0.3000 height=0.0000 pitch=-1.0000 reach=0.0000 speed=0.0000 spin=0.0000
-  tracers pooled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  detail breadth=0.0000 crest=0.0000 crown=0.6000 foot=0.3000 height=0.0000 reach=0.0000 speed=0.0000 spin=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
   ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
 
 @1100ms beat=strike beatT=0.3750
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=20.3055 drive=1.0000
-  ink=0.0395 marks=217 born=217 parcels=290
-  at=(0.0816, -0.0149, 0.0919) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.8313 presence=0.1580 reach=1.5937 speed=0.2472
-  tracers pooled=56 bands=[148.6 0.0 0.0 0.0] rings=[0.0 36.1 112.5] grid=fdcd573c
+  ink=0.0691 marks=158 born=158 parcels=290
+  at=(0.0149, 0.0806, 0.0985) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1824 cap=0.1000 crest=0.2408 inhale=0.8313 presence=0.2765 reach=1.5477 speed=0.2181 turn=0.1640
+  tracers settled=25 bands=[106.8 0.0 0.0 0.0] rings=[0.0 23.4 83.4] grid=b6562ee7
   ceiling none
 track burst kind=burst look=core population=own emission=562.7827 drive=0.8738
-  ink=0.9400 marks=236 born=236 parcels=929
-  at=(-0.0115, -0.0124, 0.0892) tip=(0.1337, 0.0000, 0.0040)
-  detail front=0.1337 reach=1.2188 speed=3.5648
-  tracers pooled=0 bands=[71.3 0.0 0.0 0.0] rings=[33.1 36.3 1.9] grid=6fba8536
+  ink=0.9400 marks=98 born=98 parcels=929
+  at=(-0.0031, 0.0236, 0.4554) tip=(0.1337, 0.0000, 0.0040)
+  detail breadth=0.2631 crest=0.9886 front=0.1337 reach=1.0952 speed=5.1897 turn=-0.1936
+  tracers settled=0 bands=[13.5 6.7 0.0 0.0] rings=[19.1 1.0 0.0] grid=ef7f8847
   ceiling none
-track vortex-circulation kind=vortex look=body population=own emission=14.0614 drive=0.9767
-  ink=0.2018 marks=77 born=77 parcels=1381
-  at=(0.0269, -0.0032, 0.6501) tip=(0.0000, 0.0000, 4.1646)
-  detail arms=6.0000 crown=0.4712 foot=0.3037 height=4.1646 pitch=-1.0000 reach=1.8751 speed=3.2920 spin=-0.5867
-  tracers pooled=0 bands=[9.4 9.0 2.4 0.2] rings=[16.7 4.3 0.0] grid=68676e9c
+track vortex-circulation kind=vortex look=body population=own emission=14.0614 drive=1.0000
+  ink=0.2018 marks=32 born=32 parcels=1381
+  at=(0.0377, 0.0142, 0.3398) tip=(0.0000, 0.0000, 4.1646)
+  detail breadth=0.2178 crest=0.6111 crown=0.5850 foot=0.1826 height=4.1646 reach=0.6396 speed=2.3118 spin=-0.2947 turn=-0.1613
+  tracers settled=0 bands=[5.2 0.2 0.0 0.0] rings=[5.5 0.0 0.0] grid=9fcee307
   ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
 
 @1600ms beat=body beatT=0.1974
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=17.1013 drive=1.0000
-  ink=0.0150 marks=266 born=266 parcels=290
-  at=(0.1068, 0.0972, 0.0590) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.5500 presence=0.0601 reach=1.5827 speed=0.2613
-  tracers pooled=143 bands=[176.3 0.0 0.0 0.0] rings=[0.0 36.5 139.8] grid=9d46bd6b
+  ink=0.0263 marks=194 born=194 parcels=290
+  at=(0.0308, 0.0671, 0.0684) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1596 cap=0.1000 crest=0.2308 inhale=0.5500 presence=0.1052 reach=1.5154 speed=0.2042 turn=0.1384
+  tracers settled=64 bands=[122.6 0.0 0.0 0.0] rings=[0.0 28.0 94.6] grid=65a2f6d7
   ceiling none
 track burst kind=burst look=core population=own emission=0.0000 drive=0.4396
-  ink=0.0000 marks=180 born=458 parcels=929
-  at=(0.0346, -0.1182, 0.0243) tip=(0.5530, 0.0000, 0.0166)
-  detail front=0.5530 reach=2.0791 speed=1.3370
-  tracers pooled=177 bands=[29.1 0.0 0.0 0.0] rings=[1.6 14.4 13.1] grid=de001bc3
+  ink=0.0000 marks=189 born=191 parcels=929
+  at=(-0.1175, 0.0216, 1.2623) tip=(0.5530, 0.0000, 0.0166)
+  detail breadth=0.5001 crest=3.8330 front=0.5530 reach=4.3403 speed=1.9742 turn=-0.2545
+  tracers settled=0 bands=[7.1 39.2 29.8 20.0] rings=[64.5 15.2 16.3] grid=eeca7b38
   ceiling none
-track vortex-circulation kind=vortex look=body population=own emission=62.4467 drive=0.8727
-  ink=0.5604 marks=294 born=304 parcels=1381
-  at=(0.0497, 0.0666, 0.8033) tip=(0.0000, 0.0000, 2.2819)
-  detail arms=6.0000 crown=0.5800 foot=0.3189 height=2.2819 pitch=-1.0000 reach=2.6984 speed=3.6153 spin=-2.7831
-  tracers pooled=2 bands=[60.6 84.2 30.2 10.5] rings=[13.6 64.4 107.4] grid=bf6b21ce
+track vortex-circulation kind=vortex look=body population=own emission=62.4467 drive=1.0000
+  ink=0.5604 marks=118 born=118 parcels=1381
+  at=(-0.2455, -0.0334, 0.9656) tip=(0.0000, 0.0000, 2.2819)
+  detail breadth=0.3180 crest=1.5308 crown=0.7200 foot=0.1977 height=2.2819 reach=1.5818 speed=2.0156 spin=-2.5351 turn=-0.2668
+  tracers settled=0 bands=[10.1 29.6 21.8 0.0] rings=[56.0 5.5 0.0] grid=ac143d22
   ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
 
 @2600ms beat=body beatT=0.8553
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=7.2621 drive=1.0000
-  ink=0.0064 marks=290 born=290 parcels=290
-  at=(0.0847, 0.0998, 0.0311) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.5500 presence=0.0255 reach=1.5680 speed=0.2355
-  tracers pooled=280 bands=[154.8 0.0 0.0 0.0] rings=[0.6 15.9 138.2] grid=1561f34b
+  ink=0.0112 marks=230 born=234 parcels=290
+  at=(0.0126, 0.0307, 0.0393) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1959 cap=0.1000 crest=0.2257 inhale=0.5500 presence=0.0447 reach=1.5256 speed=0.1732 turn=0.1013
+  tracers settled=175 bands=[112.8 0.0 0.0 0.0] rings=[0.0 15.7 97.1] grid=5e5d1a7d
   ceiling none
 track burst kind=burst look=core population=own emission=0.0000 drive=0.0143
-  ink=0.0000 marks=0 born=458 parcels=929
-  at=(0.0000, 0.0000, 0.0000) tip=(0.7786, 0.0000, 0.0234)
-  detail front=0.7786 reach=0.0000 speed=0.0000
-  tracers pooled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ink=0.0000 marks=3 born=191 parcels=929
+  at=(0.2482, 0.2084, 1.8307) tip=(0.7786, 0.0000, 0.0234)
+  detail breadth=0.3677 crest=0.0000 front=0.7786 reach=2.1194 speed=1.7049 turn=-0.3242
+  tracers settled=0 bands=[0.0 0.0 0.1 0.2] rings=[0.3 0.0 0.0] grid=725c3305
   ceiling none
-track vortex-circulation kind=vortex look=body population=own emission=109.8447 drive=0.6139
-  ink=0.9200 marks=783 born=1279 parcels=1381
-  at=(0.0194, 0.0142, 0.5779) tip=(0.0000, 0.0000, 2.5454)
-  detail arms=6.0000 crown=0.5800 foot=0.3322 height=2.5454 pitch=-1.0000 reach=2.3615 speed=2.8703 spin=-6.3445
-  tracers pooled=28 bands=[262.7 225.5 41.5 0.0] rings=[38.1 207.1 284.5] grid=9ccca13f
+track vortex-circulation kind=vortex look=body population=own emission=109.8447 drive=1.0000
+  ink=0.9200 marks=484 born=484 parcels=1381
+  at=(-0.1957, -0.0737, 1.1635) tip=(0.0000, 0.0000, 2.5454)
+  detail breadth=0.3427 crest=2.6213 crown=0.7200 foot=0.1780 height=2.5454 reach=2.7552 speed=1.5170 spin=-7.1796 turn=-0.2895
+  tracers settled=5 bands=[22.1 102.6 162.2 31.1] rings=[245.0 67.4 5.6] grid=9c13644a
   ceiling none
+residue stained=33 mark=3.7 heat=2.1 puffs=0 grid=e6a19fd7
+
+@3300ms beat=release beatT=0.6316
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=0.0000 drive=1.0000
+  ink=0.0000 marks=220 born=237 parcels=290
+  at=(0.0283, 0.0482, 0.0255) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2657 cap=0.1000 crest=0.1587 inhale=0.3605 presence=0.0000 reach=1.4706 speed=0.1620 turn=0.0984
+  tracers settled=206 bands=[86.8 0.0 0.0 0.0] rings=[0.0 6.4 80.4] grid=32a0352f
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=191 parcels=929
+  at=(0.0000, 0.0000, 0.0000) tip=(0.7868, 0.0000, 0.0236)
+  detail breadth=0.0000 crest=0.0000 front=0.7868 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track vortex-circulation kind=vortex look=body population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=573 born=579 parcels=1381
+  at=(0.0370, 0.1610, 1.2458) tip=(0.0000, 0.0000, 3.0461)
+  detail breadth=0.4883 crest=2.8971 crown=0.8337 foot=0.1609 height=3.0461 reach=3.0798 speed=0.9602 spin=-10.0091 turn=-0.2996
+  tracers settled=7 bands=[5.4 73.6 222.7 31.4] rings=[197.7 133.5 1.8] grid=cdc01f56
+  ceiling none
+residue stained=180 mark=15.8 heat=5.6 puffs=2 grid=2fb210a3

@@ -1,38 +1,49 @@
 /**
- * @file The cell contract. A parcel belonged to exactly one track; **a cell is
- * one track**, and what it performs is a choreography rather than a shape.
+ * @file The cell contract. A cell is one track, and what it performs is an
+ * intent rather than a shape or a motion.
  *
- * Since the volume rework a cell owns no geometry and no tracer loop. It
- * writes its channel's `TrackFlow` — which mouth its matter is born from,
- * where its form stands, the kind-shaped forces on top of the element's own
- * physics — and the shared substrate (`cast/volume/`) advects the tracers and
- * skins them as one merged body. An archetype is a mouth plus a flow, which is
- * why seven of them can read as one medium. See `docs/animation-volume.md`.
+ * A cell owns no geometry, no tracer loop and no forces. It authors two
+ * things. One is a term in the cast's one flow (`cast/field/`): where its
+ * sign family pushes. The other is its channel's emitter: where its matter is
+ * born and how much of it. The substrate (`cast/volume/`) then moves every
+ * tracer of every track in the sum of those terms, so two primitives drawn on
+ * one seal are one body. See `docs/animation-flow.md`.
  *
- * Four rules, inherited and unchanged:
+ * Four rules:
  *
- * - **A cell feels only its own track.** No cell reads another cell, the score,
- *   or the wall clock. Couplings arrive as a value: the stage applies the
- *   holder's constraint to a captured cell's declared bound.
+ * - **A cell reads only its own track.** No cell reads another cell, the
+ *   score, or the wall clock. What its matter meets in the air is the flow's
+ *   business, not the cell's. A declared coupling arrives as a value.
  * - **Deterministic replay.** `update` is a function of (track, ctx, frames so
- *   far). Seeded RNG only, from `ctx.seed`; `Math.random` and `Date.now` are
- *   banned below `stage/`.
- * - **Phase-locked patterning.** Anything a cell writes that patterns the mass
- *   is driven by the same phase the mass moves by. The skin is polygonized off
- *   the very tracers the flow advects, which is that rule taken as far as it
- *   goes.
+ *   far) and of the volume it is handed a gauge on. Seeded RNG only, from
+ *   `ctx.seed`. `Math.random` and `Date.now` are banned below `stage/`.
+ * - **Nothing is patterned by hand.** A cell may make its emission uneven and
+ *   let the flow wind that into a form. It may never sort matter into a
+ *   counted number of arms, lobes or streams: symmetry in a seal is syntax,
+ *   not anatomy.
  * - **Beats are visible.** Every cell states what it does in charge (nothing
  *   non-ambient manifests, R-01), strike (impulse), body (sustain, the one beat
  *   that stretches, R-02), release (commit) and afterglow (dissipate). A cell
  *   whose five beats look identical is a bug.
  *
  * @example
- * const cell = cellFor(track, { seed, look, quality, channel });
+ * const cell = cellFor(track, { seed, look, quality, channel, field, aperture, hardness, focus, gauge });
  */
 
 import type { Beat, ScoreTrack, Vec3 } from '../../types.js';
+import type { ApertureShape } from '../field/aperture.js';
+import type { FlowField } from '../field/field.js';
 import type { LookRow } from '../looks/look.js';
-import type { VolumeChannel } from '../volume/substrate.js';
+import type { VolumeChannel } from '../volume/channel.js';
+
+/** What the spell's own matter measures out to, whichever track emitted it. */
+export interface VolumeGauge {
+	/**
+	 * Fade-weighted tracers inside a sphere, seal space, that are no longer
+	 * crossing it faster than `catchSpeed` (R-18).
+	 */
+	massCaught(x: number, y: number, z: number, radius: number, catchSpeed: number): number;
+}
 
 /** What a cell is built with. Fixed for the life of the cell. */
 export interface CellContext {
@@ -42,8 +53,18 @@ export interface CellContext {
 	look: LookRow;
 	/** The seal's drawing quality, 0..1. Form roughness, never magnitude. */
 	quality: number;
-	/** This cell's own seat at the shared substrate. Its whole output surface. */
+	/** This cell's own seat at the shared substrate. Its matter is born here. */
 	channel: VolumeChannel;
+	/** The cast's one flow. A cell adds its term once and rewrites it every step. */
+	field: FlowField;
+	/** R-09's valve: the part of the seal the layer emits through. */
+	aperture: ApertureShape;
+	/** 0..1, how strictly that valve masks. */
+	hardness: number;
+	/** R-13's lens, one and up. Widths divide by it and speeds multiply. */
+	focus: number;
+	/** The shared volume's own measurements, for a ruling about a population (R-20). */
+	gauge: VolumeGauge;
 }
 
 /** One fixed step of the cast, as the cell sees it. */
@@ -62,33 +83,34 @@ export interface CellFrame {
 }
 
 /**
- * A ceiling a holder imposes on the cells the plan declared it captures. This is
- * the whole of a coupling: the stage reads it off the holder after every step and
- * hands it to each captured cell, which decides for itself what the ceiling means
- * for its own form. Neither cell ever sees the other.
+ * What a holder publishes to the cells the plan declared it captures. This is
+ * the whole of a coupling: the stage reads it off the holder after every step
+ * and hands it to each captured cell, which decides for itself what a closing
+ * grip means for its own feed. Neither cell ever sees the other.
  */
 export interface CellConstraint {
 	/** Seal space. Where the holder keeps what it holds. */
 	at: Vec3;
-	/** Seal units of shell around `at`. A captured form may not reach past it. */
+	/** Seal units of shell around `at`. */
 	radius: number;
-	/** 0..1, how closed the grip is. Zero holds nothing, so nothing is capped. */
+	/** 0..1, how closed the grip is. Zero holds nothing, so nothing is throttled. */
 	closed: number;
 }
 
 /**
  * What a cell reached, as plain numbers, and the whole of what the probe table
- * may read. The mass itself lives in the CPU tracers of the cell's channel
- * (`volume/tracers.ts`), which the cast golden tier digests beside this report.
+ * may read. `detail` carries both what the cell asked for and what its matter
+ * measured out to (`volume/census.ts`), so a probe can pin the outcome and not
+ * only the intent.
  */
 export interface CellReport {
 	/** How loudly this cell is painting, 0..1. Zero is silence, which R-01 requires. */
 	ink: number;
 	/** Where the mass stands: the seal-space centroid of the cell's live tracers. */
 	at: Vec3;
-	/** Where the form the cell declares is rooted, in seal space. */
+	/** Where the form the cell asks for is rooted, in seal space. */
 	from: Vec3;
-	/** The point that form reaches to, along its own axis. */
+	/** The point that form is asked to reach, along its own axis. */
 	tip: Vec3;
 	/** Live tracers, and every tracer this cell has ever spawned. */
 	marks: number;
@@ -112,10 +134,10 @@ export interface Cell {
 	 */
 	constraint?(): CellConstraint | null;
 	/**
-	 * Captured side of a coupling, optional. The stage hands over the holder's
-	 * ceiling after every step. A cell that does not implement this is never
-	 * capped, which is exactly what an uncaptured cell is, so adding a cell to the
-	 * stage never requires thinking about couplings at all.
+	 * Captured side of a coupling, optional. The stage hands over what the holder
+	 * published after every step. A cell that does not implement this is never
+	 * throttled, which is exactly what an uncaptured cell is, so adding a cell to
+	 * the stage never requires thinking about couplings at all.
 	 */
 	bind?(constraint: CellConstraint | null): void;
 }

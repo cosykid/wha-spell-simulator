@@ -26,7 +26,6 @@ const VOID_INK = [58, 62, 66] as const;
 export const INERT_LOOKS: LookRow = {
 	material: {
 		emissive: 0.02,
-		bands: 0,
 		garnishDensity: 0.1,
 		flicker: 0.08,
 		undulation: 0.2,

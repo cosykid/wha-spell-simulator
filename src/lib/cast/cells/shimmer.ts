@@ -5,9 +5,9 @@
  * | beat      | the medium                                                    |
  * | --------- | ------------------------------------------------------------- |
  * | charge    | draws inward onto the ring, gathering. Its own beat.           |
- * | strike    | blown back off the ring and dimmed as the spell takes over.    |
- * | body      | pooled and breathing, well under everything the seal manifests.|
- * | release   | drifting back out and thinning.                                |
+ * | strike    | thinned and dimmed as the spell takes over.                    |
+ * | body      | gathered and breathing, well under everything the seal makes.  |
+ * | release   | drifting and thinning.                                         |
  * | afterglow | returning to where it was before the cast, then gone.          |
  *
  * There is no charge gate here and there must not be: the charge is this cell's
@@ -17,13 +17,16 @@
  * weight is zero, so it can never merge into the manifestation it surrounds,
  * and the stage draws its tracers as a few large, faint granulated washes
  * (`volume/ambient.ts`). Pigment, not light, and it may never dominate a frame.
+ *
+ * Its term is the world's own weather, so anything else ambient feels it too.
+ * A pull on the same seal draws these washes in with everything it gathers,
+ * which is section 7's medium streaming to the seal.
  */
 
 import { burnAt, shapeAt, shapeOf, type BeatShape } from './arc.js';
 import { reportOf } from './perform.js';
-import { SPAWN } from '../volume/flow.js';
-import { BOUNDARY_WANDER } from '../volume/tuning.js';
-import { mulberry32 } from '../rng.js';
+import { createMediumTerm } from '../field/medium.js';
+import { MOUTH } from '../volume/emitter.js';
 import { clamp } from '../../utils/geometry.js';
 import type { Cell, CellContext, CellReport } from './cell.js';
 import type { Track, Vec3 } from '../../types.js';
@@ -57,65 +60,62 @@ const PRESENCE: BeatShape = {
  */
 const CAP = 0.1;
 
+/** The ring the medium gathers onto, and the annulus it is seeded through. */
+const MEDIUM = { ring: 0.95, inner: 0.5, span: 1.1 } as const;
+
 export function createShimmerCell(track: Track<'shimmer'>, ctx: CellContext): Cell {
 	const params = track.params;
 	const { channel } = ctx;
-	const rng = mulberry32(ctx.seed);
-	const lobePhase = rng() * Math.PI * 2;
 	// A sloppier seal stirs a slacker medium. Form roughness, never strength.
 	const density = clamp(ctx.look.material.garnishDensity) * clamp(ctx.quality);
 	let inhale = 0;
-	const tip: Vec3 = { x: 0, y: 0, z: 0 };
+	const tip: Vec3 = { x: 0, y: 0, z: params.ceiling };
 
-	const flow = channel.flow;
-	flow.spawn = SPAWN.medium;
-	flow.lobePhase = lobePhase;
-	flow.pinchMul = 0;
-	flow.turbMul = 0.35;
-	// The medium is thin whatever its element weighs: water's world drifts, it
-	// does not rain.
-	flow.weightMul = 0.12;
-	flow.wander = BOUNDARY_WANDER * 1.1;
-	flow.footprint = 1.35;
-	// The ring the medium gathers onto. An attractor at a radius, never a sink
-	// at a point: a medium that piles into the middle is a stain over the seal.
-	flow.pool = 0.95;
-	flow.ceiling = params.ceiling;
-	flow.reach = Math.max(0.3, params.ceiling * 2.2);
+	const term = createMediumTerm();
+	term.ring = MEDIUM.ring;
+	term.ceiling = params.ceiling;
+	term.wander = params.wander * 0.8;
+	ctx.field.add(term);
+
+	const emitter = channel.emitter;
+	emitter.mouth = MOUTH.medium;
+	emitter.radius = MEDIUM.inner;
+	emitter.width = MEDIUM.span;
+	emitter.depth = 0.45 * params.ceiling;
+	emitter.throw = 0.4;
+	emitter.scatter = 0.5;
 	// Washes only: the medium never deposits into the body it surrounds.
-	flow.deposit = 0;
+	emitter.deposit = 0;
 
 	return {
 		update(frame) {
 			inhale = shapeAt(INHALE, frame);
 			const presence = shapeAt(PRESENCE, frame);
-			flow.sink = params.drift * inhale;
-			flow.swirl = params.wander * 0.8;
-			flow.speed = params.drift * (0.5 + 0.5 * inhale);
-			flow.punch = 0;
-			flow.burn = burnAt(frame);
-			flow.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
-			flow.emission =
-				0.4 * shapeOf(frame.emission, track.emission.gain) * presence * (0.5 + 0.5 * density);
-			channel.perform(frame.tMs);
-			tip.z = params.ceiling;
+			term.draw = params.drift * inhale;
+			term.strength = 1;
+
+			emitter.burn = burnAt(frame);
+			emitter.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
+			emitter.rate =
+				0.7 * shapeOf(frame.emission, track.emission.gain) * presence * (0.5 + 0.5 * density);
 		},
 		report(): CellReport {
 			// Loudness is what the medium paints, not how many motes it runs: the
 			// washes are laid at a fraction of the substrate's own opacity.
 			return reportOf(
 				channel,
-				flow.emission * 0.25,
+				emitter.rate * 0.25,
 				SEAL_ORIGIN,
 				{ ...tip },
 				{
 					inhale,
-					presence: flow.emission,
+					presence: emitter.rate,
 					cap: CAP
 				}
 			);
 		},
 		dispose() {
+			term.strength = 0;
 			channel.reset();
 		}
 	};

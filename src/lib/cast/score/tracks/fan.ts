@@ -2,20 +2,22 @@
  * @file The fan tracks: plane-hugging radial flow (R-07), and R-13's deferred
  * vessel, which a fan still stands in for.
  *
- * R-08 lives here. A dispersion sign contributes to `(S, P, C, Gamma)` exactly
- * as a column does, so the two cannot be told apart in space. They are told
- * apart in **time**: a fan's drive carries the `leak` curve at a lower gain, so
- * dispersion reads as a long, low bleed where a column reads as a push.
+ * Columns turned out of the seal give the fold a negative convergence, and
+ * that is this: a sheet that pours along the paper. Its drive carries the
+ * `leak` curve at a lower gain, so it reads as a long, low bleed where a
+ * column reads as a push. A dispersion sign folds the same way (R-08), and
+ * since R-33 its ink is thrown as spray instead (`spray.ts`), so no fan runs
+ * for one.
  */
 
 import { aboveFloor, NEGLIGIBLE_INK, saturate } from './gain.js';
-import type { Population, Site, SpellPlan, Track } from '../../../types.js';
+import type { Footprint, Population, SpellPlan, Track } from '../../../types.js';
 
 export const FAN_TUNING = {
 	/** Dispersion magnitude at which a fan reads half as strong as it can get. */
-	halfDispersion: 4,
+	halfDispersion: 0.64,
 	/** The vessel's stir gets its own half-way point. */
-	halfSwirl: 6,
+	halfSwirl: 0.96,
 	/** Parcels per second at full strength. */
 	rate: 110,
 	/** Seal units per second at full strength. */
@@ -41,9 +43,8 @@ interface FanShape {
 	rate: number;
 	driveGain: number;
 	look: Track['look'];
-	/** The drawn dispersion ink behind this sheet, empty where none stands behind it. */
-	sites: Site[];
-	symmetry: number | null;
+	/** R-29. The layout that shapes a drawn pour. A routed fan has none. */
+	footprint?: Footprint;
 }
 
 /** One fan, with the R-08 timing every fan shares: emission over the body, drive that leaks. */
@@ -58,8 +59,8 @@ function fanTrack(shape: FanShape, population: Population): Track<'fan'> {
 			rise: FAN_TUNING.rise,
 			core: FAN_TUNING.core,
 			ceiling: FAN_TUNING.ceiling,
-			sites: shape.sites,
-			symmetry: shape.symmetry
+			squeeze: shape.footprint?.squeeze ?? 0,
+			squeezeAxis: shape.footprint?.axis ?? { x: 1, y: 0 }
 		},
 		// R-08's long body in emission terms: a fan trickles at a steady rate for
 		// the whole cast where a jet front-loads its push and a burst is one hump.
@@ -71,7 +72,8 @@ function fanTrack(shape: FanShape, population: Population): Track<'fan'> {
 
 /** R-07/R-08. Outward columns give `C < 0`, which is this: a radial fan that leaks. */
 export function dispersionFan(plan: SpellPlan, population: Population): Track<'fan'> | null {
-	if (plan.dispersion <= NEGLIGIBLE_INK) {
+	// R-33: what a dispersion sign pours is thrown as spray (`spray.ts`).
+	if (plan.dispersion <= NEGLIGIBLE_INK || plan.spray) {
 		return null;
 	}
 	const strength = saturate(plan.dispersion, FAN_TUNING.halfDispersion);
@@ -83,11 +85,7 @@ export function dispersionFan(plan: SpellPlan, population: Population): Track<'f
 			rate: FAN_TUNING.rate * strength,
 			driveGain: FAN_TUNING.leakGain,
 			look: 'body',
-			// The dispersion ink as drawn. R-07 also raises a fan out of outward
-			// column ink, and that arrangement stays under the plan's column sites,
-			// so this list is empty on a fan no dispersion sign asked for.
-			sites: plan.sites.dispersion,
-			symmetry: plan.symmetry
+			footprint: plan.footprint
 		},
 		population
 	);
@@ -111,11 +109,7 @@ export function vesselFan(plan: SpellPlan, population: Population): Track<'fan'>
 			swirl: Math.sign(vessel.stir) * FAN_TUNING.speed * strength,
 			rate: FAN_TUNING.rate * FAN_TUNING.routedRateScale * strength,
 			driveGain: FAN_TUNING.routedDriveGain,
-			look: 'body',
-			// A vessel is a contained orb, not an arrangement of chevrons, so the
-			// stand-in stirs no sites of its own.
-			sites: [],
-			symmetry: plan.symmetry
+			look: 'body'
 		},
 		population
 	);

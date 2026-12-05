@@ -102,6 +102,18 @@ export function aimVector(aggregate: ColumnAggregate): Vec3 {
 	};
 }
 
+/**
+ * R-31. Sine of the elevation under which an aim has no height to stand a
+ * column in. Such an aim runs as fronts across the paper instead.
+ */
+export const FLAT_AIM = 0.2;
+
+/** R-31. Whether an aim has the height to stand a column in. */
+export function standsUp(aim: Vec3): boolean {
+	const size = Math.hypot(aim.x, aim.y, aim.z);
+	return size > 1e-6 && aim.z >= FLAT_AIM * size;
+}
+
 /** R-07. Outward columns give `C < 0`, which is a plane-hugging radial fan. */
 export function dispersionScalar(aggregate: ColumnAggregate): number {
 	return Math.max(-aggregate.convergence, 0);

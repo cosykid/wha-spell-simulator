@@ -42,10 +42,12 @@ be kept in sync by hand.
   `../parser/signRotation.ts` rotates candidates into that frame and allows only
   +/- 15 degrees. A template drawn upright is unrecognizable at most ring positions.
 - Signs are orientation-bearing. A new sign needs `semantic.manifestation` **and**
-  a family row in `../compiler/plan/resolvePlan.ts`, or its ink only pays into the
-  burst budget and the plan tags it `unmodeled-<manifestation>`. `billowing`
-  and `repetition` sit in that state today; crush has an explicit power-only
-  row. Weave/Stretch has R-22's solid-deformation demonstration for stone and crystal. See
+  a family row in `../compiler/plan/families.ts`, or its ink only pays into the
+  burst budget and the plan tags it `unmodeled-<manifestation>`. All twelve
+  signs have a row today. Billowing, collection, float, crush and repetition
+  each resolve to a verb of their own (R-24 to R-28), and float is no longer
+  authored as `levitation`. Weave/Stretch has R-22's solid-deformation
+  demonstration for stone and crystal. See
   [`../compiler/CLAUDE.md`](../compiler/CLAUDE.md).
 - Unit tests read these files from disk. `tests/dictionaryFixtures.ts`
   `readRealDictionary()` parses the real JSON, so a template edit changes the
@@ -74,7 +76,7 @@ be kept in sync by hand.
    `recognitionRotationInvariant`. Sigils add `element`; signs add `semantic`.
 3. Add `svg/<id>.svg` and run `npm run normalize:svg` so thumbnails and the
    sample-maker overlay work.
-4. For a sign, add the `manifestation` row in `../compiler/plan/resolvePlan.ts`.
+4. For a sign, add the `manifestation` row in `../compiler/plan/families.ts`.
 5. Run `npm run test:unit`.
 
 Canonical glyph art comes from the Witch Hat Atelier wiki on telepedia. Trace

@@ -17,39 +17,22 @@
  */
 
 import * as THREE from 'three';
-import { compileScore, scoreTracks } from '../score/compileScore.js';
-import { lookRow } from '../looks/table.js';
-import { cellFor } from '../cells/registry.js';
-import { VolumeSubstrate } from '../volume/substrate.js';
-import { VolumeStage } from '../volume/volumeStage.js';
+import { compileScore } from '../score/compileScore.js';
+import { pageAround } from '../volume/page.js';
+import { VOLUME_ANTIALIAS, VolumeStage } from '../volume/volumeStage.js';
 import { PAINT_BURST, PAINT_EVERY } from '../volume/tuning.js';
-import {
-	advanceCells,
-	bindCouplings,
-	newStageClock,
-	type Performer,
-	type StageClock
-} from './frames.js';
+import { advanceCast, buildCast, disposeCast, type Cast } from './cast.js';
 import { aimPortalCamera, createPortalCamera } from './portalCamera.js';
 import { createSealRoot } from './sealRoot.js';
 import { createStageSurface, type StageSurface } from './surface.js';
-import { hashSeed } from '../rng.js';
 import { isCasting, type CastEngine, type CastRenderOptions } from '../engine.js';
-import { clamp } from '../../utils/geometry.js';
-import type { RingInfo, SpellIR, SpellScore } from '../../types.js';
+import type { RingInfo, SpellIR } from '../../types.js';
 
 export type { CastRenderOptions };
 
 export interface CastStageOptions {
 	/** Keep the last frame readable, for the scripted-clock path only. */
 	preserveDrawingBuffer?: boolean;
-}
-
-/** A cast in flight: the score being performed, who performs it, and how far in. */
-interface RunningCast {
-	score: SpellScore;
-	performers: Performer[];
-	clock: StageClock;
 }
 
 export class CastStage implements CastEngine {
@@ -72,10 +55,11 @@ export class CastStage implements CastEngine {
 	 * recompiles of one performance and a new cast is stamped afresh.
 	 */
 	#activatedAt: number | null = null;
-	#cast: RunningCast | null = null;
+	#cast: Cast | null = null;
 
 	constructor(canvas: HTMLCanvasElement, options: CastStageOptions = {}) {
 		this.#surface = createStageSurface(canvas, {
+			antialias: VOLUME_ANTIALIAS,
 			preserveDrawingBuffer: options.preserveDrawingBuffer,
 			// A restored context has no uploaded geometry, so rebuild the cast rather
 			// than trusting what the last one left behind.
@@ -106,18 +90,18 @@ export class CastStage implements CastEngine {
 			return;
 		}
 
-		const { score, performers, clock } = this.#castFor(spellIR);
+		const cast = this.#castFor(spellIR, ring);
 		const tMs = timestamp - (spellIR.activatedAt ?? 0);
 		// Before the strike there is nothing to advance, and past the afterglow the
 		// cast is over. Both are well defined and neither is a special case.
-		if (tMs < 0 || tMs > score.totalMs) {
+		if (tMs < 0 || tMs > cast.score.totalMs) {
 			this.#surface.clear();
 			return;
 		}
 
 		const canvas = this.#surface.canvas;
 		const pigment = this.#pigment;
-		// Aimed before the cells are advanced, because the paint at the end of the
+		// Aimed before the cast is advanced, because the paint at the end of the
 		// call billboards the ambient washes against the camera.
 		aimPortalCamera(this.#camera, {
 			canvas,
@@ -126,7 +110,7 @@ export class CastStage implements CastEngine {
 		});
 
 		let paints = 0;
-		advanceCells(score, performers, clock, tMs, (stepped, stepsLeft) => {
+		advanceCast(cast, tMs, (stepped, stepsLeft) => {
 			// The skin repolygonizes once per two steps of the product clock, and at
 			// most once per call however far behind it fell: the field is rebuilt
 			// from the live tracers every time, so a call that caught up simulates
@@ -146,8 +130,8 @@ export class CastStage implements CastEngine {
 
 	/** Drop the running cast so the next frame builds it from the strike. */
 	reset(): void {
-		for (const { cell } of this.#cast?.performers ?? []) {
-			cell.dispose();
+		if (this.#cast) {
+			disposeCast(this.#cast);
 		}
 		this.#pigment.detach();
 		this.#signature = null;
@@ -167,7 +151,7 @@ export class CastStage implements CastEngine {
 	 * there. The same spell performed again is a new cast: its clock counts from
 	 * its own activation, and the one it would inherit has already run out.
 	 */
-	#castFor(spellIR: SpellIR): RunningCast {
+	#castFor(spellIR: SpellIR, ring: RingInfo): Cast {
 		if (
 			this.#cast &&
 			this.#signature === spellIR.signature &&
@@ -176,36 +160,21 @@ export class CastStage implements CastEngine {
 			return this.#cast;
 		}
 		this.reset();
-		const score = compileScore(spellIR.plan, spellIR);
-		const look = lookRow({ sigil: score.sigil, element: score.element });
-		const quality = clamp(spellIR.quality);
-		const tracks = scoreTracks(score);
-		// One substrate for the whole cast: the tracer pool is shared and
-		// partitioned by what each track has to fill, so a five-track spell costs
-		// one budget, and every track's matter merges into one body per element.
-		const substrate = new VolumeSubstrate(
-			tracks,
-			{ sigil: score.sigil, element: score.element, focus: score.focus },
-			score.signature
+		// The effect canvas lies over the paper's own box, so its size is the page's.
+		const { width, height } = this.#surface.canvas;
+		const cast = buildCast(compileScore(spellIR.plan, spellIR), {
+			quality: spellIR.quality,
+			page: pageAround(ring.center, ring.radius, width, height)
+		});
+		this.#pigment.attach(
+			cast.substrate,
+			this.#scene,
+			this.#camera,
+			cast.score.beats.strike.startMs
 		);
-		const performers = tracks.map((track, index) => ({
-			track,
-			// One stream per track, so adding a cell cannot shift another's form.
-			cell: cellFor(track, {
-				seed: hashSeed(`${score.signature}:${index}`),
-				look,
-				quality,
-				channel: substrate.channels[index]
-			})
-		}));
-		// The plan's declared couplings, resolved once. Every step after this hands
-		// each holder's ceiling to what it holds.
-		bindCouplings(performers);
-
-		this.#pigment.attach(substrate, this.#scene, this.#camera);
 		this.#signature = spellIR.signature;
 		this.#activatedAt = spellIR.activatedAt;
-		this.#cast = { score, performers, clock: newStageClock() };
-		return this.#cast;
+		this.#cast = cast;
+		return cast;
 	}
 }

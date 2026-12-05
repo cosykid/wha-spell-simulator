@@ -24,9 +24,11 @@ const BODY_AT_MS = 2200;
 const CAST_DEADLINE_MS = TOTAL_MS_RANGE.max + 1000;
 
 /**
- * The charge carries the ambient medium alone, so it is thin by design; the
- * body carries the spell itself. Both bounds sit far from the measured values
- * (roughly 0.2% and 0.9% of the canvas) because this is a wiring gate.
+ * The charge carries the ambient medium and, across its last half second, the
+ * ring that closes on the seal ahead of the strike, so it is thin by design.
+ * The body carries the spell itself. Both bounds sit far from the measured
+ * values (at most 0.7% of the canvas against roughly 7%) because this is a
+ * wiring gate.
  */
 const MAX_CHARGE_SHARE_OF_BODY = 0.5;
 const MIN_BODY_COVERAGE = 0.003;

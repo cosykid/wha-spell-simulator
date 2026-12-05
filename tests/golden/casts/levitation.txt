@@ -2,80 +2,105 @@ cast levitation
 
 @0850ms beat=charge beatT=0.8673
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=21.7311 drive=1.0000
-  ink=0.0513 marks=157 born=157 parcels=425
-  at=(-0.0793, 0.0404, 0.0917) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.7523 presence=0.2054 reach=1.5919 speed=0.2144
-  tracers pooled=30 bands=[103.9 0.0 0.0 0.0] rings=[0.0 28.0 75.9] grid=24743f18
+  ink=0.0898 marks=115 born=115 parcels=425
+  at=(0.0335, 0.0266, 0.1113) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1855 cap=0.1000 crest=0.2406 inhale=0.7523 presence=0.3594 reach=1.5959 speed=0.1851 turn=0.1597
+  tracers settled=11 bands=[77.0 0.0 0.0 0.0] rings=[0.0 17.6 59.4] grid=1606d66c
   ceiling none
 track burst kind=burst look=core population=own capturedBy=hold-levitation emission=0.0000 drive=0.0000
   ink=0.0000 marks=0 born=0 parcels=1002
   at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
-  detail front=0.0000 reach=0.0000 speed=0.0000
-  tracers pooled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  detail breadth=0.0000 crest=0.0000 front=0.0000 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
   ceiling none
 track hold-levitation kind=hold look=body population=own emission=0.0000 drive=0.0000
   ink=0.0000 marks=0 born=0 parcels=1173
-  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.8609)
-  detail closed=0.0000 fill=0.0000 grip=0.0000 purchase=1.0000 radius=0.2100 reach=0.0000 speed=0.0000 spin=0.0000 turned=0.0000
-  tracers pooled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
-  ceiling at=(0.0000, 0.0000, 0.8609) radius=0.0000 closed=0.0000
+  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.8580)
+  detail breadth=0.0000 closed=0.0000 crest=0.0000 fill=0.0000 grip=0.0000 purchase=1.0000 radius=0.2100 reach=0.0000 speed=0.0000 spin=0.0000 turn=0.0000 turned=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling at=(0.0000, 0.0000, 0.8580) radius=0.0000 closed=0.0000
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
 
 @1100ms beat=strike beatT=0.3750
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=20.3055 drive=1.0000
-  ink=0.0395 marks=217 born=217 parcels=425
-  at=(-0.0358, 0.0357, 0.0846) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.8313 presence=0.1580 reach=1.5499 speed=0.2408
-  tracers pooled=66 bands=[147.5 0.0 0.0 0.0] rings=[0.0 39.0 108.5] grid=d1905de9
+  ink=0.0691 marks=158 born=158 parcels=425
+  at=(0.0376, -0.0519, 0.1009) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1811 cap=0.1000 crest=0.2359 inhale=0.8313 presence=0.2765 reach=1.5968 speed=0.2176 turn=0.1626
+  tracers settled=22 bands=[107.4 0.0 0.0 0.0] rings=[0.0 22.8 84.7] grid=d7857d51
   ceiling none
 track burst kind=burst look=core population=own capturedBy=hold-levitation emission=99.7790 drive=0.8738
-  ink=0.9400 marks=236 born=236 parcels=1002
-  at=(-0.0174, -0.0144, 0.0652) tip=(0.0787, 0.0000, 0.0024)
-  detail front=0.0787 reach=0.7881 speed=2.0239
-  tracers pooled=1 bands=[71.2 0.0 0.0 0.0] rings=[56.9 14.3 0.0] grid=c2eeae9d
+  ink=0.9376 marks=98 born=98 parcels=1002
+  at=(-0.0001, 0.0064, 0.5689) tip=(0.0787, 0.0000, 0.0024)
+  detail breadth=0.1327 crest=1.5462 front=0.0787 reach=1.5692 speed=5.9117 turn=0.0027
+  tracers settled=0 bands=[16.3 7.5 2.9 0.0] rings=[26.8 0.0 0.0] grid=4022607e
   ceiling none
 track hold-levitation kind=hold look=body population=own emission=46.2267 drive=1.0000
-  ink=0.7896 marks=212 born=212 parcels=1173
-  at=(-0.0288, -0.0073, 0.8755) tip=(0.0000, 0.0000, 0.8641)
-  detail closed=0.1288 fill=0.1302 grip=0.1288 purchase=1.0000 radius=0.2464 reach=1.1055 speed=0.2549 spin=0.0000 turned=0.0000
-  tracers pooled=0 bands=[0.0 53.9 0.5 0.0] rings=[54.4 0.0 0.0] grid=00a8fa1d
-  ceiling at=(0.0000, 0.0000, 0.8609) radius=0.2464 closed=0.1288
+  ink=0.7703 marks=87 born=87 parcels=1173
+  at=(-0.0051, -0.0028, 0.2441) tip=(0.0000, 0.0000, 0.8608)
+  detail breadth=0.0350 closed=0.0033 crest=0.3746 fill=0.0034 grip=0.0033 purchase=1.0000 radius=0.2136 reach=0.3785 speed=2.0278 spin=0.0000 turn=0.0011 turned=0.0000
+  tracers settled=0 bands=[22.6 0.0 0.0 0.0] rings=[22.6 0.0 0.0] grid=182bc080
+  ceiling at=(0.0000, 0.0000, 0.8580) radius=0.2136 closed=0.0033
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
 
 @1600ms beat=body beatT=0.1974
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=17.1013 drive=1.0000
-  ink=0.0150 marks=266 born=266 parcels=425
-  at=(0.0000, 0.0393, 0.0592) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.5500 presence=0.0601 reach=1.5292 speed=0.2561
-  tracers pooled=152 bands=[177.4 0.0 0.0 0.0] rings=[0.0 43.1 134.3] grid=533d42f5
+  ink=0.0263 marks=194 born=194 parcels=425
+  at=(0.0127, -0.0630, 0.0711) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1513 cap=0.1000 crest=0.2212 inhale=0.5500 presence=0.1052 reach=1.5506 speed=0.1989 turn=0.1447
+  tracers settled=74 bands=[124.2 0.0 0.0 0.0] rings=[0.0 28.1 96.1] grid=5826a440
   ceiling none
 track burst kind=burst look=core population=own capturedBy=hold-levitation emission=0.0000 drive=0.4396
-  ink=0.0000 marks=180 born=458 parcels=1002
-  at=(-0.0481, -0.0265, 0.0349) tip=(0.3306, 0.0000, 0.0099)
-  detail front=0.3306 reach=2.0303 speed=0.8191
-  tracers pooled=180 bands=[24.5 0.0 0.0 0.0] rings=[4.8 16.7 3.1] grid=898d0239
+  ink=0.0000 marks=184 born=190 parcels=1002
+  at=(-0.0115, -0.0297, 1.2567) tip=(0.3306, 0.0000, 0.0099)
+  detail breadth=0.1293 crest=4.7570 front=0.3306 reach=4.7606 speed=0.9090 turn=0.0016
+  tracers settled=0 bands=[0.0 44.5 33.8 13.1] rings=[90.9 0.5 0.0] grid=8ea53577
   ceiling none
 track hold-levitation kind=hold look=body population=own emission=23.2571 drive=1.0000
-  ink=0.9000 marks=788 born=788 parcels=1173
-  at=(-0.0013, -0.0021, 0.9293) tip=(0.0000, 0.0000, 0.8796)
-  detail closed=0.4020 fill=0.4064 grip=0.4020 purchase=1.0000 radius=0.3313 reach=1.2673 speed=0.2395 spin=0.0000 turned=0.0000
-  tracers pooled=0 bands=[0.0 470.6 72.0 0.0] rings=[542.6 0.0 0.0] grid=00a7b0c4
-  ceiling at=(0.0000, 0.0000, 0.8609) radius=0.3313 closed=0.4020
+  ink=0.7396 marks=315 born=315 parcels=1173
+  at=(0.0102, -0.0459, 0.6980) tip=(0.0000, 0.0000, 0.8760)
+  detail breadth=0.0904 closed=0.3551 crest=1.1781 fill=0.3606 grip=0.3551 purchase=1.0000 radius=0.3190 reach=1.1844 speed=1.3039 spin=0.0000 turn=-0.0026 turned=0.0000
+  tracers settled=0 bands=[76.8 165.1 3.5 0.0] rings=[245.4 0.0 0.0] grid=94da8a35
+  ceiling at=(0.0000, 0.0000, 0.8580) radius=0.3190 closed=0.3551
+residue stained=1 mark=0.0 heat=0.0 puffs=0 grid=61f15005
 
 @2600ms beat=body beatT=0.8553
 track shimmer-ambient kind=shimmer look=skin population=ambient emission=7.2621 drive=1.0000
-  ink=0.0064 marks=320 born=320 parcels=425
-  at=(0.0489, 0.0282, 0.0420) tip=(0.0000, 0.0000, 0.5000)
-  detail cap=0.1000 inhale=0.5500 presence=0.0255 reach=1.5562 speed=0.2410
-  tracers pooled=277 bands=[176.8 0.0 0.0 0.0] rings=[0.0 20.1 156.7] grid=4082314b
+  ink=0.0112 marks=230 born=234 parcels=425
+  at=(0.0954, -0.0685, 0.0356) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2094 cap=0.1000 crest=0.2092 inhale=0.5500 presence=0.0447 reach=1.5837 speed=0.1742 turn=0.1038
+  tracers settled=178 bands=[114.1 0.0 0.0 0.0] rings=[0.0 17.4 96.7] grid=2be56d6f
   ceiling none
 track burst kind=burst look=core population=own capturedBy=hold-levitation emission=0.0000 drive=0.0143
-  ink=0.0000 marks=0 born=458 parcels=1002
-  at=(0.0000, 0.0000, 0.0000) tip=(0.4691, 0.0000, 0.0141)
-  detail front=0.4691 reach=0.0000 speed=0.0000
-  tracers pooled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ink=0.0000 marks=102 born=190 parcels=1002
+  at=(-0.0170, 0.0006, 1.2462) tip=(0.4691, 0.0000, 0.0141)
+  detail breadth=0.1326 crest=1.3859 front=0.4691 reach=1.3860 speed=0.1394 turn=-0.0003
+  tracers settled=0 bands=[0.0 0.4 40.5 0.0] rings=[40.9 0.0 0.0] grid=ce5bd621
   ceiling none
 track hold-levitation kind=hold look=body population=own emission=0.7563 drive=1.0000
-  ink=0.6987 marks=1173 born=1173 parcels=1173
-  at=(0.0014, 0.0123, 0.8714) tip=(0.0000, 0.0000, 0.8771)
-  detail closed=0.5129 fill=0.5185 grip=0.5129 purchase=1.0000 radius=0.3577 reach=1.3090 speed=0.2641 spin=0.0000 turned=0.0000
-  tracers pooled=0 bands=[32.6 449.8 80.3 0.0] rings=[562.7 0.0 0.0] grid=52fb76f2
-  ceiling at=(0.0000, 0.0000, 0.8609) radius=0.3577 closed=0.5129
+  ink=0.0175 marks=461 born=461 parcels=1173
+  at=(-0.0100, -0.0228, 1.0626) tip=(0.0000, 0.0000, 0.8771)
+  detail breadth=0.1171 closed=0.7456 crest=1.3489 fill=0.7570 grip=0.7456 purchase=1.0000 radius=0.4213 reach=1.3503 speed=0.2433 spin=0.0000 turn=0.0009 turned=0.0000
+  tracers settled=0 bands=[3.0 230.3 182.2 0.0] rings=[415.6 0.0 0.0] grid=fd7fc549
+  ceiling at=(0.0000, 0.0000, 0.8580) radius=0.4213 closed=0.7456
+residue stained=10 mark=0.1 heat=0.0 puffs=0 grid=61f15005
+
+@3300ms beat=release beatT=0.6316
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=0.0000 drive=1.0000
+  ink=0.0000 marks=222 born=237 parcels=425
+  at=(0.1043, -0.0294, 0.0243) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2761 cap=0.1000 crest=0.1920 inhale=0.3605 presence=0.0000 reach=1.4887 speed=0.1567 turn=0.0979
+  tracers settled=210 bands=[88.8 0.0 0.0 0.0] rings=[0.0 7.5 81.3] grid=fde523ee
+  ceiling none
+track burst kind=burst look=core population=own capturedBy=hold-levitation emission=0.0000 drive=0.0000
+  ink=0.0000 marks=80 born=190 parcels=1002
+  at=(-0.0141, 0.0265, 1.0882) tip=(0.4742, 0.0000, 0.0142)
+  detail breadth=0.1492 crest=1.1837 front=0.4742 reach=1.2170 speed=0.3735 turn=0.0028
+  tracers settled=0 bands=[0.0 10.2 8.5 0.0] rings=[18.7 0.0 0.0] grid=5a783a59
+  ceiling none
+track hold-levitation kind=hold look=body population=own emission=0.0000 drive=1.0000
+  ink=0.0000 marks=463 born=463 parcels=1173
+  at=(-0.0144, -0.0026, 0.9743) tip=(0.0000, 0.0000, 0.8488)
+  detail breadth=0.1466 closed=0.7300 crest=1.1990 fill=0.7413 grip=0.7300 purchase=1.0000 radius=0.3896 reach=1.2060 speed=0.3422 spin=0.0000 turn=0.0027 turned=0.0000
+  tracers settled=0 bands=[0.0 371.7 33.4 0.0] rings=[405.0 0.0 0.0] grid=9478b67d
+  ceiling at=(0.0000, 0.0000, 0.8580) radius=0.3896 closed=0.7300
+residue stained=7 mark=0.0 heat=0.0 puffs=0 grid=61f15005

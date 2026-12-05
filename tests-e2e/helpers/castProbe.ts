@@ -48,12 +48,12 @@ interface CastProbeWindow {
 }
 
 /**
- * Alpha a pixel needs before it counts as the cast's own light rather than
- * R-10's ambient medium. The medium is a faint haze lying over most of the seal
- * plane, so a threshold near zero measures how far the haze reaches and says
- * nothing about the spell: at 12% of full alpha the charge beat reads about a
- * tenth of the body, which is the shape R-01 describes. An empty stage is all
- * zeroes either way.
+ * Alpha a pixel needs before it counts as lit. What the stage paints ends in
+ * faint skirts: the bleed round a body, what the body casts on the paper, the
+ * soft edge of a mote. A threshold near zero measures how far those reach, and
+ * the same body reads nearly twice as wide for it. At 12% of full alpha the
+ * charge beat reads a tenth of the body at most, which is the shape R-01
+ * describes. An empty stage is all zeroes either way.
  */
 const INK_ALPHA = 32;
 
@@ -62,8 +62,8 @@ const INK_ALPHA = 32;
  * probe used before the cutover. It is lower because the argument for 32 does
  * not transfer: that number is read off a premultiplied WebGL surface, where no
  * colour channel can stand above the coverage that carried it. `getImageData`
- * is not premultiplied, and classic has no ambient medium lying over the plane
- * for a threshold to have to see past.
+ * is not premultiplied, and classic has no ambient medium for a threshold to
+ * have to see past.
  */
 const CLASSIC_INK_ALPHA = 8;
 

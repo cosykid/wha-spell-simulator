@@ -27,6 +27,10 @@ const RICH: SpellPlan = {
 		column: [{ at: { x: 1, y: 0 }, facing: { x: -1, y: 0 } }],
 		dispersion: [{ at: { x: 0, y: -1 }, facing: { x: 0, y: -1 } }]
 	},
+	footprint: { squeeze: 0.6, axis: { x: 0.8, y: 0.6 } },
+	verbs: { billow: 0.4, gather: 0.5, float: 0.6, crush: 0.7, echo: 0.8 },
+	spray: { ink: 0.75, share: 0.3, loft: 0.25 },
+	forms: ['whirlpool'],
 	aperture: { kind: 'annulus', inner: 0.85, outer: 1.05 },
 	exhaust: { x: 1, y: 0, z: 0.2 },
 	hardness: 0.68,
@@ -54,6 +58,11 @@ const NUDGES: Record<Exclude<keyof SpellPlan, 'version'>, Partial<SpellPlan>> = 
 	// A site moving is the arrangement changing, which is a different cast even
 	// where the fold above it is identical.
 	sites: { sites: { ...RICH.sites, column: [] } },
+	footprint: { footprint: { ...RICH.footprint, squeeze: RICH.footprint.squeeze + 0.2 } },
+	verbs: { verbs: { ...RICH.verbs, crush: -RICH.verbs.crush } },
+	spray: { spray: { ...RICH.spray!, loft: RICH.spray!.loft + 0.5 } },
+	// A form is a ruling about which tracks stand, so one more is a different cast.
+	forms: { forms: ['whirlpool', 'moons'] },
 	aperture: { aperture: { kind: 'disc' } },
 	exhaust: { exhaust: { ...RICH.exhaust, z: RICH.exhaust.z + 0.5 } },
 	hardness: { hardness: RICH.hardness + 0.2 },
@@ -87,10 +96,12 @@ test('a dial dropping to absent reaches it too', () => {
 		{ intake: null },
 		{ vessel: null },
 		{ weave: null },
+		{ spray: null },
 		{ symmetry: null }
 	] as const) {
 		assert.notEqual(planDigest({ ...RICH, ...patch }), base);
 	}
+	assert.notEqual(planDigest({ ...RICH, forms: [] }), base);
 	assert.notEqual(planDigest({ ...RICH, couplings: [] }), base);
 	assert.notEqual(planDigest({ ...RICH, notes: [] }), base);
 	assert.notEqual(planDigest({ ...RICH, sites: { column: [], dispersion: [] } }), base);

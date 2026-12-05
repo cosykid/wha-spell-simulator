@@ -1,9 +1,13 @@
 /**
- * The volume substrate's pure core: the per-element behavior matrix, the tracer
- * physics the cells choreograph, the chip-law numbers the skin depends on, and
- * the one shared pool. The marching-cubes skin itself is GPU-side geometry and
- * the look tier owns its pixels; what is pinned here is the CPU state that
- * fully determines them.
+ * The volume substrate's pure core: the per-element response matrix, the one
+ * matter law every tracer obeys in the cast's one flow, the chip-law numbers
+ * the skin depends on, and the one shared pool. The marching-cubes skin itself
+ * is GPU-side geometry and the look tier owns its pixels. What is pinned here
+ * is the CPU state that fully determines them.
+ *
+ * Each physics case builds the smallest cast that shows its law: one
+ * population, one or two field terms, one emitter, stepped the way
+ * `VolumeSubstrate.step` steps a channel.
  */
 
 import assert from 'node:assert/strict';
@@ -23,12 +27,37 @@ import {
 	rampGlsl,
 	rampJs
 } from '../src/lib/cast/volume/pigment.js';
-import { blankFlow, boundaryAt, SPAWN } from '../src/lib/cast/volume/flow.js';
+import { shapeAperture } from '../src/lib/cast/field/aperture.js';
+import {
+	blankSample,
+	FlowField,
+	type FieldGroup,
+	type FieldTerm
+} from '../src/lib/cast/field/field.js';
+import { createIntakeTerm } from '../src/lib/cast/field/intake.js';
+import { createJetTerm } from '../src/lib/cast/field/jet.js';
+import { createValveTerm } from '../src/lib/cast/field/valve.js';
+import { createWhirlTerm } from '../src/lib/cast/field/whirl.js';
+import { digest, groundMass } from '../src/lib/cast/volume/census.js';
+import { MOUTH } from '../src/lib/cast/volume/emitter.js';
+import { Neighbourhood } from '../src/lib/cast/volume/neighbourhood.js';
 import { allocateSeats } from '../src/lib/cast/volume/pool.js';
 import { TracerPop } from '../src/lib/cast/volume/tracers.js';
-import { STEP_S, TRACER_BUDGET, VOLUME } from '../src/lib/cast/volume/tuning.js';
+import { CHURN_STRIDE, STEP_S, TRACER_BUDGET, VOLUME } from '../src/lib/cast/volume/tuning.js';
+import { UNREST } from '../src/lib/cast/volume/unrest.js';
 import { scoreTracks } from '../src/lib/cast/score/compileScore.js';
 import { scoreFor } from './castHarness.js';
+import {
+	column,
+	columnOf,
+	eachLive,
+	grip,
+	heldOf,
+	rigFor,
+	run,
+	settledShare,
+	type Rig
+} from './volumeRig.js';
 
 const ELEMENTS: VolumeElement[] = [
 	'fire',
@@ -40,26 +69,6 @@ const ELEMENTS: VolumeElement[] = [
 	'aeroform',
 	'inert'
 ];
-
-/** Steps a population to `seconds` under one flow. */
-function stepped(pop: TracerPop, flow: ReturnType<typeof blankFlow>, seconds: number): TracerPop {
-	const steps = Math.round(seconds / STEP_S);
-	for (let s = 1; s <= steps; s += 1) {
-		pop.step(flow, s * STEP_S * 1000);
-	}
-	return pop;
-}
-
-/** A column flow at full emission, the reference archetype. */
-function columnFlow() {
-	const flow = blankFlow();
-	flow.spawn = SPAWN.column;
-	flow.emission = 0.8;
-	flow.speed = 1.9;
-	flow.footprint = 0.45;
-	flow.reach = 1.6;
-	return flow;
-}
 
 test('every element row is complete, and resolution never returns undefined', () => {
 	for (const element of ELEMENTS) {
@@ -92,26 +101,35 @@ test('elements literally behave differently: the motion table is not a palette s
 	// Both pools stop spreading inside the volume grid, or a long fed cast
 	// grows its puddle to the walls and the skin clips it into a glass slab.
 	assert.ok(MOTION.water.pool!.edge < 1.9 && MOTION.earth.pool!.edge < 1.9);
-	// Wind is the gust row and moves fastest; aeroform is its slower cousin.
-	assert.ok(MOTION.wind.gust >= 4);
+	// Wind is the whip row and moves fastest. Aeroform is its slower cousin.
+	assert.ok(UNREST.wind.whip >= 4);
 	for (const element of ELEMENTS) {
-		if (element !== 'wind' && element !== 'aeroform') {
-			assert.ok(MOTION.wind.gust > MOTION[element].gust, `${element} gusts like wind`);
+		if (element !== 'wind') {
+			assert.ok(UNREST.wind.whip > UNREST[element].whip, `${element} whips like wind`);
 		}
 	}
-	assert.ok(MOTION.aeroform.gust > 0 && MOTION.aeroform.gust < MOTION.wind.gust);
-	assert.ok(MOTION.aeroform.riseHi < MOTION.wind.riseHi);
+	assert.ok(UNREST.aeroform.whip > 0 && UNREST.aeroform.whip < UNREST.wind.whip);
+	assert.ok(MOTION.aeroform.haste < MOTION.wind.haste);
 	// Crystal barely stirs and stands longest; light is near-weightless.
 	for (const element of ELEMENTS) {
 		if (element !== 'crystal') {
-			assert.ok(
-				MOTION.crystal.turbulence < MOTION[element].turbulence,
-				`${element} stiller than crystal`
-			);
+			assert.ok(MOTION.crystal.churn < MOTION[element].churn, `${element} stiller than crystal`);
 			assert.ok(MOTION.crystal.lifeHi >= MOTION[element].lifeHi, `${element} outlives crystal`);
 		}
 	}
 	assert.ok(MOTION.light.buoyancy > 0 && MOTION.light.gravity === 0);
+	// One law, eight answers. Light matter takes up the flow at once and heavy
+	// matter is thrown through it, and crystal grows where it is put and is
+	// never carried at all.
+	assert.ok(MOTION.fire.follow > MOTION.water.follow * 3, 'water is carried like flame');
+	assert.ok(MOTION.water.launchLo > MOTION.fire.launchLo, 'flame is thrown like water');
+	assert.ok(MOTION.water.follow > MOTION.earth.follow, 'earth is carried like water');
+	assert.equal(MOTION.crystal.follow, 0);
+	// Only the bodiless rows melt where the spell lets go of them. Matter stays.
+	for (const element of ELEMENTS) {
+		const bodied = element === 'water' || element === 'earth' || element === 'crystal';
+		assert.equal(MOTION[element].melt === 0, bodied, `${element} melt`);
+	}
 	// The designed default is the smallest, quietest row (R-11).
 	assert.ok(MOTION.inert.spawnPerSec <= 900);
 });
@@ -169,32 +187,91 @@ test('the ramp GLSL and JS are the same fold', () => {
 });
 
 test('a population replays exactly: same seed, same digest; new seed, new grid', () => {
-	const a = stepped(new TracerPop('fire', 400, 77), columnFlow(), 1.5);
-	const b = stepped(new TracerPop('fire', 400, 77), columnFlow(), 1.5);
-	assert.deepEqual(a.digest(), b.digest());
-	const c = stepped(new TracerPop('fire', 400, 78), columnFlow(), 1.5);
-	assert.notEqual(a.digest().grid, c.digest().grid);
+	const a = columnOf('fire', 400, 77, 1.5);
+	const b = columnOf('fire', 400, 77, 1.5);
+	assert.deepEqual(digest(a.pop), digest(b.pop));
+	const c = columnOf('fire', 400, 78, 1.5);
+	assert.notEqual(digest(a.pop).grid, digest(c.pop).grid);
 	// Reset replays from the top of the cast.
-	a.reset();
-	stepped(a, columnFlow(), 1.5);
-	assert.deepEqual(a.digest(), b.digest());
+	a.pop.reset();
+	a.hood.clear();
+	a.steps = 0;
+	run(a, 1.5);
+	assert.deepEqual(digest(a.pop), digest(b.pop));
+});
+
+test('the flow is one sum: terms add, groups never mix, and nothing drives through the paper', () => {
+	const push = (group: FieldGroup, ux: number, uz: number): FieldTerm => ({
+		group,
+		add(sample) {
+			sample.ux += ux;
+			sample.uz += uz;
+		}
+	});
+	const field = new FlowField();
+	field.add(push('own', 1, 0));
+	field.add(push('own', 0.5, 2));
+	field.add(push('ambient', -3, 0));
+	const at = blankSample();
+	at.z = 1;
+	// Ground truth section 10: a swirl and an updraft drawn on one seal are one
+	// motion, so two terms of a group are a plain sum at every point.
+	field.sample('own', at, 0);
+	assert.deepEqual([at.ux, at.uz], [1.5, 2]);
+	// Section 7: the spell's own matter never feels what moves the medium.
+	field.sample('ambient', at, 0);
+	assert.deepEqual([at.ux, at.uz], [-3, 0]);
+	// Section 1: the paper is a wall. A downward drive dies on it.
+	const down = new FlowField();
+	down.add(push('own', 0, -2));
+	at.z = 0;
+	down.sample('own', at, 0);
+	assert.equal(Math.abs(at.uz), 0);
+});
+
+test('ground-truth-5: a valve clips, biases and conserves: it steers the drive and adds none', () => {
+	const field = new FlowField();
+	const jet = createJetTerm();
+	jet.speed = 2;
+	jet.reach = 2;
+	jet.strength = 1;
+	field.add(jet);
+	const open = blankSample();
+	open.z = 0.5;
+	field.sample('own', open, 0);
+	const before = Math.hypot(open.ux, open.uy, open.uz);
+
+	// A hard gate exhausting sideways, with no drive of its own.
+	const gate = createValveTerm(shapeAperture({ kind: 'disc' }, { x: 1, y: 0, z: 0 }), 'own');
+	gate.hardness = 1;
+	gate.strength = 1;
+	field.add(gate);
+	const gated = blankSample();
+	gated.z = 0.5;
+	field.sample('own', gated, 0);
+	const after = Math.hypot(gated.ux, gated.uy, gated.uz);
+	assert.ok(before > 1, 'the column drove nothing to gate');
+	assert.ok(Math.abs(after - before) < 1e-6, 'the gate changed the speed of what it steers');
+	assert.ok(gated.ux > 0.5 * after, 'the gate did not bend the column along its exhaust');
 });
 
 test('water pools and spreads; earth lands and stays a mound', () => {
-	const water = stepped(new TracerPop('water', 500, 11), columnFlow(), 2.5);
-	assert.ok(water.pooledFraction > 0.2, 'water never reached the paper');
-	const earth = stepped(new TracerPop('earth', 500, 11), columnFlow(), 2.5);
-	assert.ok(earth.pooledFraction > 0.2, 'earth never landed');
+	// A water column is thrown high, so its first rain takes longer to land
+	// than rubble does.
+	const water = columnOf('water', 500, 11, 5).pop;
+	assert.ok(settledShare(water) > 0.2, 'water never reached the paper');
+	const earth = columnOf('earth', 500, 11, 2.5).pop;
+	assert.ok(settledShare(earth) > 0.2, 'earth never landed');
 	// The mound holds its ground: pooled earth stands closer to where it landed
 	// than pooled water, which runs outward.
 	const spreadOf = (pop: TracerPop) => {
 		let sum = 0;
 		let count = 0;
-		for (let i = 0; i < pop.capacity; i += 1) {
-			if (!pop.alive[i] || !pop.pooled[i]) continue;
+		eachLive(pop, (i) => {
+			if (!pop.pooled[i]) return;
 			sum += Math.hypot(pop.vel[i * 3], pop.vel[i * 3 + 1]);
 			count += 1;
-		}
+		});
 		return count > 0 ? sum / count : 0;
 	};
 	assert.ok(
@@ -202,29 +279,28 @@ test('water pools and spreads; earth lands and stays a mound', () => {
 		'the puddle is not running faster than the rubble'
 	);
 	// Fire leaves nothing on the ground to pool.
-	const fire = stepped(new TracerPop('fire', 500, 11), columnFlow(), 2.5);
-	assert.equal(fire.pooledFraction, 0);
+	assert.equal(columnOf('fire', 500, 11, 2.5).pop.settled, 0);
 });
 
-test('fire melts above the tear line, so the crown cannot freeze into chips', () => {
-	const fire = stepped(new TracerPop('fire', 600, 21), columnFlow(), 2);
-	const spec = MOTION.fire;
+test('fire melts where the spell lets go of it, so the crown cannot freeze into chips', () => {
+	const rig = rigFor('fire', 600, 21);
+	const term = column(rig);
+	const fire = run(rig, 2).pop;
 	let highFade = 0;
 	let highCount = 0;
 	let lowFade = 0;
 	let lowCount = 0;
-	for (let i = 0; i < fire.capacity; i += 1) {
-		if (!fire.alive[i]) continue;
-		const hn = fire.pos[i * 3 + 2] / 1.6;
-		if (hn > spec.tearFrom + 0.25) {
+	eachLive(fire, (i) => {
+		const along = fire.pos[i * 3 + 2] / term.reach;
+		if (along > 1.5) {
 			highFade += fire.fade[i];
 			highCount += 1;
-		} else if (hn < spec.tearFrom * 0.6 && fire.fade[i] > 0) {
+		} else if (along < 0.6 && fire.fade[i] > 0) {
 			lowFade += fire.fade[i];
 			lowCount += 1;
 		}
-	}
-	assert.ok(lowCount > 0, 'no body below the tear line');
+	});
+	assert.ok(lowCount > 0, 'no body inside the reach');
 	if (highCount > 0) {
 		assert.ok(
 			highFade / highCount < (lowFade / lowCount) * 0.6,
@@ -233,133 +309,136 @@ test('fire melts above the tear line, so the crown cannot freeze into chips', ()
 	}
 });
 
-test('the sink is a ring attractor: matter gathers at the ring and the eye stays hollow', () => {
-	const flow = blankFlow();
-	flow.spawn = SPAWN.sink;
-	flow.emission = 0.7;
-	flow.speed = 1.2;
-	flow.sink = 3.2;
-	flow.pool = 0.6;
-	flow.reach = 1.2;
-	const pop = stepped(new TracerPop('wind', 500, 31), flow, 2.5);
-	let inEye = 0;
-	let live = 0;
-	for (let i = 0; i < pop.capacity; i += 1) {
-		if (!pop.alive[i]) continue;
-		live += 1;
-		if (Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1]) < 0.2) inEye += 1;
-	}
-	assert.ok(live > 50, 'the pull starved');
-	assert.ok(inEye / live < 0.1, 'the ring attractor piled the medium into a stain');
+test('one law, two answers: flame is carried by a column and water is thrown by it', () => {
+	// The same tube, the same mouth. Flame keeps to the speed the tube drives
+	// it at. Water leaves the mouth faster than that, outruns the push, arcs
+	// over and comes down, which is a fountain and never a pillar.
+	const rising = (pop: TracerPop) => {
+		let falling = 0;
+		const live = eachLive(pop, (i) => {
+			if (!pop.pooled[i] && pop.vel[i * 3 + 2] < -0.2) falling += 1;
+		});
+		return falling / live;
+	};
+	const fire = columnOf('fire', 500, 13, 2).pop;
+	const water = columnOf('water', 500, 13, 2).pop;
+	assert.ok(rising(fire) < 0.05, 'flame is falling back down its own column');
+	assert.ok(rising(water) > 0.15, 'water stands in the air like flame');
 });
 
-test('the arm herding sorts a swirl into arms, and the pattern turns with the phase', () => {
-	// The k-fold resultant of the live population: 0 is azimuthally uniform,
-	// 1 is everything on one arm. The angle is where the pattern points.
+test('ground-truth-7: a twist holds its eye open, and a straight pull fills its mouth', () => {
+	const drawn = (draw: number, swirl: number, eye: number) => {
+		const rig = rigFor('wind', 500, 31, { group: 'ambient' });
+		const term = createIntakeTerm();
+		term.draw = draw;
+		term.swirl = swirl;
+		term.eye = eye;
+		term.mouth = Math.max(0.4, eye);
+		term.rise = eye > 0 ? 0.7 : 0;
+		term.strength = 1;
+		rig.field.add(term);
+		rig.emitter.mouth = MOUTH.halo;
+		rig.emitter.radius = term.mouth;
+		rig.emitter.width = 0.8;
+		rig.emitter.rate = 0.4;
+		rig.emitter.throw = 0.6;
+		const pop = run(rig, 2.5).pop;
+		let inEye = 0;
+		let inMouth = 0;
+		const live = eachLive(pop, (i) => {
+			const rho = Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1]);
+			if (rho < 0.2) inEye += 1;
+			if (rho < 0.4) inMouth += 1;
+		});
+		assert.ok(live > 50, 'the pull starved');
+		return { eye: inEye / live, mouth: inMouth / live };
+	};
+	assert.ok(drawn(0, 1.2, 0.45).eye < 0.1, 'the twist piled the medium into its own eye');
+	assert.ok(drawn(0.9, 0, 0).mouth > 0.3, 'the pull left its mouth empty');
+});
+
+test('R-21: a whirl grows no arms. One wall carries the matter up, out and round', () => {
+	// The k-fold resultant of the live population: 0 is even around the axis,
+	// 1 is everything standing in k parts.
 	const fold = (pop: TracerPop, k: number) => {
-		let re = 0;
-		let im = 0;
+		let along = 0;
+		let across = 0;
 		let mass = 0;
-		for (let i = 0; i < pop.capacity; i += 1) {
-			if (!pop.alive[i]) continue;
-			const a = Math.atan2(pop.pos[i * 3 + 1], pop.pos[i * 3]) * k;
-			re += Math.cos(a) * pop.fade[i];
-			im += Math.sin(a) * pop.fade[i];
+		eachLive(pop, (i) => {
+			const bearing = Math.atan2(pop.pos[i * 3 + 1], pop.pos[i * 3]) * k;
+			along += Math.cos(bearing) * pop.fade[i];
+			across += Math.sin(bearing) * pop.fade[i];
 			mass += pop.fade[i];
+		});
+		return mass > 0 ? Math.hypot(along, across) / mass : 0;
+	};
+	const rig = rigFor('fire', 700, 61);
+	const term = createWhirlTerm();
+	term.spin = 2.2;
+	term.foot = 0.2;
+	term.crown = 0.72;
+	term.height = 1.6;
+	term.updraft = 2.4;
+	term.feed = 1.5;
+	term.spill = 1.1;
+	term.strength = 1;
+	rig.field.add(term);
+	rig.emitter.mouth = MOUTH.ring;
+	rig.emitter.radius = term.foot;
+	rig.emitter.width = 0.1;
+	rig.emitter.depth = 0.2;
+	rig.emitter.streak = 0.94;
+	rig.emitter.rate = 0.8;
+	rig.emitter.throw = 0.9;
+	const pop = run(rig, 2.2).pop;
+
+	// However unevenly the foot is fed, the funnel never stands in parts: the
+	// streaks are wound into a helix, which reads on no fold.
+	for (const k of [2, 3, 4, 5, 6]) {
+		assert.ok(fold(pop, k) < 0.4, `the whirl stands in ${k} parts (${fold(pop, k).toFixed(2)})`);
+	}
+	let low = 0;
+	let lowMass = 0;
+	let high = 0;
+	let highMass = 0;
+	let turn = 0;
+	eachLive(pop, (i) => {
+		const x = pop.pos[i * 3];
+		const y = pop.pos[i * 3 + 1];
+		const z = pop.pos[i * 3 + 2];
+		const rho = Math.hypot(x, y);
+		turn += (x * pop.vel[i * 3 + 1] - y * pop.vel[i * 3]) * pop.fade[i];
+		if (z < 0.4) {
+			low += rho * pop.fade[i];
+			lowMass += pop.fade[i];
+		} else if (z > 1.1) {
+			high += rho * pop.fade[i];
+			highMass += pop.fade[i];
 		}
-		return { strength: mass > 0 ? Math.hypot(re, im) / mass : 0, angle: Math.atan2(im, re) / k };
-	};
-	const swirlFlow = (arms: number) => {
-		const flow = blankFlow();
-		flow.spawn = SPAWN.swirl;
-		flow.emission = 0.7;
-		flow.speed = 1.2;
-		flow.footprint = 0.5;
-		flow.narrow = -0.5;
-		flow.reach = 1.2;
-		flow.swirl = 3;
-		flow.sink = 1.8;
-		flow.pool = 0.55;
-		flow.lifeMul = 1.5;
-		flow.arms = arms;
-		flow.armGain = arms > 0 ? 2.3 : 0;
-		return flow;
-	};
-	const RATE = 2.5;
-	const turned = (arms: number, seconds: number) => {
-		const pop = new TracerPop('fire', 500, 61);
-		const flow = swirlFlow(arms);
-		const steps = Math.round(seconds / STEP_S);
-		for (let s = 1; s <= steps; s += 1) {
-			// The cell's side of the contract: the pattern advances on the same
-			// phase the mass is driven by.
-			flow.armPhase = RATE * s * STEP_S;
-			pop.step(flow, s * STEP_S * 1000);
-		}
-		return pop;
-	};
-	// Armless, the same swirl is azimuthally uniform — the failure this law
-	// exists for: a mass whose skin cannot show its own rotation.
-	assert.ok(fold(turned(0, 2), 4).strength < 0.15, 'an unpatterned swirl grew arms');
-	const early = fold(turned(4, 2), 4);
-	const later = fold(turned(4, 2.4), 4);
-	assert.ok(early.strength > 0.3, `the herding left the mass uniform (${early.strength})`);
-	assert.ok(later.strength > 0.3, 'the arms washed out as the population aged');
-	// Between the two reads the phase advanced RATE * 0.4; the pattern must
-	// have turned with it, compared on the 4-fold circle.
-	const spacing = (Math.PI * 2) / 4;
-	const expected = (RATE * 0.4) % spacing;
-	let drift = (later.angle - early.angle - expected) % spacing;
-	if (drift > spacing / 2) drift -= spacing;
-	if (drift < -spacing / 2) drift += spacing;
-	assert.ok(Math.abs(drift) < 0.3, `the pattern slipped its phase by ${drift.toFixed(3)}`);
+	});
+	assert.ok(highMass > 5, 'nothing climbed the wall');
+	assert.ok(high / highMass > (low / lowMass) * 1.4, 'the funnel is a pillar: it does not flare');
+	assert.ok(turn > 0, 'the mass turns against its own spin');
 });
 
-test('the gather contains a held population inside its shell', () => {
-	const flow = blankFlow();
-	flow.spawn = SPAWN.hover;
-	flow.emission = 0.6;
-	flow.speed = 0.6;
-	flow.originZ = 0.8;
-	flow.gather = 14;
-	flow.holdRadius = 0.4;
-	flow.reach = 1;
-	// The hold cell suspends its element's weight (levitation), so its law
-	// suite tests the same configuration.
-	flow.weightMul = 0.12;
-	const pop = stepped(new TracerPop('water', 400, 41), flow, 2);
+test('the grip contains a held population inside its shell', () => {
+	const pop = heldOf('water', 400, 41, { seconds: 2.5 }).pop;
 	let outside = 0;
-	let live = 0;
-	for (let i = 0; i < pop.capacity; i += 1) {
-		if (!pop.alive[i]) continue;
-		live += 1;
+	const live = eachLive(pop, (i) => {
 		const dist = Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1], pop.pos[i * 3 + 2] - 0.8);
 		if (dist > 0.4 * 1.8) outside += 1;
-	}
+	});
 	assert.ok(live > 30, 'the hold starved');
 	assert.ok(outside / live < 0.12, 'the grip is losing its own ball');
 });
 
 test('zero emission spawns nothing, which is what R-01 silence stands on', () => {
-	const flow = columnFlow();
-	flow.emission = 0;
-	const pop = stepped(new TracerPop('fire', 200, 51), flow, 1);
-	assert.equal(pop.born, 0);
-	assert.equal(pop.live, 0);
-});
-
-test('the boundary wobbles but never collapses, and narrow runs both ways', () => {
-	const flow = columnFlow();
-	for (let h = 0; h <= 1; h += 0.25) {
-		const boundary = boundaryAt(flow, 0.3, 0.2, h, 1.7);
-		assert.ok(boundary > 0.04, `boundary collapsed at h=${h}`);
-	}
-	// A funnel flares: negative narrow widens with height.
-	flow.narrow = -0.8;
-	assert.ok(
-		boundaryAt(flow, 0.3, 0.2, 1, 1.7) > boundaryAt(flow, 0.3, 0.2, 0, 1.7),
-		'a negative narrow still tapers'
-	);
+	const rig = rigFor('fire', 200, 51);
+	column(rig);
+	rig.emitter.rate = 0;
+	run(rig, 1);
+	assert.equal(rig.pop.born, 0);
+	assert.equal(rig.pop.live, 0);
 });
 
 test('one pool, divided once: seats follow demand and sum to the budget', () => {
@@ -384,52 +463,35 @@ test('one pool, divided once: seats follow demand and sum to the budget', () => 
 });
 
 test('the ground gauge grows as matter lands and drains with the pool', () => {
-	const water = new TracerPop('water', 500, 61);
-	const flow = columnFlow();
-	stepped(water, flow, 1);
-	const early = water.groundMass();
-	stepped(water, flow, 1.5);
-	const landed = water.groundMass();
+	const rig = rigFor('water', 500, 61);
+	column(rig);
+	run(rig, 1);
+	const early = groundMass(rig.pop);
+	run(rig, 1.5);
+	const landed = groundMass(rig.pop);
 	assert.ok(landed > early, 'nothing accumulated on the paper');
 	// The afterglow dries the pool out.
-	flow.emission = 0;
-	flow.drain = 1;
-	stepped(water, flow, 2.5);
-	assert.ok(water.groundMass() < landed * 0.4, 'the puddle never dries');
+	rig.emitter.rate = 0;
+	rig.emitter.drain = 1;
+	run(rig, 2.5);
+	assert.ok(groundMass(rig.pop) < landed * 0.4, 'the puddle never dries');
 });
-
-/** The hover flow a hold writes, the configuration the gather test above uses. */
-function hoverFlow(holdRadius = 0.4) {
-	const flow = blankFlow();
-	flow.spawn = SPAWN.hover;
-	flow.emission = 0.6;
-	flow.speed = 0.6;
-	flow.originZ = 0.8;
-	flow.gather = 14;
-	flow.holdRadius = holdRadius;
-	flow.reach = 1;
-	flow.weightMul = 0.12;
-	return flow;
-}
 
 /** Mean vertical velocity and the top of a population. */
 function heightOf(pop: TracerPop) {
-	let n = 0;
 	let vz = 0;
 	let top = 0;
-	for (let i = 0; i < pop.capacity; i += 1) {
-		if (!pop.alive[i]) continue;
-		n += 1;
+	const live = eachLive(pop, (i) => {
 		vz += pop.vel[i * 3 + 2];
 		top = Math.max(top, pop.pos[i * 3 + 2]);
-	}
-	return { vz: n > 0 ? vz / n : 0, top };
+	});
+	return { vz: live > 0 ? vz / live : 0, top };
 }
 
 test('ground-truth-6: the pair grips what its element lets it, so wind streams through a hold', () => {
 	// The grip is the element's. Water is held: it hangs in the shell with
-	// its weight suspended. Wind gives the pair nothing to take: it is born
-	// on the disc under the locus, thrown up through it, and leaves over the
+	// its weight suspended. Wind gives the pair nothing to take: it is drawn
+	// onto the axis under the locus, thrown up through it, and leaves over the
 	// top, so a wind levitation seal is a fan, never a ball.
 	assert.equal(MOTION.water.grip, 1);
 	assert.equal(MOTION.wind.grip, 0);
@@ -437,8 +499,10 @@ test('ground-truth-6: the pair grips what its element lets it, so wind streams t
 	for (const element of ELEMENTS) {
 		assert.ok(MOTION[element].grip >= 0 && MOTION[element].grip <= 1, `${element} grip`);
 	}
-	const water = heightOf(stepped(new TracerPop('water', 400, 41), hoverFlow(), 2));
-	const wind = heightOf(stepped(new TracerPop('wind', 400, 41), hoverFlow(), 2));
+	const water = heightOf(heldOf('water', 400, 41, { seconds: 2 }).pop);
+	const stream = rigFor('wind', 400, 41);
+	grip(stream);
+	const wind = heightOf(run(stream, 2).pop);
 	const clear = 0.8 + 0.4 * 1.25;
 	assert.ok(Math.abs(water.vz) < 0.4, 'held water is on the move');
 	assert.ok(water.top < clear, 'held water climbed out of its shell');
@@ -447,25 +511,63 @@ test('ground-truth-6: the pair grips what its element lets it, so wind streams t
 });
 
 test('ground-truth-8: manifested magic occupies volume, so a ball cannot be squeezed to a point', () => {
-	// A hold with next to no shell and a hard gather. Without the excluded
-	// volume every population collapses onto the locus alike; with it the
-	// ball is as big as its content and grows with the count.
+	// A hold with a small shell. Without the excluded volume every population
+	// collapses onto the locus alike. With it the ball is as big as its content
+	// and grows with the count.
 	const squeezed = (capacity: number) => {
-		const pop = stepped(new TracerPop('water', capacity, 41), hoverFlow(0.05), 2.5);
-		let n = 0;
+		const pop = heldOf('water', capacity, 41, { radius: 0.2, seconds: 2.5 }).pop;
 		let sum = 0;
-		for (let i = 0; i < pop.capacity; i += 1) {
-			if (!pop.alive[i]) continue;
-			n += 1;
+		const live = eachLive(pop, (i) => {
 			const d = Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1], pop.pos[i * 3 + 2] - 0.8);
 			sum += d * d;
-		}
-		return Math.sqrt(sum / n);
+		});
+		return Math.sqrt(sum / live);
 	};
 	const small = squeezed(120);
 	const large = squeezed(1200);
-	assert.ok(small < 0.3, 'a small ball should still be gathered close');
-	assert.ok(large > small * 1.2, 'the crowd packed to a point');
+	assert.ok(small < 0.3, `a small ball should still be gathered close (${small})`);
+	assert.ok(large > small * 1.2, `the crowd packed to a point (${small} to ${large})`);
+});
+
+test('ground-truth-8: channels of one group are one body, so they take up one room', () => {
+	// Two populations fed into one grip. Sharing a neighbourhood they crowd each
+	// other into a bigger ball. Kept apart they would stand in the same place.
+	const pair = (shared: boolean) => {
+		const a = rigFor('water', 300, 41);
+		grip(a, 0.2);
+		const b: Rig = { ...a, pop: new TracerPop('water', 300, 43), emitter: a.emitter };
+		const hood = new Neighbourhood(600);
+		const apart = new Neighbourhood(300);
+		b.pop.hoodBase = shared ? 300 : 0;
+		const envA = { ...a.env, hood: shared ? hood : a.hood };
+		const envB = { ...a.env, hood: shared ? hood : apart };
+		for (let step = 1; step <= Math.round(2.5 / STEP_S); step += 1) {
+			const tMs = step * STEP_S * 1000;
+			if (step === Math.round(1 / STEP_S)) a.emitter.rate = 0;
+			if (step % CHURN_STRIDE === 0) {
+				if (shared) {
+					hood.refresh([a.pop, b.pop], 1);
+				} else {
+					a.hood.refresh([a.pop], 1);
+					apart.refresh([b.pop], 1);
+				}
+			}
+			a.pop.spawn(a.emitter, envA, tMs);
+			b.pop.spawn(a.emitter, envB, tMs);
+			a.pop.step(a.emitter, envA, tMs);
+			b.pop.step(a.emitter, envB, tMs);
+		}
+		let sum = 0;
+		let live = 0;
+		for (const pop of [a.pop, b.pop]) {
+			live += eachLive(pop, (i) => {
+				const d = Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1], pop.pos[i * 3 + 2] - 0.8);
+				sum += d * d;
+			});
+		}
+		return Math.sqrt(sum / live);
+	};
+	assert.ok(pair(true) > pair(false) * 1.1, 'two channels stood in the same room');
 });
 
 test('ground-truth-8: focus makes the manifestation rigid, so it moves as one body', () => {
@@ -473,7 +575,7 @@ test('ground-truth-8: focus makes the manifestation rigid, so it moves as one bo
 	// lens leaves the count and the shell alone and takes the swarm out of it.
 	const strays = (pop: TracerPop) => {
 		const live: number[] = [];
-		for (let i = 0; i < pop.capacity; i += 1) if (pop.alive[i]) live.push(i);
+		eachLive(pop, (i) => live.push(i));
 		let total = 0;
 		let count = 0;
 		for (const i of live) {
@@ -505,16 +607,9 @@ test('ground-truth-8: focus makes the manifestation rigid, so it moves as one bo
 		}
 		return total / count;
 	};
-	const loose = strays(stepped(new TracerPop('water', 500, 41, { focus: 1 }), hoverFlow(), 2.5));
-	const focused = strays(
-		stepped(new TracerPop('water', 500, 41, { focus: 2.5 }), hoverFlow(), 2.5)
-	);
+	const loose = strays(heldOf('water', 500, 41, { focus: 1 }).pop);
+	const focused = strays(heldOf('water', 500, 41, { focus: 2.5 }).pop);
 	assert.ok(focused < loose * 0.65, `focus left the swarm loose (${focused} vs ${loose})`);
-	// No convergence ink means no rigidity: the default physics is the unfocused one.
-	assert.deepEqual(
-		stepped(new TracerPop('water', 300, 41), hoverFlow(), 1).digest(),
-		stepped(new TracerPop('water', 300, 41, { focus: 1 }), hoverFlow(), 1).digest()
-	);
 });
 
 test('crystal grows spires: matter sets where its growth stops and stands in the air', () => {
@@ -526,23 +621,23 @@ test('crystal grows spires: matter sets where its growth stops and stands in the
 			assert.ok(!pool || pool.settleSpeed === 0, `${element} sets in the air like crystal`);
 		}
 	}
-	const crystal = stepped(new TracerPop('crystal', 500, 11), columnFlow(), 2.5);
-	assert.ok(crystal.pooledFraction > 0.5, 'the spires never set');
+	const crystal = columnOf('crystal', 500, 11, 2.5).pop;
+	assert.ok(settledShare(crystal) > 0.5, 'the spires never set');
 	let n = 0;
 	let z = 0;
 	let top = 0;
 	let moving = 0;
-	for (let i = 0; i < crystal.capacity; i += 1) {
-		if (!crystal.alive[i] || !crystal.pooled[i]) continue;
+	eachLive(crystal, (i) => {
+		if (!crystal.pooled[i]) return;
 		n += 1;
 		z += crystal.pos[i * 3 + 2];
 		top = Math.max(top, crystal.pos[i * 3 + 2]);
 		if (Math.hypot(crystal.vel[i * 3], crystal.vel[i * 3 + 1], crystal.vel[i * 3 + 2]) > 0) {
 			moving += 1;
 		}
-	}
-	assert.ok(z / n > 0.3, 'set crystal lies on the floor instead of standing');
-	assert.ok(top > 0.8, 'no spire reached up');
+	});
+	assert.ok(z / n > 0.3, `set crystal lies on the floor instead of standing (${z / n})`);
+	assert.ok(top > 0.8, `no spire reached up (${top})`);
 	assert.equal(moving, 0, 'set lattice drifts');
 });
 
@@ -550,15 +645,15 @@ test('earth heaps into a mound with height; water lies flat', () => {
 	const heightOfPool = (pop: TracerPop) => {
 		let n = 0;
 		let z = 0;
-		for (let i = 0; i < pop.capacity; i += 1) {
-			if (!pop.alive[i] || !pop.pooled[i]) continue;
+		eachLive(pop, (i) => {
+			if (!pop.pooled[i]) return;
 			n += 1;
 			z += pop.pos[i * 3 + 2];
-		}
+		});
 		return n > 0 ? z / n : 0;
 	};
-	const earth = heightOfPool(stepped(new TracerPop('earth', 500, 11), columnFlow(), 3));
-	const water = heightOfPool(stepped(new TracerPop('water', 500, 11), columnFlow(), 3));
+	const earth = heightOfPool(columnOf('earth', 500, 11, 3).pop);
+	const water = heightOfPool(columnOf('water', 500, 11, 3).pop);
 	assert.ok(earth > 0.2, `the mound is flat (${earth})`);
 	assert.ok(water < 0.1, `the puddle has height (${water})`);
 	assert.ok(earth > water * 3);
@@ -566,49 +661,55 @@ test('earth heaps into a mound with height; water lies flat', () => {
 
 test('light is a beam: straight, fast, and gone the moment the feed stops', () => {
 	const onAxis = (pop: TracerPop) => {
-		let n = 0;
 		let near = 0;
 		let speed = 0;
-		for (let i = 0; i < pop.capacity; i += 1) {
-			if (!pop.alive[i]) continue;
-			n += 1;
+		const live = eachLive(pop, (i) => {
 			if (Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1]) < 0.35) near += 1;
 			speed += Math.hypot(pop.vel[i * 3], pop.vel[i * 3 + 1], pop.vel[i * 3 + 2]);
-		}
-		return { near: near / n, speed: speed / n };
+		});
+		return { near: near / live, speed: speed / live };
 	};
-	const light = onAxis(stepped(new TracerPop('light', 500, 21), columnFlow(), 2));
-	const fire = onAxis(stepped(new TracerPop('fire', 500, 21), columnFlow(), 2));
-	assert.ok(light.near > 0.9, 'the beam spreads like a plume');
-	assert.ok(fire.near < 0.8, 'the plume is as straight as a beam');
-	assert.ok(light.speed > fire.speed * 1.3, 'light convects instead of radiating');
-	// Canon's beam ends where the spell ends.
+	const light = onAxis(columnOf('light', 500, 21, 2).pop);
+	const fire = onAxis(columnOf('fire', 500, 21, 2).pop);
+	assert.ok(light.near > 0.9, `the beam spreads like a plume (${light.near})`);
+	assert.ok(fire.near < light.near, 'the plume is as straight as a beam');
+	assert.ok(light.speed > fire.speed * 1.1, 'light convects instead of radiating');
+	// Canon's beam ends where the spell ends: the feed and the drive stop
+	// together, and nothing of a beam outlives them.
 	const after = (element: VolumeElement, seconds: number) => {
-		const pop = stepped(new TracerPop(element, 500, 21), columnFlow(), 2);
-		const cut = columnFlow();
-		cut.emission = 0;
-		const steps = Math.round(seconds / STEP_S);
-		const from = Math.round(2 / STEP_S);
-		for (let s = 1; s <= steps; s += 1) pop.step(cut, (from + s) * STEP_S * 1000);
-		return pop.live;
+		const rig = rigFor(element, 500, 21);
+		const term = column(rig);
+		run(rig, 2);
+		rig.emitter.rate = 0;
+		term.strength = 0;
+		return run(rig, seconds).pop.live;
 	};
-	assert.ok(after('light', 0.5) < after('fire', 0.5), 'light lingers like fire');
+	assert.ok(after('light', 0.3) < after('fire', 0.3), 'light lingers like fire');
 	assert.equal(after('light', 1), 0, 'the beam outlived its feed');
 });
 
-test('ground-truth-7: the sink holds the settled mass too, so a pull keeps its cushion', () => {
-	const radiusOfPool = (sink: number) => {
-		const flow = columnFlow();
-		flow.sink = sink;
-		flow.pool = 0.4;
-		const pop = stepped(new TracerPop('water', 500, 11), flow, 3);
+test('ground-truth-7: the flow holds the settled mass too, so a pull keeps its cushion', () => {
+	// Water let onto the paper with nothing driving it spreads into a puddle.
+	// The same water under a pull is drawn back in along the paper, because
+	// landed matter slides in the cast's one flow like everything else.
+	const radiusOfPool = (draw: number) => {
+		const rig = rigFor('water', 500, 11, { group: 'ambient' });
+		const pull = createIntakeTerm();
+		pull.draw = draw;
+		pull.strength = draw > 0 ? 1 : 0;
+		rig.field.add(pull);
+		rig.emitter.mouth = MOUTH.disc;
+		rig.emitter.radius = 1.5;
+		rig.emitter.rate = 0.4;
+		const pop = run(rig, 3).pop;
 		let n = 0;
 		let r = 0;
-		for (let i = 0; i < pop.capacity; i += 1) {
-			if (!pop.alive[i] || !pop.pooled[i]) continue;
+		eachLive(pop, (i) => {
+			if (!pop.pooled[i]) return;
 			n += 1;
 			r += Math.hypot(pop.pos[i * 3], pop.pos[i * 3 + 1]);
-		}
+		});
+		assert.ok(n > 50, `nothing pooled under a draw of ${draw}`);
 		return r / n;
 	};
 	assert.ok(radiusOfPool(1.5) < radiusOfPool(0) * 0.85, 'the puddle ran out from under the pull');

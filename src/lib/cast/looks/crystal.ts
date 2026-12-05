@@ -13,8 +13,7 @@
  * emission runs well above earth's without reaching the two light sources. Two
  * numbers carry the row on their own: undulation is exactly zero, since a
  * lattice that waves is not a lattice, and flicker is second only to fire's,
- * because a facet either catches the light or it does not. Its bands are facet
- * divisions turning past the eye rather than stripes on a flow.
+ * because a facet either catches the light or it does not.
  */
 
 import type { LookRow } from './look.js';
@@ -29,7 +28,6 @@ const SEAM = [40, 66, 102] as const;
 export const CRYSTAL_LOOKS: LookRow = {
 	material: {
 		emissive: 0.55,
-		bands: 4,
 		garnishDensity: 0.55,
 		flicker: 0.42,
 		undulation: 0,

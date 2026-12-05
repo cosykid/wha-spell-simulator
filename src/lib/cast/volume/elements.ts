@@ -1,16 +1,18 @@
 /**
  * @file The element behavior matrix: every number that makes the eight rows
- * MOVE differently. `MOTION` is the physics a row's tracers obey and `SKIN` is
- * how its marching-cubes field fuses; how a row is painted lives beside it in
- * `pigment.ts`. Fire, water and wind are the bake-off's approved rows carried
- * over; the other five are designed here in the same table style, argued from
- * their look rows' own `@file` blocks and, since the canon physics pass in
- * `docs/animation-volume.md`, from the manga panels each row's comment names.
+ * MOVE differently. `MOTION` is how a row's matter answers the spell's flow
+ * and `SKIN` is how its marching-cubes field fuses. How a row is painted lives
+ * beside it in `pigment.ts`.
  *
- * The KIND says where matter goes (a jet rises on its axis, a vortex orbits
- * its eye); the ELEMENT says how the medium moves on the way and how its body
- * reads. That split is the whole reason this file exists: a cell never touches
- * these numbers, and an art pass on an element never touches a cell.
+ * The cast has one flow (`cast/field/`) and every row moves in it. What makes
+ * fire fire and water water is the response: how fast matter takes up the
+ * drive, what it weighs, how it churns, whether it clings to itself, and what
+ * becomes of it where the spell lets go. No row owns a shape, so an art pass
+ * on an element never touches a cell and a cell never names an element.
+ *
+ * Each row is argued from its look row's `@file` block and, since the canon
+ * physics pass in `docs/animation-volume.md`, from the manga panels its
+ * comment names.
  */
 
 import type { ElementId } from '../../types.js';
@@ -46,6 +48,11 @@ export interface PoolSpec {
 	floorZ: number;
 	/** Fraction of impact speed kept on the bounce. */
 	bounce: number;
+	/**
+	 * The most of a hard landing's speed that goes back up and out sideways. A
+	 * drop that falls from a height splashes, and one that is set down does not.
+	 */
+	splash: number;
 	/** Outward acceleration of the settled mass. Water spreads; earth does not. */
 	spread: number;
 	/**
@@ -56,6 +63,13 @@ export interface PoolSpec {
 	edge: number;
 	/** Per-second horizontal damping once settled. */
 	dragXY: number;
+	/** 0..1, how freely settled matter slides with the flow over the paper. */
+	slide: number;
+	/**
+	 * Seal units per second of updraft that lifts settled matter off again. A
+	 * whirl standing in its own puddle draws it back up the wall.
+	 */
+	liftoff: number;
 	/** How fast settled mass ages relative to airborne mass. Low is persistent. */
 	ageRate: number;
 	/** Extra ageing at full drain, so the afterglow dries the ground out. */
@@ -67,51 +81,78 @@ export interface PoolSpec {
 	 */
 	heap: number;
 	/**
+	 * 0..1 share of its channel's seats the settled mass keeps. Past that it
+	 * gives its oldest matter back to a mouth that has run out of seats, so a
+	 * long cast never chokes on its own puddle and never drinks all of it.
+	 */
+	keeps: number;
+	/**
+	 * How much taller the heap stands per seal unit per second of push up
+	 * through it. Earth moved by a column is a pillar for as long as the column
+	 * pushes and a mound again when it lets go. A puddle does not stand.
+	 */
+	stand: number;
+	/**
 	 * Speed below which airborne matter sets where it stands, seal units per
 	 * second. Zero settles on the floor alone. Crystal's growth that has
 	 * stopped is lattice, and lattice does not drift or melt.
 	 */
 	settleSpeed: number;
+	/**
+	 * Seal units per second set matter is thrown apart at when the spell lets
+	 * go of it (R-38). Zero on every row whose matter does not set.
+	 */
+	shatter: number;
 }
 
 /**
- * Motion: the physics one element's tracers obey, whatever kind is steering
- * them. Speeds are multiples of the track's own nozzle speed; accelerations
- * are seal units per second squared.
+ * Motion: how one element's matter answers the flow. Speeds are shares of the
+ * flow's own speed where the matter stands, and accelerations are seal units
+ * per second squared.
  */
 export interface MotionSpec {
-	/** Spawn disc radius as a fraction of the track's footprint. */
+	/** Per second: how fast matter takes up the drive where the spell holds it. */
+	follow: number;
+	/** Share of the drive's speed the matter rides at. Wind outruns its spell. */
+	haste: number;
+	/** Mouth radius as a share of the footprint a cell asks for. */
 	mouth: number;
-	/** Launch speed along the track axis, x nozzle speed. */
-	riseLo: number;
-	riseHi: number;
-	/** Launch lean off the axis, x nozzle speed. */
-	radialLo: number;
-	radialHi: number;
-	/** Distinct sub-jets a column launch braids into, and their precession. */
-	jets: number;
-	jetSpinRadS: number;
-	/** Acceleration along the track axis on hot mass. Fire's identity. */
+	/** Launch speed, as a share of the drive at the mouth. */
+	launchLo: number;
+	launchHi: number;
+	/** Launch lean across the drive, as a share of its speed. Water sprays. */
+	spray: number;
+	/**
+	 * Spikes a row grows in (`spikes.ts`). The habit of the rows that set, and
+	 * zero on every other: no fluid leaves its mouth in a counted number of
+	 * streams.
+	 */
+	facets: number;
+	/** Upward acceleration on hot mass. Fire's identity. */
 	buoyancy: number;
 	/** Downward acceleration. Water and earth's identity. */
 	gravity: number;
+	/**
+	 * Downward acceleration on matter the spell has let go of, on top of its
+	 * weight (R-38). Lattice weighs nothing while the spell holds it and falls
+	 * as shards after.
+	 */
+	shed: number;
+	/** Per second: how fast free matter is slowed by the air. */
 	drag: number;
-	/** Curl-noise gain and spatial scale. Wind runs large-scale, crystal none. */
-	turbulence: number;
+	/** Seal units per second of churn per unit of curl, and its spatial scale. */
+	churn: number;
 	turbScale: number;
-	/** Coherent lateral sway: gusts that bend the whole body at once. */
-	gust: number;
-	/** Idle rotation about the track axis, radians per second at radius one. */
-	swirl: number;
-	/** Pull toward the column boundary. Fire keeps a column; wind does not. */
-	pinch: number;
+	/** Pull toward the neighbours' centre. Water beads and sheets, and flame does not. */
+	cohesion: number;
+	/** Per second: how fast matter takes up its neighbours' motion. */
+	viscosity: number;
 	lifeLo: number;
 	lifeHi: number;
-	/** Above this fraction of reach, age runs faster and the fade melts. */
-	tearFrom: number;
-	tearRate: number;
-	/** Kill height, x reach. */
-	heightCap: number;
+	/** How much faster matter ages where the spell does not hold it. Flame dies unfed. */
+	starve: number;
+	/** 0..1 share of its body matter loses where the spell does not hold it. */
+	melt: number;
 	/** Floor behavior. Water pools, earth mounds, crystal sets where it stops. */
 	pool: PoolSpec | null;
 	/** Tracer births per second at full emission, before the pool division. */
@@ -120,278 +161,289 @@ export interface MotionSpec {
 	 * How much of the levitation pair the element's own manifestation takes:
 	 * ground truth section 6's per-element grip. One is held as a ball; zero
 	 * streams through the grip as an updraft, is never held, and so never fills
-	 * it, which is why a wind seal keeps pumping. Only a hold's hover mouth and
-	 * gather read it.
+	 * it, which is why a wind seal keeps pumping. A hold cell reads it through
+	 * its channel.
 	 */
 	grip: number;
 }
 
 export const MOTION: Record<VolumeElement, MotionSpec> = {
-	// Buoyant and turbulent: accelerates upward, flickers, tips tear and melt.
-	// Livelier than the bake-off frame: more curl, a lower tear line and a
-	// faster tear rate, so the crown turns over instead of standing chunky.
+	// Light, hot and turbulent. It takes the drive at once, rises on its own
+	// heat, boils the whole way, and where the spell stops feeding it the
+	// flame starves and melts. That is the torn crown, with no rule naming it.
 	fire: {
+		follow: 9,
+		haste: 1,
 		mouth: 1.0,
-		riseLo: 0.45,
-		riseHi: 1.6,
-		radialLo: 0.0,
-		radialHi: 0.08,
-		jets: 0,
-		jetSpinRadS: 0,
+		launchLo: 0.45,
+		launchHi: 1.4,
+		spray: 0.1,
+		facets: 0,
 		buoyancy: 3.4,
 		gravity: 0,
+		shed: 0,
 		drag: 1.6,
-		turbulence: 3.1,
+		churn: 2.1,
 		turbScale: 1.3,
-		gust: 0,
-		swirl: 0.6,
-		pinch: 6.0,
+		cohesion: 0,
+		viscosity: 0.6,
 		lifeLo: 0.55,
 		lifeHi: 1.25,
-		tearFrom: 0.68,
-		tearRate: 3.0,
-		heightCap: 1.38,
+		starve: 1.6,
+		melt: 0.97,
 		pool: null,
 		spawnPerSec: 1500,
 		grip: 1
 	},
-	// Heavy and cohesive: launched in braided sub-jets, bent over by gravity,
-	// pooling on the paper and spreading. The pool block is the puddle.
+	// Heavy and cohesive. It is thrown more than carried, so a column of it
+	// is a fountain: launched hard, bent over by its weight, falling back
+	// around the spell, pooling on the paper and spreading. It clings to
+	// itself, which is what makes sheets and ropes instead of spray. It is in
+	// the air for most of three seconds, so its feed is the rate a column's
+	// seats can sustain. A faster mouth empties them and the fountain stalls.
 	water: {
-		mouth: 0.34,
-		riseLo: 1.2,
-		riseHi: 1.75,
-		radialLo: 0.28,
-		radialHi: 0.62,
-		jets: 3,
-		jetSpinRadS: 0.5,
+		follow: 2.6,
+		haste: 1,
+		mouth: 0.4,
+		launchLo: 1.4,
+		launchHi: 2.05,
+		spray: 0.42,
+		facets: 0,
 		buoyancy: 0,
 		gravity: 3.3,
+		shed: 0,
 		drag: 0.55,
-		turbulence: 0.45,
+		churn: 0.8,
 		turbScale: 1.0,
-		gust: 0,
-		swirl: 0.15,
-		pinch: 0,
+		cohesion: 2.4,
+		viscosity: 3,
 		lifeLo: 1.7,
 		lifeHi: 2.9,
-		tearFrom: 2.0,
-		tearRate: 1,
-		heightCap: 1.0,
+		starve: 0,
+		melt: 0,
 		pool: {
 			floorZ: 0.02,
 			bounce: 0.14,
+			splash: 0.42,
 			spread: 0.85,
 			edge: 1.6,
 			dragXY: 2.1,
+			slide: 1,
+			liftoff: 1.3,
 			ageRate: 0.28,
 			drainAgeRate: 3.2,
 			heap: 0.05,
-			settleSpeed: 0
+			keeps: 0.25,
+			stand: 0,
+			settleSpeed: 0,
+			shatter: 0
 		},
-		spawnPerSec: 1200,
+		spawnPerSec: 500,
 		grip: 1
 	},
-	// Nearly bodiless: very fast, curl at grass-blade scale, coherent gusts
-	// that bend the whole streak at once. The motion is the identity; the
-	// pigment barely shows, and the skin fuses its beads into ribbons. The
-	// crown melts low, or the gusts fling its tip off as countable chunks.
-	// Grip zero: wind is ambient fluid streaming through a levitation pair
-	// (section 6), the sylph shoes' strut, never a held ball.
+	// Nearly bodiless. It outruns the drive, curls at grass-blade scale and is
+	// bent whole by its own unrest (`unrest.ts`). The motion is the identity:
+	// the pigment barely shows. Grip zero, because wind is ambient fluid
+	// streaming through a levitation pair (section 6), the sylph shoes' strut
+	// and never a held ball.
 	wind: {
+		follow: 12,
+		haste: 1.7,
 		mouth: 0.5,
-		riseLo: 2.0,
-		riseHi: 3.0,
-		radialLo: 0.0,
-		radialHi: 0.1,
-		jets: 0,
-		jetSpinRadS: 0,
+		launchLo: 0.9,
+		launchHi: 1.3,
+		spray: 0.1,
+		facets: 0,
 		buoyancy: 0.5,
 		gravity: 0,
+		shed: 0,
 		drag: 0.5,
-		turbulence: 1.1,
+		churn: 2.0,
 		turbScale: 0.55,
-		gust: 4.2,
-		swirl: 0.7,
-		pinch: 1.3,
+		cohesion: 0,
+		viscosity: 0.3,
 		lifeLo: 0.5,
 		lifeHi: 0.95,
-		tearFrom: 0.8,
-		tearRate: 2.6,
-		heightCap: 1.45,
+		starve: 1.3,
+		melt: 0.97,
 		pool: null,
 		spawnPerSec: 1500,
 		grip: 0
 	},
-	// A heave, not a fountain: the sigil manipulates stone and sand rather than
-	// creating it (canon shows sand bridges and bent walls, never thrown
-	// clods), so the launch is slow and thick under a hard gravity, four wide
-	// lobes precessing slowly, and the floor block piles instead of spreading
-	// and heaps into a persistent mound the afterglow then dries out.
+	// A heave, never a fountain. The sigil moves stone and sand rather than
+	// making it (canon shows sand bridges and bent walls, never thrown clods),
+	// so it barely follows a drive, weighs the most in the table, lands almost
+	// where it left and heaps into a mound the afterglow dries out. A push up
+	// through the mound stands it in teeth (`heap.ts`): blunt spires that
+	// thrust out of the rubble for as long as the push lasts and slump back
+	// into it after. It never sets. Stone that stops is still stone that falls.
 	earth: {
+		follow: 1.5,
+		haste: 0.85,
 		mouth: 0.55,
-		riseLo: 0.55,
-		riseHi: 1.15,
-		radialLo: 0.05,
-		radialHi: 0.3,
-		jets: 4,
-		jetSpinRadS: 0.2,
+		launchLo: 0.8,
+		launchHi: 1.7,
+		spray: 0.3,
+		facets: 0,
 		buoyancy: 0,
 		gravity: 5.0,
+		shed: 0,
 		drag: 0.5,
-		turbulence: 0.12,
+		churn: 0.25,
 		turbScale: 0.8,
-		gust: 0,
-		swirl: 0,
-		pinch: 0,
+		cohesion: 1.2,
+		viscosity: 4,
 		lifeLo: 2.4,
 		lifeHi: 3.8,
-		tearFrom: 2.0,
-		tearRate: 1,
-		heightCap: 1.0,
+		starve: 0,
+		melt: 0,
 		pool: {
 			floorZ: 0.03,
 			bounce: 0.08,
+			splash: 0.26,
 			spread: 0.08,
 			edge: 1.1,
 			dragXY: 8,
+			slide: 0.15,
+			liftoff: 2.8,
 			ageRate: 0.05,
 			drainAgeRate: 2.6,
 			heap: 0.4,
-			settleSpeed: 0
+			keeps: 0.45,
+			stand: 6,
+			settleSpeed: 0,
+			shatter: 0
 		},
 		spawnPerSec: 1000,
 		grip: 1
 	},
-	// A beam, not a plume: light radiates rather than convects, so it leaves
-	// the mouth fast and straight with next to no buoyancy, stir, sway or
-	// swirl, is pinched hard onto its axis, and lives briefly, so the shaft
-	// stands only while the seal feeds it and is gone the moment it stops
-	// (canon's light beam ends where the spell ends; it never lingers as
-	// smoke). The skin's long smear turns the fast beads into the shaft.
-	// Brightness is the pigment's job, never a bloom.
+	// A beam, never a plume. Light radiates rather than convects: it takes the
+	// drive instantly and runs ahead of it, with next to no heat, churn or
+	// sway, and it lives only while it is fed. Canon's light beam ends where
+	// the spell ends and never lingers as smoke. The skin's long smear turns
+	// the fast beads into the shaft. Brightness is the pigment's job.
 	light: {
-		mouth: 0.5,
-		riseLo: 1.5,
-		riseHi: 2.1,
-		radialLo: 0.0,
-		radialHi: 0.03,
-		jets: 0,
-		jetSpinRadS: 0,
+		follow: 14,
+		haste: 1.35,
+		mouth: 0.24,
+		launchLo: 1.0,
+		launchHi: 1.3,
+		spray: 0.03,
+		facets: 0,
 		buoyancy: 0.2,
 		gravity: 0,
+		shed: 0,
 		drag: 0.8,
-		turbulence: 0.16,
+		churn: 0.2,
 		turbScale: 0.7,
-		gust: 0,
-		swirl: 0,
-		pinch: 5,
+		cohesion: 0,
+		viscosity: 1,
 		lifeLo: 0.45,
 		lifeHi: 0.8,
-		tearFrom: 0.95,
-		tearRate: 2.2,
-		heightCap: 1.9,
+		starve: 2.6,
+		melt: 0.97,
 		pool: null,
 		spawnPerSec: 1400,
 		grip: 1
 	},
-	// Grown, not thrown: pillars. Matter leaves on six fixed azimuths leaning
-	// out from the mouth at a wide spread of speeds, decelerates hard, and the
-	// moment it stops it sets where it stands (the pool block's `settleSpeed`),
-	// so each ray paints a standing pillar from its foot to wherever its
-	// fastest growth reached, fused with its neighbours at the base, the way
-	// canon's petrification and crystal shard grow jagged and then hold.
-	// Nothing pinches the rays back onto a column, no weight bends them, and
-	// set lattice never melts: it stands until the afterglow drains it. The
-	// angular read is the skin's row.
+	// Grown, never carried. It takes no drive at all past its launch: matter
+	// leaves along the seven spikes of its own habit at a wide spread of
+	// speeds, is stopped hard by the air, and the moment it stops it sets
+	// where it stands (`settleSpeed`). Each spike is a needle from its foot to
+	// wherever its fastest growth reached, the way canon's petrification and
+	// crystal shard grow jagged and then hold. A cluster sprouts its spikes
+	// one after another and lengthens them for as long as it is fed. Set
+	// lattice never melts. It stands until the afterglow drains it.
 	crystal: {
+		follow: 0,
+		haste: 1,
 		mouth: 0.4,
-		riseLo: 0.5,
-		riseHi: 1.3,
-		radialLo: 0.15,
-		radialHi: 0.45,
-		jets: 6,
-		jetSpinRadS: 0,
+		launchLo: 0.35,
+		launchHi: 3.1,
+		spray: 0.09,
+		facets: 7,
 		buoyancy: 0,
 		gravity: 0,
-		drag: 2.4,
-		turbulence: 0.1,
+		shed: 7,
+		drag: 2.0,
+		churn: 0.05,
 		turbScale: 0.4,
-		gust: 0,
-		swirl: 0,
-		pinch: 0,
+		cohesion: 0,
+		viscosity: 0,
 		lifeLo: 3.0,
 		lifeHi: 4.2,
-		tearFrom: 2.0,
-		tearRate: 1,
-		heightCap: 1.3,
+		starve: 0,
+		melt: 0,
 		pool: {
 			floorZ: 0.02,
 			bounce: 0,
+			splash: 0,
 			spread: 0,
 			edge: 1.3,
 			dragXY: 30,
+			slide: 0,
+			liftoff: Infinity,
 			ageRate: 0.02,
 			drainAgeRate: 3.5,
 			heap: 0.12,
-			settleSpeed: 0.22
+			keeps: 1,
+			stand: 0,
+			settleSpeed: 0.22,
+			shatter: 2.8
 		},
-		spawnPerSec: 700,
+		spawnPerSec: 440,
 		grip: 1
 	},
 	// Wind read as a volume rather than as a path: slower, softer, longer
-	// lived, its gusts halved and its body fatter. Barely inked by design.
-	// Its crown melts low like wind's, or the tip breaks into chunks. The
+	// lived and fatter. Barely inked by design. The
 	// sigil creates air but does not move it, so a levitation pair gets a
 	// partial grip on the body it makes: mostly a wash, part of it held.
 	aeroform: {
+		follow: 8,
+		haste: 1.2,
 		mouth: 0.7,
-		riseLo: 1.4,
-		riseHi: 2.2,
-		radialLo: 0.0,
-		radialHi: 0.1,
-		jets: 0,
-		jetSpinRadS: 0,
+		launchLo: 0.9,
+		launchHi: 1.3,
+		spray: 0.1,
+		facets: 0,
 		buoyancy: 0.6,
 		gravity: 0,
+		shed: 0,
 		drag: 0.55,
-		turbulence: 0.8,
+		churn: 1.4,
 		turbScale: 0.5,
-		gust: 2.2,
-		swirl: 0.5,
-		pinch: 0.9,
+		cohesion: 0.5,
+		viscosity: 0.8,
 		lifeLo: 0.8,
 		lifeHi: 1.5,
-		tearFrom: 0.85,
-		tearRate: 2.4,
-		heightCap: 1.4,
+		starve: 0.7,
+		melt: 0.97,
 		pool: null,
 		spawnPerSec: 1400,
 		grip: 0.4
 	},
 	// R-11's designed default: a small, low-energy, desaturated mass. Present
-	// on purpose — "manifests nothing" is a look — and quiet on purpose.
+	// on purpose, because "manifests nothing" is a look, and quiet on purpose.
 	inert: {
+		follow: 6,
+		haste: 0.9,
 		mouth: 0.6,
-		riseLo: 0.5,
-		riseHi: 0.9,
-		radialLo: 0.0,
-		radialHi: 0.06,
-		jets: 0,
-		jetSpinRadS: 0,
+		launchLo: 0.5,
+		launchHi: 0.9,
+		spray: 0.06,
+		facets: 0,
 		buoyancy: 0.7,
 		gravity: 0.15,
+		shed: 0,
 		drag: 1.4,
-		turbulence: 0.9,
+		churn: 0.7,
 		turbScale: 1.0,
-		gust: 0,
-		swirl: 0.3,
-		pinch: 3.5,
+		cohesion: 0,
+		viscosity: 0.5,
 		lifeLo: 0.5,
 		lifeHi: 1.0,
-		tearFrom: 0.8,
-		tearRate: 2.0,
-		heightCap: 1.0,
+		starve: 1,
+		melt: 0.97,
 		pool: null,
 		spawnPerSec: 850,
 		grip: 1

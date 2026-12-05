@@ -2,11 +2,13 @@ plan v1
 sigil       water
 element     water
 mode        create
-budget      3.142
-aim         (-3.142, 0.000, 2.513)
+budget      0.503
+aim         (-0.503, 0.000, 0.402)
 dispersion  0.000
 circulation 0.000
 sites       column=[(0.800, 0.000)>(-1.000, 0.000)] dispersion=[]
+footprint   squeeze=1.000 axis=(1.000, 0.000)
+verbs       none
 focus       1.000
 quality     0.984
 symmetry    none

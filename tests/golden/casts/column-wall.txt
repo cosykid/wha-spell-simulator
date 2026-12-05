@@ -1,0 +1,106 @@
+cast column-wall
+
+@0850ms beat=charge beatT=0.8673
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=21.7311 drive=1.0000
+  ink=0.0898 marks=115 born=115 parcels=305
+  at=(0.0216, 0.0177, 0.1098) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2120 cap=0.1000 crest=0.2397 inhale=0.7523 presence=0.3594 reach=1.5697 speed=0.1860 turn=0.1638
+  tracers settled=11 bands=[76.4 0.0 0.0 0.0] rings=[0.0 13.5 62.9] grid=ff616eaa
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=0 parcels=946
+  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
+  detail breadth=0.0000 crest=0.0000 front=0.0000 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track jet-aim kind=jet look=body population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=0 parcels=1349
+  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
+  detail breadth=0.0000 crest=0.0000 fall=0.0000 girth=0.4000 reach=0.0000 ring=0.0000 speed=0.0000 squeeze=1.0000 standing=0.0000 turn=0.0000 turned=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@1100ms beat=strike beatT=0.3750
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=20.3055 drive=1.0000
+  ink=0.0691 marks=158 born=158 parcels=305
+  at=(0.0732, -0.0052, 0.0977) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1715 cap=0.1000 crest=0.2339 inhale=0.8313 presence=0.2765 reach=1.5475 speed=0.2094 turn=0.1552
+  tracers settled=25 bands=[105.9 0.0 0.0 0.0] rings=[0.0 25.1 80.8] grid=e36b3fcc
+  ceiling none
+track burst kind=burst look=core population=own emission=425.3307 drive=0.8738
+  ink=0.9400 marks=98 born=98 parcels=946
+  at=(-0.0008, -0.0138, 0.6187) tip=(0.1174, 0.0000, 0.0035)
+  detail breadth=0.1594 crest=2.0609 front=0.1174 reach=2.0677 speed=6.6190 turn=0.0120
+  tracers settled=0 bands=[11.1 7.2 1.9 0.3] rings=[20.5 0.0 0.0] grid=06dae98b
+  ceiling none
+track jet-aim kind=jet look=body population=own emission=10.5399 drive=1.0000
+  ink=0.2274 marks=38 born=38 parcels=1349
+  at=(0.0768, -0.0027, 0.4946) tip=(0.0000, 0.0000, 1.2995)
+  detail breadth=0.3652 crest=0.7884 fall=0.0000 girth=0.5240 reach=0.8472 ring=0.0000 speed=4.9854 squeeze=1.0000 standing=1.2995 turn=-0.0506 turned=0.0000
+  tracers settled=0 bands=[3.8 3.3 0.0 0.0] rings=[4.9 2.2 0.0] grid=17b9ff5a
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@1600ms beat=body beatT=0.1974
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=17.1013 drive=1.0000
+  ink=0.0263 marks=194 born=194 parcels=305
+  at=(0.0467, -0.0296, 0.0691) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1685 cap=0.1000 crest=0.2133 inhale=0.5500 presence=0.1052 reach=1.5620 speed=0.1891 turn=0.1335
+  tracers settled=76 bands=[123.3 0.0 0.0 0.0] rings=[0.0 26.7 96.6] grid=51fb41a2
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.4396
+  ink=0.0000 marks=179 born=191 parcels=946
+  at=(-0.0192, 0.0051, 1.4902) tip=(0.4879, 0.0000, 0.0146)
+  detail breadth=0.2740 crest=4.6932 front=0.4879 reach=5.1520 speed=1.9507 turn=0.0030
+  tracers settled=0 bands=[14.5 28.1 16.3 33.5] rings=[80.9 9.6 2.0] grid=0ea00631
+  ceiling none
+track jet-aim kind=jet look=body population=own emission=46.8077 drive=1.0000
+  ink=0.5604 marks=127 born=127 parcels=1349
+  at=(0.0902, -0.0405, 1.2728) tip=(0.0000, 0.0000, 2.2642)
+  detail breadth=0.5700 crest=3.1086 fall=0.0000 girth=0.4500 reach=3.1422 ring=0.0000 speed=2.1862 squeeze=1.0000 standing=2.2642 turn=0.0042 turned=0.0000
+  tracers settled=0 bands=[7.0 30.3 16.0 19.7] rings=[28.5 40.5 4.0] grid=08c7ba69
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@2600ms beat=body beatT=0.8553
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=7.2621 drive=1.0000
+  ink=0.0112 marks=231 born=234 parcels=305
+  at=(0.0556, -0.0318, 0.0390) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2146 cap=0.1000 crest=0.2107 inhale=0.5500 presence=0.0447 reach=1.5698 speed=0.1702 turn=0.1077
+  tracers settled=184 bands=[114.1 0.0 0.0 0.0] rings=[0.0 18.0 96.2] grid=09c6e8ef
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0143
+  ink=0.0000 marks=31 born=191 parcels=946
+  at=(-0.0498, -0.0236, 0.4478) tip=(0.6884, 0.0000, 0.0207)
+  detail breadth=0.1087 crest=0.4756 front=0.6884 reach=2.2961 speed=1.0067 turn=-0.0104
+  tracers settled=0 bands=[3.0 0.3 0.0 0.5] rings=[3.7 0.2 0.0] grid=09c4e10a
+  ceiling none
+track jet-aim kind=jet look=body population=own emission=82.3353 drive=1.0000
+  ink=0.9400 marks=577 born=577 parcels=1349
+  at=(-0.0402, 0.1937, 0.9524) tip=(0.0000, 0.0000, 2.2081)
+  detail breadth=0.6413 crest=4.0824 fall=0.0000 girth=0.4500 reach=4.1625 ring=0.0000 speed=1.7613 squeeze=1.0000 standing=2.2081 turn=-0.0641 turned=0.0000
+  tracers settled=0 bands=[65.8 191.1 66.1 28.5] rings=[115.3 204.9 31.4] grid=3c8d7130
+  ceiling none
+residue stained=107 mark=2.4 heat=1.1 puffs=6 grid=0bf794be
+
+@3300ms beat=release beatT=0.6316
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=0.0000 drive=1.0000
+  ink=0.0000 marks=221 born=237 parcels=305
+  at=(0.0695, -0.0490, 0.0268) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2878 cap=0.1000 crest=0.1358 inhale=0.3605 presence=0.0000 reach=1.4754 speed=0.1611 turn=0.1038
+  tracers settled=204 bands=[87.7 0.0 0.0 0.0] rings=[0.0 7.8 79.9] grid=3a318847
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=191 parcels=946
+  at=(0.0000, 0.0000, 0.0000) tip=(0.6957, 0.0000, 0.0209)
+  detail breadth=0.0000 crest=0.0000 front=0.6957 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track jet-aim kind=jet look=body population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=644 born=666 parcels=1349
+  at=(-0.1330, 0.3267, 0.6797) tip=(0.0000, 0.0000, 2.4985)
+  detail breadth=0.7938 crest=2.8231 fall=3.4000 girth=0.5495 reach=2.9996 ring=1.4783 speed=1.4746 squeeze=1.0000 standing=2.4985 turn=-0.0201 turned=0.0000
+  tracers settled=29 bands=[177.9 55.0 59.7 32.8] rings=[87.5 136.5 101.4] grid=56c7311c
+  ceiling none
+residue stained=884 mark=48.9 heat=24.2 puffs=55 grid=14b8e74d

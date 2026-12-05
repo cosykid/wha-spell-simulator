@@ -10,8 +10,8 @@
  * move unchanged; this only watches them.
  *
  * The chip law lives here: deposits below the binary cutoff are not made at
- * all, cohesion melts loners toward the crowd, and the height-melt upstream in
- * `tracers.ts` fades crowns before they can freeze into grid-sized chips.
+ * all, cohesion melts loners toward the crowd, and the melt upstream in
+ * `matter.ts` fades unheld crowns before they can freeze into grid-sized chips.
  *
  * Every pass over the field is bounded by the box the deposits reached
  * (`marchingField.ts`), and only the vertices a paint wrote go to the GPU.
@@ -38,7 +38,7 @@ export class VolumeSkin {
 	readonly #normal: THREE.BufferAttribute;
 	readonly #candPos = new Float32Array(TRACER_BUDGET * 3);
 	readonly #candWeight = new Float32Array(TRACER_BUDGET);
-	readonly #candVel = new Float32Array(TRACER_BUDGET * 3);
+	readonly #candSmear = new Float32Array(TRACER_BUDGET * 3);
 	readonly #candNormal = new Float32Array(TRACER_BUDGET * 3);
 	readonly #cohesion = new Cohesion(TRACER_BUDGET, VOLUME.cohesionR / SPAN);
 	#spec: SkinSpec | null = null;
@@ -102,16 +102,16 @@ export class VolumeSkin {
 		}
 		this.#field.wipe();
 		const coh = VOLUME.cohesion * spec.cohesion;
-		const smear = (VOLUME.smear * 1.5 * spec.smearScale) / SPAN;
+		const smear = spec.smearScale / SPAN;
 		let balls = 0;
 		this.#candNormal.fill(0);
 		for (const channel of substrate.channels) {
 			// The medium is washes on the paper, never part of the body: R-10's
 			// world must not merge with the manifestation it surrounds.
 			if (channel.kind === 'shimmer') continue;
-			const weight = channel.flow.deposit;
+			const weight = channel.emitter.deposit;
 			if (weight <= 0) continue;
-			const { pos, vel, alive, fade, capacity } = channel.tracers;
+			const { pos, wake, alive, fade, capacity } = channel.tracers;
 			for (let i = 0; i < capacity && balls < VOLUME.maxBalls; i += 1) {
 				if (!alive[i]) continue;
 				// A deposit this faint can only ever render as a stray grid chip.
@@ -129,12 +129,13 @@ export class VolumeSkin {
 				this.#candPos[balls * 3] = bx;
 				this.#candPos[balls * 3 + 1] = by;
 				this.#candPos[balls * 3 + 2] = bz;
-				this.#candVel[balls * 3] = vel[i * 3] * smear;
-				this.#candVel[balls * 3 + 1] = vel[i * 3 + 1] * smear;
-				this.#candVel[balls * 3 + 2] = vel[i * 3 + 2] * smear;
+				// How far the wake trails, which is how far the deposit smears back.
+				this.#candSmear[balls * 3] = (pos[i * 3] - wake[i * 3]) * smear;
+				this.#candSmear[balls * 3 + 1] = (pos[i * 3 + 1] - wake[i * 3 + 1]) * smear;
+				this.#candSmear[balls * 3 + 2] = (pos[i * 3 + 2] - wake[i * 3 + 2]) * smear;
 				this.#candWeight[balls] = w;
-				if (channel.flow.ribbon) {
-					channel.tracers.surfaceNormal(i, channel.flow.ribbon, surfaceNormal);
+				if (channel.emitter.ribbon) {
+					channel.tracers.surfaceNormal(i, channel.emitter.ribbon, surfaceNormal);
 					this.#candNormal[balls * 3] = -surfaceNormal.x;
 					this.#candNormal[balls * 3 + 1] = surfaceNormal.y;
 					this.#candNormal[balls * 3 + 2] = surfaceNormal.z;
@@ -179,9 +180,10 @@ export class VolumeSkin {
 	}
 
 	/**
-	 * Deposit a smeared metaball pair: fast tracers become bead strands that
-	 * fuse along the flow. The chip law's cutoff gates the whole pair, so a
-	 * deposit is either big enough to render round or not made at all.
+	 * Deposit a smeared metaball pair, one on the tracer and one on its wake:
+	 * fast tracers become bead strands that fuse along the path they took. The
+	 * chip law's cutoff gates the whole pair, so a deposit is either big enough
+	 * to render round or not made at all.
 	 */
 	#deposit(j: number, bx: number, by: number, bz: number, w: number, spec: SkinSpec): void {
 		const tw = this.#candWeight[j] * w;
@@ -189,9 +191,9 @@ export class VolumeSkin {
 			return;
 		}
 		const s = VOLUME.strength * 0.6 * spec.strengthScale * tw;
-		const sx = this.#candVel[j * 3];
-		const sy = this.#candVel[j * 3 + 1];
-		const sz = this.#candVel[j * 3 + 2];
+		const sx = this.#candSmear[j * 3];
+		const sy = this.#candSmear[j * 3 + 1];
+		const sz = this.#candSmear[j * 3 + 2];
 		// Mirrored x, undoing the mesh's negative x scale (see constructor).
 		const mx = 1 - bx;
 		const normal = this.#candNormal;

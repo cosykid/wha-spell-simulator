@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { AMBIENT } from './tuning.js';
 import { ambientTint } from './pigment.js';
-import type { VolumeChannel } from './substrate.js';
+import type { VolumeChannel } from './channel.js';
 import type { VolumeElement } from './elements.js';
 
 /** The blot: one soft-edged granulated stamp every wash instance samples. */
@@ -126,7 +126,7 @@ export class AmbientWashes {
 	 */
 	update(channel: VolumeChannel, right: THREE.Vector3, up: THREE.Vector3): void {
 		const { pos, vel, alive, fade, capacity } = channel.tracers;
-		const veil = channel.flow.emission;
+		const veil = channel.emitter.rate;
 		this.#normal.crossVectors(right, up);
 		let count = 0;
 		for (let i = 0; i < capacity && count < AMBIENT.quads; i += 1) {

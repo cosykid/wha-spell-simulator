@@ -9,7 +9,7 @@ export default defineConfig({
 	fullyParallel: false,
 	// fullyParallel only keeps one FILE's tests together; separate files still run
 	// in parallel workers, and a handful of concurrent WebGL casts starve each
-	// other into 90s timeouts on this suite. The specs sum to ~7 minutes, so the
+	// other into 90s timeouts on this suite. The specs sum to ~10 minutes, so the
 	// parallel wall-time win was already almost nothing.
 	workers: 1,
 	// The drag-to-place specs are timing sensitive (palette drag -> async place ->

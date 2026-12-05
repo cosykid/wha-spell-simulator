@@ -43,6 +43,14 @@ export function punchAt(frame: CellFrame): number {
 	return clamp(frame.beatT / PUNCH.riseT) * Math.exp(-frame.beatT / PUNCH.fallT);
 }
 
+/**
+ * How restless a form may be, 0..1 of its element's own unrest. The strike is
+ * one clean event, so a form only comes into its unrest once the body opens.
+ */
+export function unrestAt(frame: CellFrame): number {
+	return frame.beat === 'charge' || frame.beat === 'strike' ? 0 : 1;
+}
+
 /** How much of the cast has cooled to smoke, 0..1. It cools the pigment. */
 export function sootAt(frame: CellFrame): number {
 	switch (frame.beat) {

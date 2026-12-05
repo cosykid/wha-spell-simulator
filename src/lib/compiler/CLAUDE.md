@@ -44,6 +44,8 @@ Field-by-field reference: [`docs/spell-ir.md`](../../../docs/spell-ir.md). Parse
 L in [`docs/animation-spec.md`](../../../docs/animation-spec.md): gather every family's budget, then
 resolve. Each family owns a different verb and its own budget, so nothing overrides anything.
 
+- [`families.ts`](plan/families.ts): pass one. Which family each manifestation pays its ink into, as
+  one table, and `gatherFamilies`, which sorts a reading's signs into those budgets.
 - [`columns.ts`](plan/columns.ts) — R-05's `(S, P, C, Gamma)` fold, `aimVector`, `dispersionScalar`.
   Levitation and pull reuse `foldAggregate`: same algebra, separate budgets.
 - [`region.ts`](plan/region.ts) — R-09 as a ranked rule table, over the classes
@@ -55,6 +57,17 @@ resolve. Each family owns a different verb and its own budget, so nothing overri
 - [`snap.ts`](plan/snap.ts) — the canon-snap seam, shipping empty. Its header documents the
   fingerprint scheme.
 - [`weave.ts`](plan/weave.ts) — R-22's solid targets and R-23's explicitly imagined elemental currents.
+- [`verbs.ts`](plan/verbs.ts): R-24 to R-28. Billowing, collection, float, crush and repetition, each
+  resolved to the one number its verb is sized from. None is a force pair, so none of them folds.
+- [`footprint.ts`](plan/footprint.ts): R-29. The second moment of the column family's facings, as a
+  squeeze and the line it acts along. It is what lets a layout shape the form.
+- [`sites.ts`](plan/sites.ts): where each column sign sat and which way it faced, kept as a record of
+  the drawing. It marks the digest and the stage performs none of it.
+- [`spray.ts`](plan/spray.ts): R-33. Dispersion's own three numbers: its ink, the share of a standing
+  column it takes the place of, and the loft its facing gives it.
+- [`forms.ts`](plan/forms.ts): R-34 to R-43. What two families make together that neither makes
+  alone, each rule quoting the dictionary note it is argued from. A form is named here and nowhere
+  else, and `planText` prints the list.
 - [`planText.ts`](plan/planText.ts) — the golden and lab-panel text form.
 - [`planDigest.ts`](plan/planDigest.ts) — the same plan as one line, for `SpellIR.signature`.
 
@@ -71,6 +84,17 @@ Rules for working in here:
 - **Law tests cite ruling ids.** [`tests/spellPlan.test.ts`](../../../tests/spellPlan.test.ts) names the
   ruling each test pins, and [`tests/golden/plans/`](../../../tests/golden/plans/) holds one text
   snapshot per lab preset. A ruling change edits both, visibly.
+- **A family that is not a force pair does not fold.** R-05's fold is for signs that push. A sign verb
+  is sized by the drawn length of its signs and ignores their facing, the way the lens does. Crush is
+  the one exception, because the dictionary rules an inverted crush. A verb also pays nothing into the
+  strike, and collection is the one exception to that.
+- **A layout may shape a form and may never count one.** The footprint is a moment of the facings, so
+  doubling every sign changes nothing. Do not add a plan field that carries how many signs were drawn
+  to anything that performs it. A column stood on each drawn sign is what made a tornado three beams.
+- **A form is read off ink, named on the plan, and adds no budget.** R-13 keeps every family's budget
+  apart. A form is the ruling that says what one pairing makes, and it stands in place of what the
+  two would have authored apart. It is sized from their own ink, so doubling every sign changes its
+  strength and nothing else. A seal that makes none carries `forms none` and plays as it did.
 
 ## Invariants and gotchas
 
@@ -133,8 +157,11 @@ numbers at the use site.
 - **Manifestation needing more than `{ strength }`**: extend `aggregateManifestations` the way
   `convergence` does through `convergenceProfile`, and give it a branch in `manifestationSignature`.
 - **Manifestation that should move something**: give it a family row in
-  [`plan/resolvePlan.ts`](plan/resolvePlan.ts) and a rule module beside the others. Nothing about
-  motion belongs in this file.
+  [`plan/families.ts`](plan/families.ts) and a rule module beside the others that
+  [`plan/resolvePlan.ts`](plan/resolvePlan.ts) calls. Nothing about motion belongs in this file.
+- **Two families that should make a third thing**: a rule in [`plan/forms.ts`](plan/forms.ts), a
+  member of `PlanForm`, an `R-nn` that quotes the dictionary notes, and a law test in
+  [`tests/spellPlanForms.test.ts`](../../../tests/spellPlanForms.test.ts). The score reads the name.
 - **New `SpellPlan` field**: declare it in [`../types/spell-plan.ts`](../types/spell-plan.ts), print it
   in `planText`, fold it into `planDigest`, and write its nudge in `tests/planDigest.test.ts`.
 - **New `SpellIR` field**: declare it in [`../types/spell-ir.ts`](../types/spell-ir.ts), fill it in both
@@ -150,6 +177,8 @@ numbers at the use site.
   included.
 - Tests: [`tests/spellBuilder.test.ts`](../../../tests/spellBuilder.test.ts),
   [`tests/spellPlan.test.ts`](../../../tests/spellPlan.test.ts),
+  [`tests/spellPlanVerbs.test.ts`](../../../tests/spellPlanVerbs.test.ts),
+  [`tests/spellPlanForms.test.ts`](../../../tests/spellPlanForms.test.ts),
   [`tests/sealReading.test.ts`](../../../tests/sealReading.test.ts),
   [`tests/planDigest.test.ts`](../../../tests/planDigest.test.ts),
   [`tests/spellActivation.test.ts`](../../../tests/spellActivation.test.ts).

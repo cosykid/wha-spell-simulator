@@ -209,8 +209,8 @@ test('an envelope is silent outside its own window', () => {
 // R-08, R-10, R-11: what a track means
 // ---------------------------------------------------------------------------
 
-test('R-08: dispersion is a timing distinction, not a spatial one', () => {
-	const fan = scoreTracks(scoreFor('dispersion')).find((track) => track.kind === 'fan');
+test('R-07, R-08: columns turned out run as a fan, which leaks where a column pushes', () => {
+	const fan = scoreTracks(scoreFor('column-outward')).find((track) => track.kind === 'fan');
 	const jet = scoreTracks(scoreFor('column-balanced')).find((track) => track.kind === 'jet');
 	assert.ok(fan && jet, 'the two presets must resolve to a fan and a jet');
 	assert.equal(fan.id, 'fan-dispersion');
@@ -222,11 +222,32 @@ test('R-08: dispersion is a timing distinction, not a spatial one', () => {
 		beatAtOrBefore(jet.drive.to, fan.drive.to) && jet.drive.to !== fan.drive.to,
 		'the leak must still be driving after the column has stopped'
 	);
-	assert.ok(scoreFor('dispersion').notes.includes('dispersion-leak'));
 });
 
-/** The two tracks R-10 makes ambient by law, whatever class the sigil belongs to. */
-const AMBIENT_BY_LAW = new Set(['shimmer', 'intake']);
+test('R-33: a dispersion sign throws spray, and no fan hugs the paper for it', () => {
+	const score = scoreFor('dispersion');
+	const tracks = scoreTracks(score);
+	const spray = tracks.find((track) => track.kind === 'spray');
+	const jet = scoreTracks(scoreFor('column-balanced')).find((track) => track.kind === 'jet');
+	assert.ok(spray && jet, 'the two presets must resolve to a spray and a jet');
+	assert.equal(spray.id, 'spray-dispersion');
+	assert.ok(!tracks.some((track) => track.kind === 'fan' || track.kind === 'jet'));
+	// R-08's timing outlives its fan: fed steadily through the body, and still
+	// driven after a column has stopped.
+	assert.equal(spray.emission.curve, 'hold');
+	assert.equal(spray.emission.to, 'body');
+	assert.ok(
+		beatAtOrBefore(jet.drive.to, spray.drive.to) && jet.drive.to !== spray.drive.to,
+		'the spray must still be driving after the column has stopped'
+	);
+	assert.ok(score.notes.includes('dispersion-leak'));
+});
+
+/**
+ * The tracks R-10 makes ambient by law, whatever class the sigil belongs to:
+ * the medium, and the pull family's two (R-13's intake and R-35's whirlpool).
+ */
+const AMBIENT_BY_LAW = new Set(['shimmer', 'intake', 'whirlpool']);
 
 test('R-10: population follows the sigil class, never the sign family', () => {
 	const ownSigils = ['fire', 'water', 'light', 'aeroform', 'crystal'];
@@ -235,8 +256,8 @@ test('R-10: population follows the sigil class, never the sign family', () => {
 		for (const score of everyScore(sigil)) {
 			for (const track of scoreTracks(score)) {
 				// The medium is never the spell's own, and section 7 exempts the spell's
-				// own manifestation from the pull field outright, so an intake is
-				// ambient even under a create-class sigil.
+				// own manifestation from the pull field outright, so what a pull moves
+				// is ambient even under a create-class sigil.
 				const expected = AMBIENT_BY_LAW.has(track.kind) ? 'ambient' : 'own';
 				assert.equal(track.population, expected, `${sigil}/${track.id} left its population`);
 			}
@@ -291,55 +312,40 @@ test('R-11: a seal that manifests nothing still gets a designed default', () => 
 });
 
 // ---------------------------------------------------------------------------
-// The drawn geometry the score threads through. Ruled in
-// `docs/animation-cells.md`: sites and the fold shape form and pay nothing.
+// The drawn anatomy stays on the plan. Ruled in `docs/animation-flow.md`: a
+// track says how hard and which way, and the one flow decides the shape, so no
+// track can raise one body per drawn sign.
 // ---------------------------------------------------------------------------
 
-test('the jet and the fan each carry their own family drawn sites', () => {
-	const beam = scoreTracks(scoreFor('column-balanced')).find((track) => track.kind === 'jet');
-	assert.ok(beam, 'three columns must score a beam');
-	assert.equal(beam.id, 'jet-aim');
-	assert.equal(beam.params.sites.length, 3, 'three columns reach the beam as three sites');
-	assert.equal(beam.params.symmetry, 3, 'and as a three-fold seal');
-
-	const sheet = scoreTracks(scoreFor('dispersion')).find((track) => track.kind === 'fan');
-	assert.ok(sheet, 'dispersion ink must score a fan');
-	assert.equal(sheet.id, 'fan-dispersion');
-	assert.equal(sheet.params.sites.length, 2, 'the fan performs the dispersion ink, not the column');
-	assert.equal(sheet.params.symmetry, 2);
-
-	// R-09's valve exhausts through its aperture rather than out of the chevrons
-	// that opened it, so its beam stands on no drawn site of its own.
-	const exhaust = scoreTracks(scoreFor('region-inside')).find((track) => track.kind === 'jet');
-	assert.ok(exhaust, 'an all-inward rim ring must score its exhaust');
-	assert.equal(exhaust.id, 'jet-exhaust');
-	assert.deepEqual(exhaust.params.sites, []);
+test('R-21: no track carries the drawn sites or the fold a body could be split on', () => {
+	for (const preset of LAB_PRESETS) {
+		for (const track of scoreTracks(scoreFor(preset.id))) {
+			assert.ok(!('sites' in track.params), `${preset.id} ${track.id} carries drawn sites`);
+			assert.ok(!('symmetry' in track.params), `${preset.id} ${track.id} carries the fold`);
+		}
+	}
+	// The plan keeps both, so a reader of the seal can still tell what was drawn.
+	const balanced = resolvePlan(readPresetSeal(presetById('column-balanced').signs, SIGIL));
+	assert.equal(balanced.sites.column.length, 3, 'three columns stay legible on the plan');
+	assert.equal(balanced.symmetry, 3);
 });
 
-test('R-05: the fold rides with the tracks that could perform it, and not with the strike', () => {
+test('R-05, R-21: a pinwheel of columns scores one vortex, however many arms were drawn', () => {
 	const pinwheel = resolvePlan(
 		reading(
 			[0, 90, 180, 270].map((atDeg) => column(atDeg, (atDeg + 90) % 360)),
 			4
 		)
 	);
-	const tracks = scoreTracks(compileScore(pinwheel, SOURCE));
-
-	const whirl = tracks.find((track) => track.kind === 'vortex');
-	assert.ok(whirl, 'a pinwheel of columns must score a vortex');
-	assert.equal(whirl.params.symmetry, 4, 'four arms of ink may turn on four arms');
-
-	// R-15 keeps the strike out of it: at the burst a cancelling seal must be
-	// indistinguishable from an unmarked ring, and a fold here would tell a
-	// cancelled quadrupole from a bare one. Whether a strike may read its seal's
-	// fold at all is a canon question, not a default to take quietly.
-	const strike = tracks.find((track) => track.kind === 'burst');
-	assert.ok(strike && !('symmetry' in strike.params));
+	const whirls = scoreTracks(compileScore(pinwheel, SOURCE)).filter(
+		(track) => track.kind === 'vortex'
+	);
+	assert.equal(whirls.length, 1, 'four arms of ink turn one whirl');
 });
 
-test('R-11, R-15: the designed default carries neither sites nor the fold', () => {
-	// `column-cancelled` draws four columns and manifests nothing. Handing their
-	// arrangement to the default plume would let a cancelled quadrupole tell
+test('R-11, R-15: the designed default carries nothing of the arrangement it cancelled', () => {
+	// `column-cancelled` draws four columns and manifests nothing. Their sites
+	// or their fold on the default plume would let a cancelled quadrupole tell
 	// itself apart from a blank ring, which R-15 rules it may not.
 	const cancelled = resolvePlan(readPresetSeal(presetById('column-cancelled').signs, SIGIL));
 	assert.equal(cancelled.sites.column.length, 4, 'the arrangement is still legible on the plan');
@@ -349,8 +355,16 @@ test('R-11, R-15: the designed default carries neither sites nor the fold', () =
 	const plume = scoreTracks(score).find((track) => track.kind === 'jet');
 	assert.ok(plume, 'a seal that manifests nothing still gets its plume');
 	assert.equal(plume.id, 'jet-default');
-	assert.deepEqual(plume.params.sites, []);
-	assert.equal(plume.params.symmetry, null);
+	const blank = scoreTracks(compileScore(inertPlan(), SOURCE)).find(
+		(track) => track.kind === 'jet'
+	);
+	assert.ok(blank);
+	assert.deepEqual(Object.keys(plume.params).sort(), Object.keys(blank.params).sort());
+	assert.deepEqual(
+		plume.params.axis,
+		blank.params.axis,
+		'and it rises straight, as a blank ring does'
+	);
 });
 
 test('R-13: every family that has a kernel gets its own primitive, not a stand-in', () => {
@@ -363,7 +377,8 @@ test('R-13: every family that has a kernel gets its own primitive, not a stand-i
 	}
 	const owners: Array<[presetId: string, trackId: string]> = [
 		['levitation', 'hold-levitation'],
-		['pull-inward', 'intake-pull'],
+		// R-35: a pull that draws straight in owns the whirlpool.
+		['pull-inward', 'whirlpool-pull'],
 		['pull-vortex', 'intake-pull'],
 		['pull-inverted', 'intake-pull']
 	];
@@ -378,12 +393,17 @@ test('R-13: every family that has a kernel gets its own primitive, not a stand-i
 test('R-10: the pull family acts on the ambient population under any sigil', () => {
 	// Ground truth section 7 exempts the spell's own manifestation from the pull
 	// field, or grasping wind would swallow its own burst.
+	const pulls = [
+		['pull-inward', 'whirlpool'],
+		['pull-vortex', 'intake'],
+		['pull-inverted', 'intake']
+	] as const;
 	for (const sigil of ['fire', 'water', 'crystal', 'earth']) {
-		const intake = scoreTracks(scoreFor('pull-inward', sigil)).find(
-			(track) => track.kind === 'intake'
-		);
-		assert.ok(intake, `${sigil} lost its intake`);
-		assert.equal(intake.population, 'ambient', `${sigil} pulled on its own manifestation`);
+		for (const [presetId, kind] of pulls) {
+			const pull = scoreTracks(scoreFor(presetId, sigil)).find((track) => track.kind === kind);
+			assert.ok(pull, `${sigil} ${presetId} lost its ${kind}`);
+			assert.equal(pull.population, 'ambient', `${sigil} pulled on its own manifestation`);
+		}
 	}
 });
 

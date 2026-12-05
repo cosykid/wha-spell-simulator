@@ -8,8 +8,8 @@
  * that is matter first and light barely at all. Its emission is the lowest of
  * the five elements, which is the same claim the `source-over` roles make.
  * Weight is the table's maximum, so an earth form heaves into place and thuds
- * rather than drifting, it throws the second heaviest garnish in chunks rather
- * than sparks, and it is unbanded, because nothing here is flowing.
+ * rather than drifting, and it throws the second heaviest garnish in chunks
+ * rather than sparks.
  */
 
 import type { LookRow } from './look.js';
@@ -21,7 +21,6 @@ const SHALE = [66, 50, 32] as const;
 export const EARTH_LOOKS: LookRow = {
 	material: {
 		emissive: 0.08,
-		bands: 0,
 		garnishDensity: 0.72,
 		flicker: 0.04,
 		undulation: 0.06,

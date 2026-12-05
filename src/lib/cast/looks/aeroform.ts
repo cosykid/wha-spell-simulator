@@ -29,7 +29,6 @@ const MIST = [156, 186, 198] as const;
 export const AEROFORM_LOOKS: LookRow = {
 	material: {
 		emissive: 0.22,
-		bands: 2,
 		garnishDensity: 0.18,
 		flicker: 0.05,
 		undulation: 0.62,

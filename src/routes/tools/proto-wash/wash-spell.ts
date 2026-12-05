@@ -147,10 +147,11 @@ function compileWash(): CompiledWash {
 		totalMs: score.totalMs,
 		beats: score.beats,
 		axis: jetParams?.axis ?? { x: 0, y: 0, z: 1 },
-		feet: (jetParams?.sites ?? []).map((site) => site.at),
+		// The drawn arrangement is the plan's. The score no longer repeats it.
+		feet: (jetParams ? spellIR.plan.sites.column : []).map((site) => site.at),
 		footprint: jetParams?.footprint ?? 0.45,
 		speed: jetParams?.speed ?? 1.9,
-		symmetry: jetParams?.symmetry ?? 1,
+		symmetry: (jetParams ? spellIR.plan.symmetry : null) ?? 1,
 		caption: `${preset.label} · ${WASH_SIGIL} · ${tracks.map((track) => track.id).join(', ')}`
 	};
 

@@ -21,8 +21,17 @@ test('a preset with a frame is a golden request', () => {
 	assert.deepEqual(readGoldenFrameRequest(labUrl('?preset=column-balanced&frameMs=1600')), {
 		presetId: 'column-balanced',
 		frameMs: 1600,
-		sigil: DEFAULT_SIGIL
+		sigil: DEFAULT_SIGIL,
+		withId: null
 	});
+});
+
+test('a second preset is named with `with`, and only one the lab has', () => {
+	const withId = (search: string) =>
+		readGoldenFrameRequest(labUrl(`?preset=column-balanced&frameMs=1600${search}`))?.withId;
+	assert.equal(withId('&with=billowing'), 'billowing');
+	assert.equal(withId('&with=none'), null);
+	assert.equal(withId('&with=obsidian'), null);
 });
 
 test('frame zero is a golden request, not a missing frame', () => {

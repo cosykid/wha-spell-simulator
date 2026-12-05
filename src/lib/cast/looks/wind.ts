@@ -20,7 +20,6 @@ const DUST = [140, 186, 178] as const;
 export const WIND_LOOKS: LookRow = {
 	material: {
 		emissive: 0.18,
-		bands: 5,
 		garnishDensity: 0.6,
 		flicker: 0.3,
 		undulation: 0.55,

@@ -54,11 +54,6 @@ export interface Look {
 export interface MaterialProfile {
 	/** 0..1, how far the row is its own light source. Sets the flash the intake reports. */
 	emissive: number;
-	/**
-	 * How many arms a turning hold, or a vortex with no drawn fold, is born into.
-	 * Both cells keep it between three and six.
-	 */
-	bands: number;
 	/** 0..1, how thick the ambient medium runs. The shimmer scales its emission on it. */
 	garnishDensity: number;
 	/** 0..1, high-frequency jitter: fire has it, water does not. Strobes the intake's mouth. */

@@ -1,0 +1,106 @@
+cast moons
+
+@0850ms beat=charge beatT=0.8673
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=21.7311 drive=1.0000
+  ink=0.0898 marks=115 born=115 parcels=295
+  at=(0.0538, -0.0425, 0.1109) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2261 cap=0.1000 crest=0.2311 inhale=0.7523 presence=0.3594 reach=1.5825 speed=0.1839 turn=0.1684
+  tracers settled=10 bands=[75.9 0.0 0.0 0.0] rings=[0.0 10.6 65.3] grid=0c5162c8
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=0 parcels=695
+  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
+  detail breadth=0.0000 crest=0.0000 front=0.0000 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track orbit-moons kind=orbit look=body population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=0 parcels=1610
+  at=(0.0000, 0.0000, 0.0000) tip=(1.0191, 0.0000, 1.0634)
+  detail breadth=0.0000 bunched=0.0000 crest=0.0000 fling=0.0000 held=0.0000 reach=0.0000 speed=0.0000 turn=0.0000 turned=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@1100ms beat=strike beatT=0.3750
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=20.3055 drive=1.0000
+  ink=0.0691 marks=158 born=158 parcels=295
+  at=(0.0245, -0.0408, 0.0994) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1878 cap=0.1000 crest=0.2421 inhale=0.8313 presence=0.2765 reach=1.5828 speed=0.2130 turn=0.1636
+  tracers settled=26 bands=[106.2 0.0 0.0 0.0] rings=[0.0 20.0 86.2] grid=b4b987a6
+  ceiling none
+track burst kind=burst look=core population=own emission=99.7790 drive=0.8738
+  ink=0.9400 marks=98 born=98 parcels=695
+  at=(0.0054, -0.0235, 0.2176) tip=(0.0787, 0.0000, 0.0024)
+  detail breadth=0.1410 crest=0.4418 front=0.0787 reach=0.4577 speed=1.6423 turn=-0.0055
+  tracers settled=0 bands=[29.3 0.0 0.0 0.0] rings=[29.3 0.0 0.0] grid=956b0844
+  ceiling none
+track orbit-moons kind=orbit look=body population=own emission=92.9975 drive=1.0000
+  ink=0.3687 marks=20 born=20 parcels=1610
+  at=(0.3769, 0.3367, 1.1004) tip=(1.0012, 0.1900, 1.0634)
+  detail breadth=1.0129 bunched=0.0000 crest=1.1740 fling=0.0000 held=0.6875 reach=1.5741 speed=0.8576 turn=0.8195 turned=0.1875
+  tracers settled=0 bands=[0.0 1.9 1.9 0.0] rings=[0.0 1.6 2.2] grid=e1b2f48e
+  ceiling none
+residue stained=2 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@1600ms beat=body beatT=0.1974
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=17.1013 drive=1.0000
+  ink=0.0263 marks=194 born=194 parcels=295
+  at=(-0.0092, -0.0470, 0.0725) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1722 cap=0.1000 crest=0.2288 inhale=0.5500 presence=0.1052 reach=1.5373 speed=0.1929 turn=0.1392
+  tracers settled=78 bands=[124.2 0.0 0.0 0.0] rings=[0.0 21.7 102.5] grid=e25fd832
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.4396
+  ink=0.0000 marks=168 born=191 parcels=695
+  at=(-0.0349, -0.0371, 0.1748) tip=(0.3306, 0.0000, 0.0099)
+  detail breadth=0.1934 crest=1.2924 front=0.3306 reach=1.3819 speed=0.5430 turn=-0.0042
+  tracers settled=31 bands=[40.1 2.6 0.6 0.0] rings=[42.8 0.4 0.0] grid=53f7648b
+  ceiling none
+track orbit-moons kind=orbit look=body population=own emission=92.9975 drive=1.0000
+  ink=0.4235 marks=133 born=133 parcels=1610
+  at=(0.0580, 0.0019, 1.0879) tip=(0.6031, 0.8215, 1.0634)
+  detail breadth=1.0030 bunched=0.9995 crest=1.1633 fling=0.0000 held=1.0000 reach=1.6035 speed=1.1827 turn=1.1793 turned=0.9375
+  tracers settled=0 bands=[0.0 62.0 26.1 0.0] rings=[0.0 48.3 39.7] grid=39029f34
+  ceiling none
+residue stained=87 mark=11.2 heat=6.8 puffs=0 grid=f7ed5d1a
+
+@2600ms beat=body beatT=0.8553
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=7.2621 drive=1.0000
+  ink=0.0112 marks=227 born=234 parcels=295
+  at=(0.0446, -0.0932, 0.0384) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2095 cap=0.1000 crest=0.2324 inhale=0.5500 presence=0.0447 reach=1.4903 speed=0.1674 turn=0.1081
+  tracers settled=177 bands=[111.4 0.0 0.0 0.0] rings=[0.0 15.0 96.3] grid=e4c13c71
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0143
+  ink=0.0000 marks=0 born=191 parcels=695
+  at=(0.0000, 0.0000, 0.0000) tip=(0.4691, 0.0000, 0.0141)
+  detail breadth=0.0000 crest=0.0000 front=0.4691 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track orbit-moons kind=orbit look=body population=own emission=92.9975 drive=1.0000
+  ink=0.3172 marks=281 born=316 parcels=1610
+  at=(0.2235, 0.1282, 1.0708) tip=(-0.7767, 0.6597, 1.0634)
+  detail breadth=1.0302 bunched=1.0000 crest=1.1745 fling=0.0000 held=1.0000 reach=1.7380 speed=1.4493 turn=1.5200 turned=2.4375
+  tracers settled=0 bands=[0.0 148.5 48.4 0.0] rings=[0.0 71.2 125.7] grid=bb901dde
+  ceiling none
+residue stained=176 mark=14.5 heat=2.6 puffs=1 grid=6d096054
+
+@3300ms beat=release beatT=0.6316
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=0.0000 drive=1.0000
+  ink=0.0000 marks=220 born=237 parcels=295
+  at=(0.0844, -0.1168, 0.0243) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2693 cap=0.1000 crest=0.1424 inhale=0.3605 presence=0.0000 reach=1.4656 speed=0.1569 turn=0.0972
+  tracers settled=208 bands=[85.6 0.0 0.0 0.0] rings=[0.0 9.4 76.2] grid=6c9a576d
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=191 parcels=695
+  at=(0.0000, 0.0000, 0.0000) tip=(0.4742, 0.0000, 0.0142)
+  detail breadth=0.0000 crest=0.0000 front=0.4742 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track orbit-moons kind=orbit look=body population=own emission=0.0000 drive=1.0000
+  ink=0.0000 marks=293 born=345 parcels=1610
+  at=(0.1637, 0.3892, 0.8638) tip=(-0.9587, -0.3455, 1.0634)
+  detail breadth=1.5498 bunched=1.0000 crest=1.0476 fling=0.0000 held=0.0000 reach=2.0469 speed=1.8407 turn=1.1558 turned=3.4875
+  tracers settled=0 bands=[1.2 184.0 0.0 0.0] rings=[0.0 0.0 185.2] grid=dcb0383e
+  ceiling none
+residue stained=169 mark=11.7 heat=0.8 puffs=0 grid=b96fd7a4

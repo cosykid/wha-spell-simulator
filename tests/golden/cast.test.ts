@@ -1,6 +1,6 @@
 /**
  * @file The cast golden tier: every lab preset's score, performed by its cells
- * and read back as text at four timestamps inside four different beats.
+ * and read back as text at five timestamps inside four different beats.
  *
  * The gate this tier exists for is the redesign's replayability contract:
  * stepping fresh to a timestamp must reach the same state as stepping there
@@ -27,6 +27,7 @@ import {
 	renderPresetCast
 } from './casts.js';
 import { advanceCastTo } from './cellHarness.js';
+import { blankSample } from '../../src/lib/cast/field/field.js';
 import { frameText } from './cellState.js';
 import { checkCastProbe, select } from './castProbeMetrics.js';
 import { CAST_PROBES, castSubjects } from './castProbes.js';
@@ -112,6 +113,48 @@ test('two runs of the same cast reach the same state', () => {
 			renderPresetCast(preset),
 			`${preset.id} is not reproducible`
 		);
+	}
+});
+
+/** Where the flow is read for a gate about every term at once: a coarse block over the seal. */
+const GATE_PLACES = [-1.5, -0.75, 0, 0.75, 1.5].flatMap((x) =>
+	[-1.5, -0.75, 0, 0.75, 1.5].flatMap((y) => [0.05, 0.4, 0.9, 1.5].map((z) => ({ x, y, z })))
+);
+
+/** What a term says as a part of something whole. None of them may leave zero to one. */
+const SHARES = ['hold', 'fed', 'calm', 'lift', 'grip', 'keep', 'loose'] as const;
+
+test('every share the flow says is a share, and nothing shows less than nothing', () => {
+	// A share past one is a channel overflowing, and matter pays for it out of
+	// sight: kept by more than all of its ageing it grows younger than newborn
+	// and is painted at less than nothing.
+	const sample = blankSample();
+	for (const preset of LAB_PRESETS) {
+		const cast = newPresetCast(preset);
+		for (const atMs of CAST_FRAME_MS) {
+			advanceCastTo(cast, atMs);
+			const at = `${preset.id} @${atMs}ms`;
+			for (const group of ['own', 'ambient'] as const) {
+				for (const place of GATE_PLACES) {
+					Object.assign(sample, place);
+					cast.substrate.field.sample(group, sample, atMs / 1000);
+					for (const share of SHARES) {
+						const said = sample[share];
+						assert.ok(said >= 0 && said <= 1 + 1e-9, `${at}: ${group} ${share} is ${said}`);
+					}
+					assert.ok(sample.spend >= 0, `${at}: ${group} spend is ${sample.spend}`);
+					assert.ok(sample.grain >= 1, `${at}: ${group} grain is ${sample.grain}`);
+				}
+			}
+			for (const channel of cast.substrate.channels) {
+				const { alive, fade, youth, capacity } = channel.tracers;
+				for (let i = 0; i < capacity; i += 1) {
+					if (!alive[i]) continue;
+					assert.ok(fade[i] >= 0 && fade[i] <= 1 + 1e-6, `${at}: ${channel.kind} shows ${fade[i]}`);
+					assert.ok(youth[i] >= 0 && youth[i] <= 1, `${at}: ${channel.kind} youth ${youth[i]}`);
+				}
+			}
+		}
 	}
 });
 

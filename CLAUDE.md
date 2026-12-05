@@ -55,8 +55,10 @@ pipeline, in order:
 - [`src/lib/dictionary/`](src/lib/dictionary/CLAUDE.md) — the glyph corpus: sigil/sign JSON + SVG art
 - [`src/lib/compiler/`](src/lib/compiler/CLAUDE.md) — `GlyphAST` → `SpellIR`: the gated `reading`, the resolved `plan` (where canon rulings live), activation, signature
 - [`src/lib/cast/`](src/lib/cast/CLAUDE.md) — `SpellPlan` → pixels: score → cells → stage. The only effect path, in two user-selectable styles
-  - [`src/lib/cast/cells/`](src/lib/cast/cells/CLAUDE.md) — the performers: one choreographer cell per track kind
-  - [`src/lib/cast/volume/`](src/lib/cast/volume/CLAUDE.md) — the substrate the cells perform on: per-element tracer physics, the marching-cubes ink skin, the ground wash, the charge ambient
+  - [`src/lib/cast/field/`](src/lib/cast/field/CLAUDE.md): the cast's one flow. A term per track, summed, and every tracer moves in the sum
+  - [`src/lib/cast/cells/`](src/lib/cast/cells/CLAUDE.md): the performers. One cell per track kind, each authoring a term of the flow and an emitter
+  - [`src/lib/cast/volume/`](src/lib/cast/volume/CLAUDE.md): the matter. The one law every tracer obeys and the per-element response rows
+    - [`src/lib/cast/volume/wash/`](src/lib/cast/volume/wash/CLAUDE.md): the painter. The tracers drawn as ink and wash, one style row per element
   - [`src/lib/cast/stage/`](src/lib/cast/stage/CLAUDE.md) — the three.js stage: the portal-true camera, the fixed step, the WebGL surface
   - [`src/lib/cast/classic/`](src/lib/cast/classic/CLAUDE.md) — the frozen Canvas2D engine restored from `b439a01`, behind the same seam
   - [`src/lib/cast/sound/`](src/lib/cast/sound/CLAUDE.md) — the cast heard: the score performed as synthesized audio beside either engine
@@ -74,7 +76,8 @@ Around it:
 Everything below `SpellIR` was rebuilt by the animation redesign, specified in
 [`docs/animation-spec.md`](docs/animation-spec.md) (behavior rulings) and
 [`docs/animation-redesign.md`](docs/animation-redesign.md) (architecture and
-migration record); the current substrate below the score is ruled in
+migration record). Below the score, how matter moves is ruled in
+[`docs/animation-flow.md`](docs/animation-flow.md) and how it is painted in
 [`docs/animation-volume.md`](docs/animation-volume.md). Read them before
 touching `compiler/plan/` or `cast/`.
 

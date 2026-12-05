@@ -111,6 +111,8 @@ export function planDigest(plan: SpellPlan): string {
 		`d${number(plan.dispersion)}`,
 		`c${number(plan.circulation)}`,
 		`s${sitesDigest(plan.sites)}`,
+		`p${number(plan.footprint.squeeze)}@${vec2(plan.footprint.axis)}`,
+		`v${Object.values(plan.verbs).map(number).join(',')}`,
 		`f${number(plan.focus)}`,
 		`q${number(plan.quality)}`,
 		`n${plan.symmetry ?? ABSENT}`,
@@ -124,6 +126,11 @@ export function planDigest(plan: SpellPlan): string {
 		couplingsDigest(plan.couplings),
 		plan.notes.length ? plan.notes.join('+') : ABSENT,
 		// Keep existing casts' seeds stable when no weave was drawn.
-		...(plan.weave ? [`w${plan.weave.material}`] : [])
+		...(plan.weave ? [`w${plan.weave.material}`] : []),
+		// The same for a seal with no dispersion sign and one that makes no form.
+		...(plan.spray
+			? [`y${number(plan.spray.ink)}/${number(plan.spray.share)}/${number(plan.spray.loft)}`]
+			: []),
+		...(plan.forms.length ? [`m${plan.forms.join('+')}`] : [])
 	].join(':');
 }

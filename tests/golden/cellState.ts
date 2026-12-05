@@ -4,7 +4,8 @@
  *
  * The volume rework keeps the mass on the CPU — a cast is a tracer cloud the
  * GPU only skins — so this tier reads the choreography directly: what each
- * cell reported, and its channel's population quantized into a digest. The
+ * cell reported, its channel's population quantized into a digest, and what
+ * the cast has left behind it (R-39). The
  * digest's band and ring masses are legible in a diff ("the column's mass
  * moved a height band"), and the grid hash pins the fine distribution a tuning
  * drift cannot dodge. Pixel truth belongs to the Playwright look tier.
@@ -18,9 +19,10 @@
 
 import { beatAt, progressThrough } from '../../src/lib/cast/score/beats.js';
 import { evaluateEnvelope } from '../../src/lib/cast/score/envelopes.js';
+import { digest, residueDigest } from '../../src/lib/cast/volume/census.js';
 import type { HeadlessCast } from './cellHarness.js';
 import type { Performer } from '../../src/lib/cast/stage/frames.js';
-import type { VolumeChannel } from '../../src/lib/cast/volume/substrate.js';
+import type { VolumeChannel } from '../../src/lib/cast/volume/channel.js';
 
 /** Decimals kept on every number in a baseline. */
 const PLACES = 4;
@@ -56,10 +58,10 @@ function trackText(cast: HeadlessCast, performer: Performer, atMs: number): stri
 
 /** The population this channel reached, quantized. */
 function tracerText(channel: VolumeChannel): string {
-	const digest = channel.tracers.digest();
-	const bands = digest.bands.map((band) => band.toFixed(1)).join(' ');
-	const rings = digest.rings.map((ring) => ring.toFixed(1)).join(' ');
-	return `tracers pooled=${digest.pooled} bands=[${bands}] rings=[${rings}] grid=${digest.grid}`;
+	const read = digest(channel.tracers);
+	const bands = read.bands.map((band) => band.toFixed(1)).join(' ');
+	const rings = read.rings.map((ring) => ring.toFixed(1)).join(' ');
+	return `tracers settled=${channel.tracers.settled} bands=[${bands}] rings=[${rings}] grid=${read.grid}`;
 }
 
 /** The ceiling this cell publishes to whatever it holds, if it holds anything. */
@@ -88,6 +90,18 @@ function cellText(performer: Performer, channel: VolumeChannel): string[] {
 	];
 }
 
+/** What the cast has left on the paper and in the air (R-39), quantized. */
+function residueText(cast: HeadlessCast): string {
+	const read = residueDigest(cast.substrate.residue);
+	if (!read) {
+		return 'residue none';
+	}
+	return (
+		`residue stained=${read.stained} mark=${read.mark.toFixed(1)} heat=${read.heat.toFixed(1)}` +
+		` puffs=${read.puffs} grid=${read.grid}`
+	);
+}
+
 /**
  * The whole cast at `atMs`, assuming it has already been stepped there. Advancing
  * is the caller's job because a cast is stepped through its timestamps in order,
@@ -102,5 +116,6 @@ export function frameText(cast: HeadlessCast, atMs: number): string {
 		lines.push(trackText(cast, performer, atMs));
 		lines.push(...cellText(performer, cast.substrate.channels[index]));
 	});
+	lines.push(residueText(cast));
 	return lines.join('\n');
 }

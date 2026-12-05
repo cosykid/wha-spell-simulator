@@ -67,7 +67,8 @@ export function brushSpell(): BrushSpell {
 		footprint: jet?.footprint ?? 0.45,
 		converge: jet?.converge ?? 0.59,
 		reach: jet?.reach ?? 1.6,
-		sites: jet?.sites ?? [],
-		symmetry: jet?.symmetry ?? 3
+		// The drawn arrangement is the plan's. The score no longer repeats it.
+		sites: jet ? spellIR.plan.sites.column : [],
+		symmetry: spellIR.plan.symmetry ?? 3
 	};
 }

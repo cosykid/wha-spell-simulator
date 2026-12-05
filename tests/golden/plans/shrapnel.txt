@@ -1,0 +1,25 @@
+plan v1
+sigil       water
+element     water
+mode        create
+budget      1.005
+aim         (0.000, -0.503, 0.000)
+dispersion  0.804
+circulation 0.000
+sites       column=[] dispersion=[(0.693, -0.400)>(0.866, -0.500); (-0.693, -0.400)>(-0.866, -0.500)]
+footprint   squeeze=0.500 axis=(1.000, 0.000)
+verbs       crush=1.508
+spray       ink=1.005 share=1.000 loft=0.100
+forms       shrapnel
+focus       1.000
+quality     0.984
+symmetry    none
+aperture    disc
+exhaust     (0.000, 0.000, 0.000)
+hardness    0.000
+reach       1.000
+hold        none
+intake      none
+vessel      none
+couplings   none
+notes       dispersion-leak

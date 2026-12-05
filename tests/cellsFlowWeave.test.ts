@@ -6,6 +6,7 @@ import { resolvePlan } from '../src/lib/compiler/plan/resolvePlan.js';
 import { readPresetSeal } from '../src/lib/ui/spellEffectLab.js';
 import { presetById } from '../src/lib/ui/spellEffectLabPresets.js';
 import { advanceTo, castFor, disposeCast, reportOf, reportsOf } from './castHarness.js';
+import { digest } from '../src/lib/cast/volume/census.js';
 import { ribbonNormal, ribbonPoint } from '../src/lib/cast/volume/ribbon.js';
 import { WEAVE_CURRENTS } from '../src/lib/cast/score/tracks/weaveCurrents.js';
 
@@ -30,17 +31,17 @@ test('[R-01, R-23] each current opens from silence, keeps moving, then releases'
 		assert.equal(body.detail.targets, 1);
 		assert.ok(body.marks > 500, `${sigil} lost its continuous body`);
 		assert.ok(body.detail.length > strike.detail.length);
-		const before = channel.tracers.digest();
+		const before = digest(channel.tracers);
 		advanceTo(cast, 3200);
-		assert.notDeepEqual(channel.tracers.digest(), before, `${sigil} became a static recolor`);
-		shapes.add(JSON.stringify(channel.tracers.digest()));
+		assert.notDeepEqual(digest(channel.tracers), before, `${sigil} became a static recolor`);
+		shapes.add(JSON.stringify(digest(channel.tracers)));
 		advanceTo(cast, 4300);
-		assert.equal(channel.flow.emission, 0);
+		assert.equal(channel.emitter.rate, 0);
 		assert.ok(reportOf(cast, 'weave').detail.attachment < 0.6);
 		const born = channel.born;
 		advanceTo(cast, 5000);
 		assert.equal(channel.born, born, 'release never spawns more material');
-		assert.ok(channel.flow.deposit < 0.03);
+		assert.ok(channel.emitter.deposit < 0.03);
 		disposeCast(cast);
 		assert.equal(channel.live, 0);
 	}
@@ -67,8 +68,8 @@ test('[R-23] creative current replay is independent of display frame batching', 
 		for (let t = 50; t <= 3200; t += 50) advanceTo(b, t);
 		assert.deepEqual(reportsOf(a), reportsOf(b), sigil);
 		assert.deepEqual(
-			a.substrate.channels.map((c) => c.tracers.digest()),
-			b.substrate.channels.map((c) => c.tracers.digest())
+			a.substrate.channels.map((c) => digest(c.tracers)),
+			b.substrate.channels.map((c) => digest(c.tracers))
 		);
 		disposeCast(a);
 		disposeCast(b);

@@ -14,16 +14,19 @@
  */
 
 import { aboveFloor, saturate } from './gain.js';
+import { COLUMN_CROWN, JET_TUNING, standingShare, woundShare } from './jet.js';
+import { magnitude3 } from '../../vec3.js';
 import type { Population, SpellPlan, Track } from '../../../types.js';
 
 export const VORTEX_TUNING = {
 	/**
-	 * Circulation below this is drawing noise, not a pinwheel. Sized against the
-	 * lab corpus, whose smallest deliberate arrangement folds several ink units.
+	 * Circulation below this is drawing noise, not a pinwheel. Four straight
+	 * columns drawn ten degrees off fold about half of it, and the smallest
+	 * deliberate pinwheel folds three times it.
 	 */
 	deadBand: 0.25,
 	/** Circulation magnitude at which the whirl reads half as strong as it can get. */
-	halfCirculation: 6,
+	halfCirculation: 0.96,
 	/** Parcels per second at full strength. */
 	rate: 120,
 	/** Tangential seal units per second on the funnel wall, at full strength. */
@@ -38,8 +41,8 @@ export const VORTEX_TUNING = {
 	 * height a strong whirl reaches, because a whirl is taller than it is wide
 	 * or it reads as a goblet rather than R-21's swirling cone.
 	 */
-	footRadius: 0.3,
-	crownRadius: 0.58,
+	footRadius: 0.18,
+	crownRadius: 0.72,
 	/** Seal units the crown stands at when the circulation is at full strength. */
 	height: 2.1,
 	heightFloor: 0.35,
@@ -54,19 +57,63 @@ export const VORTEX_TUNING = {
 	spill: 0.5
 } as const;
 
+/** R-42. The spout a straight pull winds a standing column into. */
+export const SPOUT_TUNING = {
+	/** Seal units: narrower at the foot than a whirl, and no broader at the crown than a column. */
+	footRadius: 0.1,
+	crownRadius: 0.3,
+	/** The crown, as a share of a standing column's. A spout is drawn up taller. */
+	height: 1.25,
+	/** Tangential seal units per second on the wall at full strength. */
+	spin: 2.6,
+	spinFloor: 0.55
+} as const;
+
+/**
+ * R-42. A standing column over a straight pull is turned with the drain it
+ * stands in. It is sized by the column's own ink and turns the way the drain
+ * does.
+ */
+export function spoutVortex(plan: SpellPlan, population: Population): Track<'vortex'> | null {
+	if (!plan.forms.includes('waterspout')) {
+		return null;
+	}
+	const strength = saturate(magnitude3(plan.aim) * standingShare(plan), JET_TUNING.halfAim);
+	const sense = Math.sign(plan.intake?.swirl ?? 0) || 1;
+	const spin = sense * SPOUT_TUNING.spin * aboveFloor(SPOUT_TUNING.spinFloor, strength);
+	return {
+		id: 'vortex-spout',
+		kind: 'vortex',
+		population,
+		params: {
+			spin,
+			footRadius: SPOUT_TUNING.footRadius,
+			crownRadius: SPOUT_TUNING.crownRadius,
+			height: COLUMN_CROWN * SPOUT_TUNING.height,
+			updraft: VORTEX_TUNING.lift * Math.abs(spin),
+			feed: VORTEX_TUNING.feed * Math.abs(spin),
+			spill: VORTEX_TUNING.spill * Math.abs(spin)
+		},
+		emission: { from: 'strike', to: 'body', curve: 'attack', gain: VORTEX_TUNING.rate * strength },
+		drive: { from: 'strike', to: 'body', curve: 'hold', gain: 1 },
+		look: 'body'
+	};
+}
+
 /**
  * R-05. Tangential ink turns the domain: a pinwheel of columns is a vortex. Null
  * below the dead-band, which is where a hand's incidental twist lives.
  */
 export function circulationVortex(plan: SpellPlan, population: Population): Track<'vortex'> | null {
-	if (Math.abs(plan.circulation) <= VORTEX_TUNING.deadBand) {
+	// R-29: a squeezed column winds the circulation into its own helix, and only
+	// what it leaves over turns a whirl.
+	const circulation = plan.circulation * (1 - woundShare(plan));
+	if (Math.abs(circulation) <= VORTEX_TUNING.deadBand) {
 		return null;
 	}
-	const strength = saturate(plan.circulation, VORTEX_TUNING.halfCirculation);
+	const strength = saturate(circulation, VORTEX_TUNING.halfCirculation);
 	const spin =
-		Math.sign(plan.circulation) *
-		VORTEX_TUNING.spin *
-		aboveFloor(VORTEX_TUNING.spinFloor, strength);
+		Math.sign(circulation) * VORTEX_TUNING.spin * aboveFloor(VORTEX_TUNING.spinFloor, strength);
 	return {
 		id: 'vortex-circulation',
 		kind: 'vortex',
@@ -78,15 +125,14 @@ export function circulationVortex(plan: SpellPlan, population: Population): Trac
 			height: VORTEX_TUNING.height * aboveFloor(VORTEX_TUNING.heightFloor, strength),
 			updraft: VORTEX_TUNING.lift * Math.abs(spin),
 			feed: VORTEX_TUNING.feed * Math.abs(spin),
-			spill: VORTEX_TUNING.spill * Math.abs(spin),
-			// A pinwheel of four columns should be able to turn on four arms. The
-			// fold behind `spin` already spent their count (R-05); this is the shape.
-			symmetry: plan.symmetry
+			// Four columns are one whirl four times as strong, never four arms: the
+			// fold behind `spin` already spent their count (R-05).
+			spill: VORTEX_TUNING.spill * Math.abs(spin)
 		},
 		// A cell has to be seen going round, so the vortex emits across the whole
 		// body and drives flat: R-02 stops it at the top of release like everything else.
 		emission: { from: 'strike', to: 'body', curve: 'attack', gain: VORTEX_TUNING.rate * strength },
-		drive: { from: 'strike', to: 'release', curve: 'leak', gain: 1 },
+		drive: { from: 'strike', to: 'body', curve: 'hold', gain: 1 },
 		look: 'body'
 	};
 }

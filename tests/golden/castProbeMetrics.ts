@@ -9,11 +9,12 @@
  * the spell `manifested` out of it, and a row may also name one primitive when
  * the claim is about that cell in particular.
  *
- * Since the hybrid rework the readings are a cell's own {@link CellReport}: how
- * loudly it paints, where its mass stands, where the form it declares is rooted
- * and where it reaches, how many marks it has laid, one named scalar its
- * archetype publishes, and the ceiling a holder publishes. The scene graph the
- * rows used to be measured on is gone; what each row pins is unchanged.
+ * The readings are a cell's own {@link CellReport}: how loudly it paints, where
+ * its mass stands, where the form it declares is rooted and where it reaches,
+ * how many tracers it has in the air, one named scalar, and the grip a holder
+ * publishes. A named scalar is either one the cell's kind declares or one of
+ * the census measurements every report carries (`crest`, `breadth`, `turn`,
+ * `reach`, `speed`).
  */
 
 import type { HeadlessCast } from './cellHarness.js';
@@ -48,6 +49,27 @@ export type RulingId =
 	| 'R-20'
 	| 'R-21'
 	| 'R-22'
+	| 'R-23'
+	| 'R-24'
+	| 'R-25'
+	| 'R-26'
+	| 'R-27'
+	| 'R-28'
+	| 'R-29'
+	| 'R-30'
+	| 'R-31'
+	| 'R-32'
+	| 'R-33'
+	| 'R-34'
+	| 'R-35'
+	| 'R-36'
+	| 'R-37'
+	| 'R-38'
+	| 'R-39'
+	| 'R-40'
+	| 'R-41'
+	| 'R-42'
+	| 'R-43'
 	/** Levitation, the force pair. */
 	| 'ground-truth-6'
 	/** Pull, the ambient coupling, and the ambient medium itself. */
@@ -79,6 +101,11 @@ export type CastExpectation = Bounds &
 				/** One named scalar the archetype publishes. */
 				metric: 'detail';
 				name: string;
+				/**
+				 * Reads the scalar's size and drops its sign, for a claim about how
+				 * much something turns when the cast picks which way.
+				 */
+				unsigned?: boolean;
 		  }
 		| {
 				/** Where the selection's mass stands: the centroid of its live marks. */
@@ -165,7 +192,9 @@ function measure(probe: CastProbe, cast: HeadlessCast): Reading {
 					? { value: 0 }
 					: { missing: `no cell of this selection publishes "${expect.name}"` };
 			}
-			return loudest(named, (report) => report.detail[expect.name]);
+			return loudest(named, (report) =>
+				expect.unsigned ? Math.abs(report.detail[expect.name]) : report.detail[expect.name]
+			);
 		}
 		case 'ceiling': {
 			const ceilings = performers
@@ -199,7 +228,7 @@ export interface ProbeResult {
 function reading(expect: CastExpectation): string {
 	switch (expect.metric) {
 		case 'detail':
-			return `detail ${expect.name}`;
+			return expect.unsigned ? `detail |${expect.name}|` : `detail ${expect.name}`;
 		case 'mass':
 			return `mass ${expect.axis}`;
 		case 'root':
