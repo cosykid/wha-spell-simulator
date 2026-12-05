@@ -24,9 +24,9 @@ import type { SpellPlan, Track, Vector } from '../../../types.js';
 
 export const INTAKE_TUNING = {
 	/** Draw and swirl magnitudes at which each channel reads half as strong as it can get. */
-	halfDraw: 5,
-	halfSwirl: 6,
-	halfDrift: 5,
+	halfDraw: 0.8,
+	halfSwirl: 0.96,
+	halfDrift: 0.8,
 	/**
 	 * Parcels per second at full strength. Well above a jet's, because a jet fills
 	 * a beam and this fills the domain: at the beam's rate the hollow the twist
@@ -37,7 +37,7 @@ export const INTAKE_TUNING = {
 	speed: 1.5,
 	speedFloor: 0.3,
 	/** Canon's default pull is inward, so pull ink with no trusted facing still inhales. */
-	defaultDraw: 5,
+	defaultDraw: 0.8,
 	/** Radius where the draw peaks, from the old radial core: the center is a pool. */
 	pool: 0.4,
 	/** Lift per unit of swirl, from the old swirl lift, and the height it fades over. */
@@ -78,7 +78,8 @@ function lateralUnit(lateral: Vector): Vector {
  */
 export function intakeTrack(plan: SpellPlan): Track<'intake'> | null {
 	const intake = plan.intake;
-	if (!intake) {
+	// R-35: a pull that draws straight in is a whirlpool (`whirlpool.ts`).
+	if (!intake || plan.forms.includes('whirlpool')) {
 		return null;
 	}
 	const aimless =

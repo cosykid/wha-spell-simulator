@@ -4,7 +4,8 @@
  *
  * Two lists, because the styles do not share a clock or a tolerance. The
  * **stage** list is every lab preset on R-01's beat clock, plus two cases
- * pinning the sigil look rows. The **classic** list is a deliberate subset on
+ * pinning the sigil look rows and five pinning how a cast ends and what it
+ * leaves. The **classic** list is a deliberate subset on
  * the wall clock: classic is restored behavior rather than a place canon
  * develops, so per-preset coverage buys less there than it does for the stage.
  *
@@ -39,6 +40,17 @@ const FRAME_MS = [700, 1150, 2200] as const;
  * different reason than the stage's is quiet, which is why the lists differ.
  */
 const CLASSIC_FRAME_MS = [300, 1400, 2600] as const;
+
+/**
+ * Late in a 5s cast, where the three frames above never look. At 4200ms the
+ * spell has let go: a column is falling and its ring is running out (R-37,
+ * R-38). At 4700ms the afterglow is thinning what is left over the whole of
+ * what the matter laid on the paper and in the air (R-39).
+ */
+const ENDING_FRAME_MS = [4200, 4700] as const;
+
+/** The rows that leave something of their own: scorch and smoke, a wet stain, dust and rubble, a lit page, frost and shards. */
+const ENDING_SIGILS = ['fire', 'water', 'earth', 'light', 'crystal'] as const;
 
 /** The two sigil rows keyed above their element (crystal over earth, aeroform over wind). */
 const SIGIL_ROWS = ['crystal', 'aeroform'] as const;
@@ -110,6 +122,13 @@ const LOOK_CASES: LookCase[] = [
 		style: 'stage' as const,
 		sigil,
 		frames: FRAME_MS
+	})),
+	...ENDING_SIGILS.map((sigil) => ({
+		id: `cast-ending-${sigil}`,
+		presetId: SIGIL_CASE_PRESET,
+		style: 'stage' as const,
+		sigil,
+		frames: ENDING_FRAME_MS
 	})),
 	...CLASSIC_FIELD_PRESETS.map((presetId) => ({
 		id: `classic-${presetId}`,

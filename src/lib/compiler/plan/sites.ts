@@ -3,10 +3,12 @@
  * contributing sign sat and which way it faced.
  *
  * R-05 reads a family of signs as four numbers, which is what makes three
- * columns and one triple-length column the same aim. That is the right answer
- * for magnitude and the wrong one for form, so the plan carries the placements
- * beside the fold. Nothing here pays into a budget and nothing here is a second
- * aim: sites are evidence about shape, and only the cast reads them.
+ * columns and one triple-length column the same aim. The plan keeps the
+ * placements beside the fold as a record of the drawing, and they mark its
+ * digest. Nothing here pays into a budget and nothing here is a second aim.
+ * The stage performs none of it. A fold's count is spent in strength, and a
+ * column stood on each drawn sign is what made a tornado three beams
+ * (`docs/animation-flow.md`).
  *
  * @example
  * resolveSites(columnFamilySigns); // { column: [...], dispersion: [...] }
@@ -18,7 +20,7 @@ import type { PlanSites, SignReading, Site, Vector } from '../../types.js';
 
 const ORIGIN: Vector = { x: 0, y: 0 };
 
-/** The manifestation whose sites the fan performs. Everything else in the family is the jet's. */
+/** The manifestation whose sites are the fan's. Everything else in the family is the jet's. */
 const DISPERSION = 'dispersion';
 
 function siteOf(sign: SignReading): Site {

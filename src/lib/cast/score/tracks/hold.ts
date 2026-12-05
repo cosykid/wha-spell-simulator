@@ -5,9 +5,9 @@
  * held at a rest height proportional to mean sign length, gathered back onto the
  * hover axis when displaced, and spun by the levitation circulation. This file's
  * one job past that is unit conversion. The plan's `hold.at` is in ink units, an
- * unbounded sum of drawn length, so a four-sign ring parks its locus at 2.8 ring
- * radii — off the seal entirely. `saturate` maps it onto the seal's own hover
- * range, whose top is the 0.85 hover ceiling salvaged from the old field engine.
+ * unbounded sum of drawn length, so heavy ink would park its locus off the
+ * seal entirely. `saturate` maps it onto the seal's own hover range, whose top
+ * is the 0.85 hover ceiling salvaged from the old field engine.
  *
  * R-16 splits the two channels. A hold's presence is whichever of grip and spin
  * is louder, so a rotor emits, but `lift` stays keyed on the grip alone: a
@@ -21,9 +21,9 @@ import type { Population, SpellPlan, Track, Vector } from '../../../types.js';
 
 export const HOLD_TUNING = {
 	/** Grip magnitude at which the spring reads half as strong as it can get. */
-	halfGrip: 8,
+	halfGrip: 1.28,
 	/** Rest height in ink units at which the locus sits half way up its range. */
-	halfHeight: 1.6,
+	halfHeight: 0.26,
 	/** Seal units: the lowest a hold may park its mass, and how far above that it may go. */
 	restFloor: 0.35,
 	restSpan: 0.8,
@@ -51,7 +51,7 @@ export const HOLD_TUNING = {
 	/** Seal units per second below which a parcel counts as arrived (open question 5). */
 	captureSpeed: 0.55,
 	/** Spin magnitude at which the rotor reads half as fast as it can get. */
-	halfSpin: 6,
+	halfSpin: 0.96,
 	/**
 	 * Tangential seal units per second at full spin, scaled with `radius` so
 	 * the turn keeps the angular rate R-16's rotor was tuned at. A pattern that
@@ -65,7 +65,7 @@ export const HOLD_TUNING = {
 	 * it, and scaled by quality for its `eta`. A rotor grips nothing, so its
 	 * capacity is zero and its throttle never closes.
 	 */
-	capacityPerGrip: 4.5
+	capacityPerGrip: 28
 } as const;
 
 /** The in-plane locus, squashed into the seal disc however lopsided the ink is. */

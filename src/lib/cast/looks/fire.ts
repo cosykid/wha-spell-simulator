@@ -10,8 +10,7 @@
  * describes the flame and lets the heat go: full emission, and almost no weight
  * because nothing that rises has any. Flicker is the table's maximum and the
  * only motion texture a viewer will name it by, so no other row is allowed near
- * it. It is the row with no bands at all: the sigil converges potential to a
- * point rather than channeling a flow, and a striped flame reads as cloth.
+ * it.
  */
 
 import type { LookRow } from './look.js';
@@ -23,7 +22,6 @@ const SMOKE = [120, 62, 38] as const;
 export const FIRE_LOOKS: LookRow = {
 	material: {
 		emissive: 1,
-		bands: 0,
 		garnishDensity: 0.9,
 		flicker: 0.95,
 		undulation: 0.4,

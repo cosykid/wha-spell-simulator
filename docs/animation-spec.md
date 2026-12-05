@@ -2,7 +2,10 @@
 
 Status: draft, 2026-08-22. This is the "Section 5" the original design PDF left
 as TBD: what a cast spell does, in space and in time. The architecture that
-implements it lives in [`animation-redesign.md`](animation-redesign.md).
+implements it lives in [`animation-redesign.md`](animation-redesign.md). How the
+stage style moves and paints matter below the score is ruled in
+[`animation-flow.md`](animation-flow.md) and
+[`animation-volume.md`](animation-volume.md).
 
 Every ruling carries a stable id (`R-xx`) and a status tag so a law test can
 cite the ruling it pins:
@@ -110,6 +113,11 @@ contributes identically to `(S, P, C, Gamma)` but its tracks carry the `leak`
 curve: lower gain, longer body. The PDF's unresolved spatial ambiguity resolves
 in the time domain.
 
+**Amended by R-33.** The fan is what outward columns raise, and only they. A
+dispersion sign still folds exactly as a column does, and its ink is now thrown
+as spray. R-08's timing is the spray's timing: it is fed at a steady rate for
+the whole body, where a column front-loads its push.
+
 ## R-09 — Region grammar `[ruled]`
 
 The region sign's uncaptioned 10-case diagram, as a real function:
@@ -196,11 +204,12 @@ contributes to a **separate budget** and owns a different verb:
 - pull: ambient coupling (intake)
 - convergence: lens (focus)
 - orb: vessel `[deferred]`
+- billowing, collection, float, crush, repetition: a verb each (R-24 to R-28)
 
 Nothing overrides anything, so no precedence rule is needed. The term
 "direction sign" is abolished: four families were being called directional
 with four different meanings. Crush forcing whole-spell modify mode is
-`[deferred, default: crush contributes power only]`.
+`[deferred, default: crush acts on the spell's own matter, R-27]`.
 
 ## R-14 — Unopposed convergence `[ruled]`
 
@@ -427,8 +436,10 @@ coordinates deform and its thickness decreases as it extends. It neither emits
 new ribbons nor loses material through ordinary plume ageing. The final shape
 persists through release; the whole preview fades on the existing one-shot
 clock. That cleanup is not a claim that the solid disappears or that ending the
-spell automatically hardens crystal. Flattened deposits preserve the broad face
-inside the shared marching-cubes field. Classic remains frozen.
+spell automatically hardens crystal. Under the mesh skin, flattened deposits
+preserve the broad face inside the shared marching-cubes field. The wash
+painter draws the ribbon's tracers as one band and does not yet show a broad
+face. Classic remains frozen.
 
 The compiler marks the stone and crystal demonstrations with `weave-solid-demo`.
 R-23 adds explicitly imagined effects for non-solid sigils. Those extensions do
@@ -465,25 +476,468 @@ The same shared tracer substrate and sheet deposits render every combination;
 no second mesh or renderer is added. The orbit and pulse phases also drive their
 audio motion. Classic remains frozen.
 
+## R-24 to R-28: The five sign verbs `[creative extension, user-authorized]`
+
+Five sign families once paid power into the strike and did nothing else:
+billowing, collection, float, crush and repetition. Half the dictionary cast
+the same thing. On 2026-12-01 the user asked for every sign to have an effect of
+its own, invented from the dictionary's `sourceNotes` where canon is silent.
+Each of the five now resolves to one number on the plan, under `verbs`, and the
+score authors what that number asks for. They are simulator extensions and not
+reconstructions of any named canon spell.
+
+Four rules hold for all five.
+
+- **None of them is a force pair, so none of them folds.** A verb is sized by
+  the drawn length of its signs and by nothing else. One sign is about half of
+  full strength and more ink saturates. Facing is ignored, the way the lens
+  ignores it. Crush is the one exception (R-27).
+- **A verb pays nothing into the strike and raises no column.** Its ink is its
+  own budget (R-13). Collection is the one exception (R-25).
+- **A verb beside other families adds to them.** Nothing overrides anything.
+- **A verb with no ink authors nothing.** A seal that draws none carries
+  `verbs none` and plays exactly as it did.
+
+### R-24: Billowing raises a cloud
+
+The dictionary: "Billowing is a non-directional sign that lets a spell produce a
+fluffy cloud, described as comfortable to sit on."
+
+**Billowing ink raises a bank and no column.** The bank hangs over the seal at
+about one ring radius. It is lower and broader than any column, it turns over on
+itself, and it drifts. It bears whatever matter is in it, so a bank of water or
+stone hangs the way a bank of flame does. More ink makes it taller, broader and
+thicker.
+
+**A bank gathers, rains and comes down.** Wisps appear at the strike, scattered
+wide and low, and gather into the bank. Once it has gathered it rains, in shafts
+that wander under it, for as long as the body lasts. When the spell lets go
+(R-38) its whole floor gives way and it comes down as one downpour.
+
+Not built: a cloud a thing can sit on, collection converting material for it,
+and billowing standing in for a sigil. The simulator has no scene objects.
+
+### R-25: Collection rains matter in
+
+The dictionary: "Collection gathers material from above and around the seal so
+the spell can use it."
+
+**Collection ink brings matter down onto the seal.** Its matter is born aloft, on
+a dome above and around the seal. It comes inward and down, quickening as it
+nears, and what arrives is kept as a mound on the seal for as long as the sign is
+driven. What it gathers the spell spends, so collection's ink also pays the
+strike. That is the only power any of the five pays.
+
+The notes say collection is usually drawn open side inward and has not been
+seen inverted. So no inverted reading is invented, and its facing is ignored.
+
+### R-26: Float suspends
+
+The dictionary: "Float is a non-directional sign that makes things float in
+midair, apparently letting them ignore gravity."
+
+**Float ink hangs matter weightless over the seal.** Everything in the air over
+the seal weighs nothing. It is drawn into separate bodies that hang at heights
+of their own, bob on beats of their own and turn slowly together. The paper
+under them is kept clear, so nothing is left lying. Nothing is gripped and
+nothing is thrown.
+
+Float is not levitation. The dictionary once authored the float sign as
+`levitation`, which made two float signs a levitation pair with a grip, a
+capacity and a ceiling ([`ground-truth.md`](ground-truth.md) section 6). It now
+authors `float`. A suspension publishes no constraint, so no coupling can
+capture into it. The frozen classic style still reads the sign as levitation.
+
+Not built: the notes say float usually levitates the object bearing the seal.
+There is no such object here.
+
+### R-27: Crush breaks, and inverted it reforms
+
+The dictionary: "Crush is a semi-directional sign that breaks things apart. With
+earth magic it disintegrates objects into tiny sand-like or powdered pieces;
+inverted crush can reform powdered material into its original shape until the
+spell ends."
+
+**Crush ink raises a lump and breaks it, again and again.** A lump forms on the
+seal and lifts off it whole. It is squeezed. It breaks, and the break looses the
+bond its matter has to its kin, so even a row that clings scatters into grains.
+The grains fall, and another lump forms. The cycle runs on R-02's body, so a
+longer cast breaks more lumps.
+
+**Drawn facing out of the seal, it reforms.** Inverted is read the way R-07
+reads a fan: the family's own convergence is negative. An inverted crush raises
+its lump once, never breaks it, and holds it until the release, which is "until
+the spell ends". A crush drawn square to the seal faces neither way and keeps
+the plain reading.
+
+Still deferred: crush forcing whole-spell modify mode (R-13). The lump is the
+spell's own matter.
+
+### R-28: Repetition rewinds
+
+The dictionary: "Repetition continually resets affected objects to a previous
+state, effectively rewinding time for them."
+
+**Repetition changes when and never what.** It authors no track. The cast's own
+matter runs for most of a second, is wound back along the very paths it took,
+and runs on from there, again and again. More ink winds further back each time
+and never further than is remembered. While matter is wound back it grows
+younger and nothing new is born. The world's own medium keeps its time (R-10).
+
+Alone on a seal it shows nothing past the strike, because nothing is there to
+rewind. The source later moved repetition from sign to sigil. The dictionary
+still carries it as a sign, and this ruling follows the dictionary.
+
+## R-29: The footprint `[ruled]`
+
+R-05 folds the column family to four numbers. That is what makes three columns
+one beam three times as strong, and it is also what made every layout raise the
+same round column. On 2026-12-01 the user asked for the layout to shape the
+form. The plan now keeps one more thing the fold threw away: the second moment
+of the facings, as `footprint`, a `squeeze` from 0 to 1 and the line it acts
+along.
+
+**Signs squeeze the body along the line they push on.** Two columns driven at
+each other squeeze it fully, and it stands as a wall across that line, the way
+two opposed jets meet in a sheet. Three or more spread evenly press from every
+side and leave it round.
+
+- **It is a moment and never a count.** Doubling every sign changes nothing.
+  Three signs and four raise the same round foot. No arrangement yields a second
+  body or a counted number of arms.
+- **One sign presses as hard as a pair.** This moment cannot tell a lone sign
+  from two of half its length driven at each other, so a lone column is pressed
+  into a blade across its own push. It still leans the way R-05 aims it. That
+  follows from the line above and not from how a lone jet behaves.
+- **Only trusted facings press** (R-06), and only the column family presses.
+- **A squeezed column winds its own circulation.** A wall drawn with a slant
+  turns about its axis and is wound back along its height, so it stands as a
+  helix. The share of the circulation it winds equals its squeeze, and that
+  share raises no whirl beside it. A round foot winds nothing and R-05's whirl
+  is untouched.
+- **A dispersion fan carries the squeeze.** The valve's exhaust and the designed
+  default do not.
+
+This is a simulator ruling argued from how opposed jets behave. No source
+attests it.
+
+## R-30: A gate that exhausts along the paper throws `[ruled]`
+
+R-09's row 10 exhausts laterally along the chevrons' facing. An exhaust that
+lies in the paper has no height to stand a column in, so everything it passed
+used to pile up at the opening.
+
+**Such a gate throws.** Bolts leave the opening one after another. Each flies
+along the exhaust with a little loft, bears the matter in it, droops under that
+matter's own weight and comes down out on the page or past its edge (R-32). A
+longer cast throws more bolts (R-02), and extra aligned ink throws them faster
+(R-09's reach). The opening keeps under a third of the feed as the gate's own
+exhaust. A gate throws when nine tenths of its exhaust or more lies in the
+paper.
+
+## R-31: An aim with no height runs as fronts `[ruled]`
+
+R-05's aim is the lean. Two columns that point the same way across the seal
+leave an aim that lies in the paper, and a column cannot stand along the paper.
+
+**A flat aim runs as fronts and raises no column.** Walls as broad as the seal
+leave its upstream edge, cross it and run on over the page, one after another
+for as long as the body lasts. A front bears what it carries and rolls its crest
+forward over its foot. It loses height as it runs, so a front of a heavy row
+leaves a wet track and breaks down into it. An aim is flat when the sine of its
+elevation is under 0.2. A seal never raises both a column and fronts.
+
+## R-32: The paper is the only floor `[ruled]`
+
+R-30 and R-31 send matter off the seal, and the floor used to run on past the
+paper. What a spell threw off its page landed on nothing and lay there in the
+air.
+
+**Past the page's edge there is nothing to land on.** The page is read off the
+ring and the canvas it was drawn on, in ring radii from the ring's centre.
+Matter that comes down past its edge falls on, thins out and is gone within half
+a ring radius below the paper. Matter that lies on the paper and slides or
+spreads off the edge falls the same way, so a moat or a wave pours off the page
+it was drawn on. What has gone under the paper does not come back up.
+
+The headless test tiers perform on an open page, which has no edge. The edge is
+the stage's, and the look tier is where it shows.
+
+## R-33 to R-43: Forms, endings and residue `[creative extension, user-authorized]`
+
+On 2026-12-04 the user asked for the range to be widened four ways at once:
+signs that combine into a third thing, a spectacle for signs that had none,
+elements that act like materials, and casts that unfold and end. The eleven
+rulings below are the answer. Canon shows none of these pairings and attests
+none of these endings, so every one is a simulator extension. Where a sign is
+involved the ruling quotes the dictionary `sourceNotes` it is argued from.
+
+A **form** is what a seal's families make together that none of them makes
+alone. Four rules hold for every form.
+
+- **A form is named on the plan.** `forms` lists every one a seal's ink makes,
+  in a fixed order, and the plan's text shows it. Nothing below the plan decides
+  one.
+- **A form stands in place of what its families would have authored apart.** It
+  adds no budget. Each family's ink is still its own (R-13) and the form is
+  sized from it.
+- **A form is read off ink and never off a count.** Doubling every sign changes
+  its strength and nothing else.
+- **A seal that makes none plays as it did.** It carries `forms none`.
+
+### R-33: Dispersion sprays
+
+The dictionary: "Dispersion makes the magic of a seal pour or spread outward
+instead of firing as a focused beam. The source notes compare it to a leaky
+column effect, and both normal and inverted forms are seen with unclear
+differences."
+
+**Dispersion ink is thrown off the seal in arcs that come down over the page.**
+A column stands its matter up as one body. A dispersion sign folds into
+`(S, P, C, Gamma)` exactly as a column does (R-08), so the fold cannot tell the
+two apart. What it throws can. The plan keeps three numbers under `spray`.
+
+- **The ink sizes it.** One sign is about half of full strength.
+- **The share is how much of a standing column it takes the place of.** It is
+  dispersion's part of the column family's ink. A seal of dispersion signs alone
+  stands no column at all.
+- **The loft is which way the signs face.** Turned out of the seal they throw
+  low and wide. Turned into it they throw nearly straight up. A sign with no
+  trusted facing (R-06) throws halfway between.
+
+The arcs leave a nozzle at the seal's centre, crowded on bearings that drift
+round it, so a spray never has an even rim. Where an arc goes after the nozzle
+is its row's own weight. One spray is a sprinkler under water, a sparkler under
+fire and a hail of stones under earth.
+
+The spray takes the place of the paper-hugging fan R-08 gave dispersion, which
+read as a column that leaked. R-07's fan is unchanged for outward columns. The
+loft is this simulator's reading of the "unclear differences" between the normal
+and the inverted sign, and no source attests it.
+
+### R-34: The lens makes a lance
+
+The dictionary: "Convergence focuses a spell's magic down toward a single point.
+It can also pack loose particles tightly enough to become somewhat rigid, as
+with the compacted sand in Serpent's Bed of Sand."
+
+**A standing column under the lens is a lance.** It is that single point drawn
+out along the aim: a needle, thin and fast. A column's push runs out and its
+head spreads, which is what makes it a body that stands. A lance has no reach.
+It carries what rides it straight off the page (R-32), and thrust after thrust
+runs up it, so a longer cast sends more of them (R-02). A thrust is a body. It
+is broader than the needle, runs up it faster and keeps what it carries. A
+stronger lens makes the needle thinner and faster and changes nothing else.
+
+**A needle is seen from its foot.** Matter elsewhere takes a moment to show. A
+lance has carried it off the page by then, so its matter shows as it is born.
+
+**The lens alone is a lance straight up.** With nothing else on the seal the
+lens focuses the seal's own default spend, which R-11 would otherwise raise as
+a faint plume.
+
+The lance stands in place of the aimed column. The lens is still R-13's number
+and still stiffens everything else on the seal, which is the notes' second
+sentence ([`ground-truth.md`](ground-truth.md) section 8). An aim with no
+height under the lens still runs as fronts (R-31).
+
+### R-35: A straight pull is a whirlpool
+
+The dictionary: "Pull is a directional sign that draws matching matter, such as
+water, air, or fire, toward the seal when its arrow portion points inward. If
+angled, it likely adds a twisting pull; if inverted, it probably pushes matter
+away."
+
+**A pull that draws straight in winds the page's matter in flat and swallows it
+at the seal.** Anything that drains to a point turns as it goes. Arms wind in
+from a rim nearly two ring radii out, faster the nearer they come, and go down
+an eye at the seal. When the spell lets go the pool runs faster and drains. It
+is the world's matter and never the spell's own (R-10).
+
+- **A pull is straight when the sine of its slant is 0.3 or less.** A slanted
+  pull is the notes' twisting one and keeps R-13's intake, which climbs as a
+  hollow vortex. A pull turned out of the seal pushes, and keeps the intake too.
+- **The slant of the arrows picks which way it turns.** Arrows with no slant say
+  nothing, so the cast picks from its own seed, and the same drawing always
+  turns the same way.
+- **Pull ink with no trusted facing still drains.** Canon's default pull is
+  inward.
+- **Nothing counts its arms.** The rim is fed unevenly and the flow winds that
+  in. How many arms show is whatever the crowding happens to be, and it drifts.
+
+### R-36: Billowing over a column is a thunderhead
+
+**A bank drawn over a standing column stands on that column's crown.** Billowing
+"lets a spell produce a fluffy cloud" (R-24), and with a column under it the
+column is what the cloud is made from. The bank is a quarter broader than one
+drawn alone and rains nearly twice as hard. It keeps three fifths of its own
+feed, because the column fills it from below. It leans with the column it stands
+on, and it gathers, rains and comes down the way R-24's bank does.
+
+The seal has to stand a column of its own. A lance is not one (R-34), and
+neither is a column whose ink is all dispersion's (R-33).
+
+### R-37: A column erupts, falls and leaves a ring
+
+**A standing column erupts past its height and settles back to it.** At the
+strike it overshoots its own reach by about a fifth, and it stands at that reach
+for the body.
+
+**When the spell lets go, the column falls down its own axis and a ring runs out
+from its foot.** It gives way at once, in the first seventh of the release, so
+the ring has the release to run in. The ring is one crest. It takes what lies
+inside it along over the page, thins as it runs, and pours off the page's edge
+where it reaches one (R-32).
+
+- **R-11's plume has no collapse.** It is too faint to fall. It coasts up and
+  burns out where it rose.
+- **A column a grip has caught has none either.** R-18 gives the coast to the
+  grip, so what it caught hangs there.
+- **What the ring carries is its row's answer.** Flame runs out and gutters.
+  Water runs out as a wave. Stone is too heavy for the front to take up, so a
+  stone column comes down as a heap where it stood, in a fall of dust (R-39).
+
+### R-38: The spell lets go
+
+**From the release on the spell lets go of its matter.** The plan's power is
+spent at the release (R-01), so nothing new is born after it, and every kind
+says in its own release beat what letting go does to it: a column falls (R-37),
+a bank comes down (R-24), a pool drains (R-35), a ring of bodies opens (R-43).
+
+**Set lattice shatters.** Crystal is the one row that sets, and set matter
+neither falls nor fades, so a crystal cast used to end by vanishing. When the
+spell lets go, its lattice breaks off piece by piece over the first three tenths
+of the release, the first piece at once. Each piece is thrown out from the seal
+on a bearing of its own and a little up, and it falls from there with a weight
+it did not have while the spell held it.
+
+**Nothing the spell made outlasts its afterglow.** A heap, a pool or a fire
+still burning where it was rained down would otherwise lie there at full
+strength and vanish with the cast's last frame. Through the afterglow all of the
+spell's own matter thins together, and the last of it has gone before the cast
+has.
+
+- **Only the spell's own matter is let go.** The ambient medium is the world's
+  and keeps its time (R-10).
+- **What a levitation grip still holds the spell has not let go of.** R-18 gives
+  the coast to the grip. Held lattice breaks when the grip itself loosens.
+- **Nothing sets after the release.** Matter the spell has let go of does not
+  freeze where it slows.
+- **A woven band keeps its own ending.** R-22 and R-23 already say how each
+  band ends. Its tracers neither age nor thin by this rule, and the band is
+  laid thinner through the afterglow until nothing of it is drawn.
+
+### R-39: Residue
+
+**What matter leaves behind it is its element's.** There are two things: a stain
+on the paper under where matter stood or lay, and a veil in the air of what
+matter turns into when it is spent or comes down hard.
+
+| Row                   | On the paper                                        | In the air                                |
+| --------------------- | --------------------------------------------------- | ----------------------------------------- |
+| fire                  | char, which glows for a moment after the flame goes | smoke, off a crown, where flame burns out |
+| water                 | damp, which seeps a little past it and then dries   | mist, where it comes down hard            |
+| earth                 | dust where it lay, which stays                      | more dust off a fall, hanging low         |
+| crystal               | frost, which creeps out from where it stands        | glitter, where lattice breaks             |
+| light                 | a lit mark that is gone in a moment                 | nothing                                   |
+| wind, aeroform, inert | nothing                                             | nothing                                   |
+
+- **No kind asks for it.** The substrate tells the residue what happened to a
+  tracer: it ran out of life in flight, it came down hard, or it broke off. The
+  row decides whether that leaves anything.
+- **Residue pushes on nothing.** Nothing in the step reads it back, so it can
+  never change where a cast goes, and a cast replays the same with it as without
+  it.
+- **Light lights the page.** Paint cannot add light to paper, so the paper a
+  light does not reach lies in a soft shade for as long as the spell's own
+  light shows. The shade is deepest beside the light and gone before the paper
+  ends. It is the one mark light leaves that is not on the table above.
+- **What is not drawn leaves nothing.** Matter marks the paper and lights the
+  page as much as it is drawn. A woven band its cell is laying thin (R-22,
+  R-23) stains and lights that much less, whatever its tracers say.
+- **It goes with the cast.** Stain and veil thin through the afterglow, and a
+  finished cast leaves the page as it found it.
+
+Not built: marks that outlast a cast and build up on a page over several.
+
+### R-40: Dispersion beside a column is a palm
+
+**Dispersion drawn beside a standing column sprays from that column's crown.**
+Dispersion makes a seal's magic "pour or spread outward" (R-33), and beside a
+column it has that column to pour from. The spray leaves from four fifths of the
+way up the column and keeps about a third of its loft. It has its height
+already, so it arcs out and falls round the column like a crown of fronds.
+
+The column stands on the share of the family's ink that is not dispersion's
+(R-33). A bank or a crush on the same seal has already taken the pour, so a seal
+that makes a thunderhead (R-36) or shrapnel (R-41) makes no palm.
+
+### R-41: Crush with dispersion is shrapnel
+
+**On one seal the pieces are what is poured.** Crush "breaks things apart"
+(R-27) and dispersion makes a seal's magic "pour or spread outward" (R-33). The
+lump breaks a quarter sooner in its cycle and its grains are thrown more than
+twice as hard, out over the page. The seal authors no spray of its own.
+
+An inverted crush reforms and breaks nothing (R-27), so it throws nothing, and
+the dispersion beside it sprays as it would alone.
+
+### R-42: A column in a straight pull is a waterspout
+
+**A column standing in a drain is turned with it.** A straight pull turns as it
+drains (R-35). The column's ink raises a spout in place of a tube: narrow at
+the foot, no broader at its crown than a column, a quarter taller, and turning
+the way the drain does. With no slant to say which way that is, the spout turns
+one way and the drain turns with it.
+
+The pool is still the world's matter and the spout is still the spell's own
+(R-10).
+
+### R-43: Float with collection is moons
+
+**What is gathered and cannot fall goes round.** Float "makes things float in
+midair" (R-26) and collection "gathers material from above and around the seal"
+(R-25). Together they carry the seal's matter round it on one ring, about one
+ring radius out and one up.
+
+- **It appears as a ring and beads into bodies.** Matter appears all round the
+  ring at the strike, already turning. In the first fifth of the body it is
+  drawn along the ring into separate bodies. From then on the ring feeds its
+  bodies and spends what strays into the gaps between them.
+- **Nothing counts the bodies.** Where they stand is smooth noise on the circle
+  of bearings, drawn from the cast's own seed. They come out three or four as a
+  rule, uneven in size and unevenly apart, and they change slowly. The seal's
+  fold never reaches them.
+- **Let go, the ring opens and throws them.** The bodies are pushed outward as
+  the ring opens, leave the way they were going, and come down round the seal or
+  off its page (R-32).
+- **A row that sets is not carried.** Lattice sets where it is born (R-38), so
+  under crystal the ring fills in as a hanging crown, and shatters when the
+  spell lets go.
+
+The ring stands in place of R-26's suspension and R-25's rain. It is sized from
+the two verbs' ink together and ignores facing, as both verbs do. Collection's
+ink still pays the strike (R-25).
+
 ## PDF defect register
 
 The original design PDF's defects (A through M), each with its resolution:
 
-| #   | Defect                                              | Resolution                                                                                                                        |
-| --- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| A   | Animation section empty                             | This document.                                                                                                                    |
-| B   | World mapping undefined                             | R-03, R-04.                                                                                                                       |
-| C   | Column vector math does not type-check              | R-05. Convergence is derived, never drawn.                                                                                        |
-| D   | Inverted column defined three conflicting ways      | R-07, R-08. One law, one timing switch.                                                                                           |
-| E   | Region is a picture with no legend                  | R-09.                                                                                                                             |
-| F   | Sigil-size contradiction                            | Sigil size sets `effectScale` only. Levitation's exception deferred.                                                              |
-| G   | Nesting sequential or simultaneous                  | R-12, default single layer.                                                                                                       |
-| H   | Composition order undefined                         | R-13, separate budgets.                                                                                                           |
-| I   | 14% sign coverage, crystal/aeriform unrepresentable | Every sign gets a table row, `unmodeled: true` yields a visible default. Looks key on sigil id, so crystal and aeroform get rows. |
-| J   | Canon snapping blocked on a nonexistent library     | Seam exists, table ships empty.                                                                                                   |
-| K   | Create-vs-modify has no simulation meaning          | R-10. Targeting signs (crosshair, diamond, window) deferred, default ignored.                                                     |
-| L   | Linear versus non-linear processing                 | A two-pass fold (gather budgets, then resolve) over one layer.                                                                    |
-| M   | Uncertainty markers in a build spec                 | Every statement here carries `[canon]`, `[ruled R-xx]`, or `[deferred]`.                                                          |
+| #   | Defect                                              | Resolution                                                                                                                                                                                                                                  |
+| --- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | Animation section empty                             | This document.                                                                                                                                                                                                                              |
+| B   | World mapping undefined                             | R-03, R-04.                                                                                                                                                                                                                                 |
+| C   | Column vector math does not type-check              | R-05. Convergence is derived, never drawn.                                                                                                                                                                                                  |
+| D   | Inverted column defined three conflicting ways      | R-07, R-08. One law, one timing switch.                                                                                                                                                                                                     |
+| E   | Region is a picture with no legend                  | R-09.                                                                                                                                                                                                                                       |
+| F   | Sigil-size contradiction                            | Sigil size sets `effectScale` only. Levitation's exception deferred.                                                                                                                                                                        |
+| G   | Nesting sequential or simultaneous                  | R-12, default single layer.                                                                                                                                                                                                                 |
+| H   | Composition order undefined                         | R-13, separate budgets.                                                                                                                                                                                                                     |
+| I   | 14% sign coverage, crystal/aeriform unrepresentable | Every sign gets a table row, `unmodeled: true` yields a visible default. Looks key on sigil id, so crystal and aeroform get rows. R-24 to R-28 give the last five families a verb each. R-33 to R-43 give sign pairings forms of their own. |
+| J   | Canon snapping blocked on a nonexistent library     | Seam exists, table ships empty.                                                                                                                                                                                                             |
+| K   | Create-vs-modify has no simulation meaning          | R-10. Targeting signs (crosshair, diamond, window) deferred, default ignored.                                                                                                                                                               |
+| L   | Linear versus non-linear processing                 | A two-pass fold (gather budgets, then resolve) over one layer.                                                                                                                                                                              |
+| M   | Uncertainty markers in a build spec                 | Every statement here carries `[canon]`, `[ruled R-xx]`, or `[deferred]`.                                                                                                                                                                    |
 
 ## Open canon questions
 
@@ -509,7 +963,7 @@ counted by position without reading facing; and questions 3 and 4 produced
 byte-identical artifacts, so neither could be tested.
 
 Still deferred, and untouched by these rulings: nesting (R-12), crush forcing
-modify mode and the orb vessel (R-13), chevron size and targeting signs (R-09,
+modify mode (R-13, and R-27 does not settle it) and the orb vessel (R-13), chevron size and targeting signs (R-09,
 defect K), and — upstream in ground-truth section 12 — the levitation hover
 displacement sign (12.5), the sigil-size exception for levitation power (12.7,
 defect F), and grasp discharge (12.8).

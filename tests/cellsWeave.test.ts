@@ -7,6 +7,7 @@ import { resolvePlan } from '../src/lib/compiler/plan/resolvePlan.js';
 import { readPresetSeal } from '../src/lib/ui/spellEffectLab.js';
 import { presetById } from '../src/lib/ui/spellEffectLabPresets.js';
 import { weaveHint } from '../src/lib/ui/weaveHint.js';
+import { digest } from '../src/lib/cast/volume/census.js';
 import { ribbonNormal, ribbonPoint, type RibbonFlow } from '../src/lib/cast/volume/ribbon.js';
 import { depositSheet } from '../src/lib/cast/volume/sheetDeposit.js';
 import { advanceTo, castFor, disposeCast, reportOf, reportsOf } from './castHarness.js';
@@ -103,9 +104,9 @@ test('[R-01, R-22] one contact sample stretches with no new material and stays i
 		assert.deepEqual(reportOf(cast, 'weave').tip, settled.tip);
 		assert.equal(channel.born, contact.born);
 		assert.equal(channel.live, contact.marks);
-		assert.equal(channel.flow.emission, 0);
+		assert.equal(channel.emitter.rate, 0);
 		advanceTo(cast, 5000);
-		assert.ok(channel.flow.deposit < 0.03, 'the preview ends without unraveling the solid');
+		assert.ok(channel.emitter.deposit < 0.03, 'the preview ends without unraveling the solid');
 		disposeCast(cast);
 		assert.equal(channel.live, 0);
 	}
@@ -129,8 +130,8 @@ test('[R-22] deformation replay is identical fresh or in display frames', () => 
 	for (let t = 50; t <= 2600; t += 50) advanceTo(b, t);
 	assert.deepEqual(reportsOf(a), reportsOf(b));
 	assert.deepEqual(
-		a.substrate.channels.map((c) => c.tracers.digest()),
-		b.substrate.channels.map((c) => c.tracers.digest())
+		a.substrate.channels.map((c) => digest(c.tracers)),
+		b.substrate.channels.map((c) => digest(c.tracers))
 	);
 	disposeCast(a);
 	disposeCast(b);

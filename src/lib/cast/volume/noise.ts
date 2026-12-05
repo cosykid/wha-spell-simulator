@@ -12,6 +12,15 @@ function hash3(x: number, y: number, z: number): number {
 }
 
 /**
+ * A number in 0..1 that belongs to three numbers and to nothing else. For a
+ * choice that has to come out the same at every replay without a stream to
+ * draw it from: which room of a suspension gathers, where a drop starts in.
+ */
+export function draw3(x: number, y: number, z: number): number {
+	return hash3(x, y, z);
+}
+
+/**
  * The lattice hash is a pure function of three integers, and a cast's tracers
  * share a few hundred lattice points between them, so remembering each one
  * spares nearly every `Math.sin`. A slot holds whichever point last landed in
@@ -108,4 +117,36 @@ export function curl(
 export function smooth01(t: number): number {
 	const v = t < 0 ? 0 : t > 1 ? 1 : t;
 	return v * v * (3 - 2 * v);
+}
+
+const WANDER = {
+	/** How much slower the second axis runs than the first. Off one, so the path never closes. */
+	crossPace: 1.37,
+	/** How many of its own turns each axis takes to swell and fade once. */
+	swellX: 3.1,
+	swellY: 2.3,
+	/** The least an axis reaches, and how much further it reaches at its fullest. */
+	least: 0.65,
+	more: 0.35
+} as const;
+
+/**
+ * A point that wanders the unit square and does not circle it: two paces that
+ * never line up, each swelling and fading on a third. `seeds` are four phases,
+ * and `phase` is the only clock.
+ *
+ * @example
+ * wander((Math.PI * 2 * tSec) / periodS, seeds, lean);
+ */
+export function wander(
+	phase: number,
+	seeds: readonly number[],
+	out: { x: number; y: number }
+): void {
+	out.x =
+		Math.sin(phase + seeds[0]) *
+		(WANDER.least + WANDER.more * Math.sin(phase / WANDER.swellX + seeds[2]));
+	out.y =
+		Math.sin(phase / WANDER.crossPace + seeds[1]) *
+		(WANDER.least + WANDER.more * Math.sin(phase / WANDER.swellY + seeds[3]));
 }

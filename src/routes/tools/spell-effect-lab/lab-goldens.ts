@@ -3,14 +3,15 @@
  * loads a lab preset and steps the preview to a fixed timestamp with a fixed
  * step, instead of following the animation clock, so a Playwright screenshot
  * lands on the same frame every run. `&sigil=<id>` picks which look row it paints
- * from, which is how the crystal and aeroform rows get a baseline.
+ * from, which is how the crystal and aeroform rows get a baseline. `&with=<id>`
+ * draws a second preset's signs on the same seal.
  *
  * Nothing in the app links here. Both parameters are required together, so a
  * deep link that names only a preset still lands on the live clock. See
  * `tests-e2e/golden-look.e2e.ts`.
  */
 
-import { presetById } from '$lib/ui/spellEffectLabPresets.js';
+import { LAB_PRESETS, presetById } from '$lib/ui/spellEffectLabPresets.js';
 import { DEFAULT_SIGIL, SIGIL_OPTIONS } from '$lib/ui/spellEffectLab.js';
 
 /** Step the scripted clock advances by, matching a 60fps frame. */
@@ -23,6 +24,18 @@ export interface GoldenFrameRequest {
 	presetId: string;
 	frameMs: number;
 	sigil: string;
+	/** A second preset whose signs share the seal, or null. */
+	withId: string | null;
+}
+
+/** The preset that stands for no second set of signs. */
+export const NO_EXTRA_PRESET = 'none';
+
+/** Narrows an arbitrary string to a second preset the lab can combine, or null. */
+export function labExtraFrom(value: string | null): string | null {
+	return value && value !== NO_EXTRA_PRESET && LAB_PRESETS.some((option) => option.id === value)
+		? value
+		: null;
 }
 
 /** Narrows an arbitrary string, so a URL cannot select a sigil the lab does not offer. */
@@ -55,6 +68,7 @@ export function readGoldenFrameRequest(url: URL): GoldenFrameRequest | null {
 	return {
 		presetId,
 		frameMs,
-		sigil: labSigilFrom(url.searchParams.get('sigil'), presetId)
+		sigil: labSigilFrom(url.searchParams.get('sigil'), presetId),
+		withId: labExtraFrom(url.searchParams.get('with'))
 	};
 }

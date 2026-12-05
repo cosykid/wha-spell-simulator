@@ -6,13 +6,17 @@
  * constrains nothing. **R-20**: the held mass approaches its capacity and never
  * reaches it. **R-18**: the ceiling a holder publishes is the whole of a
  * coupling, and it travels through the stage rather than between the cells.
+ *
+ * The fill is measured on the shared volume and never kept in a ledger, so
+ * these read what the grip actually held.
  */
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { BEAT_ORDER } from '../src/lib/cast/score/beats.js';
-import { STAGE, advanceCells, bindCouplings, newStageClock } from '../src/lib/cast/stage/frames.js';
+import { advanceCast } from '../src/lib/cast/stage/cast.js';
+import { STAGE, bindCouplings } from '../src/lib/cast/stage/frames.js';
 import {
 	advanceTo,
 	castFor,
@@ -100,24 +104,35 @@ test('R-16: a rotor turns without a grip, and constrains nothing', () => {
 	assert.ok(Math.abs(late.turned) > Math.abs(early.turned), 'the rotor is not turning');
 	assert.ok(late.turned > 1, 'and it should have turned a long way by the body');
 	assert.equal(late.fill, 0, 'a rotor holds nothing');
-	assert.equal(performerOf(steppedTo(built, [2600]), 'hold').cell.constraint?.() ?? null, null);
+	const cast = steppedTo(built, [2600]);
+	assert.equal(performerOf(cast, 'hold').cell.constraint?.() ?? null, null);
+	// It lifts nothing: its matter is a flat swirl at the rest height, going
+	// round the way the ink turns.
+	const hold = built.layers[0].tracks.find(
+		(track): track is Track<'hold'> => track.kind === 'hold'
+	)!;
+	const { at, detail } = reportOf(cast, 'hold');
+	assert.ok(Math.abs(at.z - hold.params.at.z) < 0.25, 'the rotor is not at its rest height');
+	assert.ok(detail.breadth > 0.3, 'the rotor is a pea, not a disc');
+	assert.ok(detail.turn * hold.params.spin > 0, 'the disc turns against its ink');
 });
 
 test('R-20: the held mass approaches its capacity and never reaches it', () => {
 	const built = score('levitation');
 	const cast = castFor(built);
-	let previous = 0;
-	for (let atMs = built.beats.strike.startMs; atMs < built.totalMs; atMs += 80) {
+	let fullest = 0;
+	for (let atMs = built.beats.strike.startMs; atMs < built.beats.body.endMs; atMs += 80) {
 		advanceTo(cast, Math.round(atMs / STAGE.stepMs) * STAGE.stepMs);
 		const ceiling = performerOf(cast, 'hold').cell.constraint?.();
 		assert.ok(ceiling, 'a gripping hold should publish a ceiling');
-		assert.ok(ceiling.closed >= previous, 'the grip should never open again');
-		assert.ok(ceiling.closed <= 1, 'the grip should never pass fully closed');
-		previous = ceiling.closed;
+		// The fill is measured, so it breathes with the ball. It may not let go.
+		assert.ok(ceiling.closed >= fullest - 0.08, 'the grip opened again while it was fed');
+		assert.ok(ceiling.closed < 1, 'the grip reached fully closed');
+		fullest = Math.max(fullest, ceiling.closed);
 	}
-	assert.ok(previous > 0.2, 'the ball should have filled a long way by the end');
-	// Asymptotic, not a ramp into a clamp: the valve closes as the ball fills.
-	assert.ok(previous < 1, 'the ball should approach capacity rather than reach it');
+	assert.ok(fullest > 0.5, 'the ball should have filled a long way by the end of the body');
+	// Asymptotic, not a ramp into a clamp: the feed has all but shut by then.
+	assert.ok(reportOf(cast, 'hold').ink < 0.1, 'a full ball is still being fed');
 });
 
 test('all five beats of a hold read differently', () => {
@@ -126,10 +141,10 @@ test('all five beats of a hold read differently', () => {
 	const probes = stops.map((_, index) => holdProbe(steppedTo(built, stops.slice(0, index + 1))));
 	assert.equal(new Set(probes.map((one) => JSON.stringify(one))).size, probes.length);
 	assert.equal(probes[0].ink, 0, 'the charge belongs to the medium');
-	for (let i = 2; i < probes.length; i += 1) {
-		assert.ok(probes[i].fill >= probes[i - 1].fill, 'the ball emptied');
-	}
-	assert.ok(probes[4].ink < probes[2].ink, 'the afterglow does not dim');
+	assert.ok(probes[2].fill > probes[1].fill, 'the ball did not fill through the strike');
+	assert.ok(probes[3].fill > probes[2].fill * 0.8, 'the grip let go at the release');
+	assert.ok(probes[4].fill < probes[3].fill, 'the afterglow does not loosen the grip');
+	assert.ok(probes[1].ink > probes[3].ink, 'the feed is still open at the release');
 });
 
 test('R-18: the stage carries the ceiling, and neither cell sees the other', () => {
@@ -161,7 +176,7 @@ test('R-18: the stage carries the ceiling, and neither cell sees the other', () 
 		performer === jet ? { ...performer, cell: probe } : performer
 	);
 	bindCouplings(cast.performers);
-	advanceCells(cast.score, cast.performers, newStageClock(), 2600);
+	advanceCast(cast, 2600);
 
 	assert.ok(seen.binds > 0, 'the captured cell was never handed a ceiling');
 	const ceiling = seen.constraint;
@@ -223,9 +238,9 @@ test('ground-truth-6: a wind hold is a fan: it pumps, and its grip never closes'
 	const water = reportOf(steppedTo(score('levitation', 'water'), [2600]), 'hold');
 	assert.equal(water.detail.purchase, 1);
 	assert.ok(water.detail.fill > 0.3);
-	// So a wind column under a levitation ring is never capped: it stands
-	// taller at the end of the body than the water column the grip closes on.
-	const jetTip = (sigil: string) =>
-		reportOf(steppedTo(score('column-levitation', sigil), [3000]), 'jet').tip.z;
-	assert.ok(jetTip('wind-directs-air') > jetTip('water') + 0.2, 'the fan capped its own column');
+	// So a wind column under a levitation ring is never caught: its matter
+	// stands taller at the release than the fire column the grip closes on.
+	const crest = (sigil: string) =>
+		reportOf(steppedTo(score('column-levitation', sigil), [3000]), 'jet').detail.crest;
+	assert.ok(crest('wind-directs-air') > crest('fire') + 0.2, 'the fan caught its own column');
 });

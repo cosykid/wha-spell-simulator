@@ -217,6 +217,9 @@ export function buildSpellField(reading: SealReading): SpellField {
 			case 'convergence':
 				convergenceSigns.push(sign);
 				break;
+			// The dictionary authored the float sign as levitation until R-26 gave
+			// it a manifestation of its own. Classic keeps reading it as it did.
+			case 'float':
 			case 'levitation':
 				sources.push({
 					kind: 'buoyancy',

@@ -22,7 +22,19 @@ const KIND_WEIGHT: Record<PlayedKind, number> = {
 	burst: 0.5,
 	hold: 0.7,
 	intake: 0.75,
-	shimmer: 0.3
+	shimmer: 0.3,
+	cloud: 1.1,
+	gather: 1,
+	float: 1.1,
+	crumble: 0.9,
+	volley: 1,
+	wave: 1.1,
+	spray: 1.1,
+	// A needle is thin. It needs few seats to be solid.
+	lance: 0.6,
+	// A pool covers the page, so it is the subject of its own cast.
+	whirlpool: 1.3,
+	orbit: 1.2
 };
 
 /** Emission gain at which a track's own demand reads half as loud as it can. */

@@ -12,6 +12,7 @@
 		readPresetSeal,
 		valuesFromSpellIR
 	} from '$lib/ui/spellEffectLab.js';
+	import { combineSigns } from '$lib/ui/spellEffectLabCombine.js';
 	import { LAB_PRESETS, presetById } from '$lib/ui/spellEffectLabPresets.js';
 	import { weaveHint } from '$lib/ui/weaveHint.js';
 	import { resolvePlan } from '$lib/compiler/plan/resolvePlan.js';
@@ -20,7 +21,12 @@
 	import { onMount, untrack } from 'svelte';
 	import { LabPreview } from './lab-preview.js';
 	import PlanPanel from './PlanPanel.svelte';
-	import { labSigilFrom, readGoldenFrameRequest } from './lab-goldens.js';
+	import {
+		NO_EXTRA_PRESET,
+		labExtraFrom,
+		labSigilFrom,
+		readGoldenFrameRequest
+	} from './lab-goldens.js';
 	import { castReadbackRequested } from '$lib/cast/stage/readback.js';
 	import {
 		DEFAULT_EFFECT_STYLE,
@@ -65,7 +71,16 @@
 				: 'none')
 	);
 	const preset = $derived(presetById(presetId));
-	const reading = $derived(readPresetSeal(preset.signs, sigil));
+	// A second preset drawn on the same seal, so any two sign sets can be cast together.
+	let extraId = $state(
+		goldenFrame?.withId ?? labExtraFrom(page.url.searchParams.get('with')) ?? NO_EXTRA_PRESET
+	);
+	const signs = $derived(
+		extraId === NO_EXTRA_PRESET
+			? preset.signs
+			: combineSigns(preset.signs, presetById(extraId).signs)
+	);
+	const reading = $derived(readPresetSeal(signs, sigil));
 	const plan = $derived(resolvePlan(reading));
 	let values = $state<Record<string, number>>(defaultControlValues());
 	let irInput = $state('');
@@ -165,7 +180,7 @@
 					sigil,
 					activatedAt,
 					reading,
-					presetSigns: preset.signs
+					presetSigns: signs
 				}),
 				{ preserveFrames, effectStyle: style, soundEnabled: () => soundEnabled }
 			);
@@ -203,6 +218,20 @@
 			>
 				{#each LAB_PRESETS as option (option.id)}
 					<option value={option.id}>{option.label}</option>
+				{/each}
+			</select>
+			<select
+				class="select-control"
+				bind:value={extraId}
+				onchange={restartSpell}
+				title="Draw a second set of signs on the same seal"
+				data-testid="lab-extra-select"
+			>
+				<option value={NO_EXTRA_PRESET}>+ no second set</option>
+				{#each LAB_PRESETS as option (option.id)}
+					{#if option.id !== NO_EXTRA_PRESET}
+						<option value={option.id}>+ {option.label}</option>
+					{/if}
 				{/each}
 			</select>
 			<select

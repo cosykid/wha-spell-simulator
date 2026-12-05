@@ -70,7 +70,11 @@ export function protoFluidSpell(): FluidSpell {
 		reach: jet?.reach ?? BARE_JET.reach,
 		speed: jet?.speed ?? BARE_JET.speed,
 		converge: jet?.converge ?? BARE_JET.converge,
-		sites: (jet?.sites ?? []).map((site) => ({ at: site.at, facing: site.facing }))
+		// The drawn arrangement is the plan's. The score no longer repeats it.
+		sites: (jet ? spellIR.plan.sites.column : []).map((site) => ({
+			at: site.at,
+			facing: site.facing
+		}))
 	};
 }
 

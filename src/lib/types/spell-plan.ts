@@ -26,7 +26,17 @@ export type PlanPrimitive =
 	| 'hold'
 	| 'intake'
 	| 'vessel'
-	| 'weave';
+	| 'weave'
+	| 'cloud'
+	| 'gather'
+	| 'float'
+	| 'crumble'
+	| 'volley'
+	| 'wave'
+	| 'spray'
+	| 'lance'
+	| 'whirlpool'
+	| 'orbit';
 
 /** R-09. Which part of the seal disc emits. Radii are in seal units. */
 export type Aperture =
@@ -171,6 +181,68 @@ export type PlanNote =
 	/** A manifestation with no ruling yet. Its ink still pays into the budget (PDF defect I). */
 	| `unmodeled-${string}`;
 
+/**
+ * R-24 to R-28. What the five verb families ask for, each as its own ink in
+ * seal units and zero where none was drawn. `crush` is signed: negative is the
+ * sign drawn inverted, which reforms what a crush breaks.
+ */
+export interface SignVerbs {
+	/** R-24. Billowing: a rolling cloud bank. */
+	billow: number;
+	/** R-25. Collection: matter rained in from above and around. */
+	gather: number;
+	/** R-26. Float: matter hung weightless in the air. */
+	float: number;
+	/** R-27. Crush: matter broken to grains, or reformed where negative. */
+	crush: number;
+	/** R-28. Repetition: the seal's own matter rewound, again and again. */
+	echo: number;
+}
+
+/**
+ * R-33. What the dispersion signs throw. They fold into the column family
+ * as columns do (R-08), so this is the one place their ink is told apart.
+ */
+export interface SpraySpec {
+	/** Seal units of dispersion ink. */
+	ink: number;
+	/** 0..1, the share of the column family's ink that is dispersion's. One with no plain column. */
+	share: number;
+	/** 0 thrown flat along the paper to 1 thrown straight up, read off which way the signs face. */
+	loft: number;
+}
+
+/**
+ * The named things a plan's ink makes that no one family makes alone. A form
+ * is a ruling: it says which tracks the score writes in place of the ones
+ * each family would have written by itself. R-34 onward.
+ */
+export type PlanForm =
+	/** R-34. The lens with a standing column, or with nothing else on the seal. */
+	| 'lance'
+	/** R-35. A pull that draws straight in. */
+	| 'whirlpool'
+	/** R-36. Billowing over a standing column: a bank on the column's crown, which rains. */
+	| 'thunderhead'
+	/** R-40. Dispersion over a standing column: the spray is thrown from the column's crown. */
+	| 'palm'
+	/** R-41. Crush with dispersion: the lump's grains are what the seal throws. */
+	| 'shrapnel'
+	/** R-42. A straight pull under a standing column: the column is wound up as a spout. */
+	| 'waterspout'
+	/** R-43. Float with collection: matter kept aloft, going round as bodies. */
+	| 'moons';
+
+/**
+ * R-29. The shape the column family's ink presses its body into: how hard it
+ * is squeezed, 0 round to 1 a sheet, and the line it is squeezed along.
+ */
+export interface Footprint {
+	squeeze: number;
+	/** A unit line in the paper, written with `x` positive. */
+	axis: Vector;
+}
+
 export interface SpellPlan {
 	version: 1;
 	/** Sigil id, not element: crystal is not earth. */
@@ -190,6 +262,14 @@ export interface SpellPlan {
 	 * paying magnitude through `budget` (R-05); sites only say where it sat.
 	 */
 	sites: PlanSites;
+	/** R-29. How that ink's layout shapes the body it raises. */
+	footprint: Footprint;
+	/** R-24 to R-28. The verbs of the five families beside it. */
+	verbs: SignVerbs;
+	/** R-33. What the dispersion signs throw. Null with none drawn. */
+	spray: SpraySpec | null;
+	/** R-34 onward. What the families make together, sorted. Empty for most seals. */
+	forms: PlanForm[];
 	/** R-09. The four `Region` fields, spread flat so a text snapshot shows each one. */
 	aperture: Aperture;
 	exhaust: Vec3;

@@ -9,6 +9,14 @@ the spec's, and every one of them still holds. The directory guides are
 [`src/lib/cast/volume/CLAUDE.md`](../src/lib/cast/volume/CLAUDE.md) and
 [`src/lib/cast/cells/CLAUDE.md`](../src/lib/cast/cells/CLAUDE.md).
 
+How matter moves was re-ruled on 2026-11-27 in
+[`animation-flow.md`](animation-flow.md), and how it is painted on 2026-11-28
+in the last addendum here. What this document says about the pigment ramps and
+the paint cadence still stands. What it says about `TrackFlow`, spawn mouths,
+arms and per-kind forces is history. What it says about the skin, the chip
+law, the ground wash and the ambient washes now describes the marching-cubes
+body kept behind `?skin=mesh`. The last two addenda list which sections.
+
 ## Why the hybrid substrate failed
 
 The hybrid fluid-and-brush vocabulary was rejected on 2026-08-25 as "jagged
@@ -692,3 +700,447 @@ smoothing's reach in seal units on three grids. The cast tier's texts did not
 move. The look tier's 81 non-crystal stage baselines were regenerated and
 compared against the old ones by eye, the three crystal and 33 classic
 baselines passed unchanged, and the discriminative floor still passes.
+
+## 2026-11-27 addendum: one flow, one body
+
+[`animation-flow.md`](animation-flow.md) replaced the layer between the cells
+and the tracers. A cell no longer writes a `TrackFlow`. It adds a term to the
+cast's one flow and writes its channel's emitter, and every tracer of every
+track moves in the sum under one matter law. `volume/flow.ts` is gone.
+
+What that makes history in this document:
+
+- **The ruling's fourth bullet.** The kind still says where matter goes and
+  the element still says how it moves. The kind now says it as a `FieldTerm`,
+  and the `MOTION` row is a set of responses to the flow (`follow`, `drag`,
+  `haste`, weight, churn, cohesion, viscosity), with no pinch, tear or
+  sub-jets.
+- **"One field, eight rows", the motion column.** The skin and pigment columns
+  stand. The motion identities are `animation-flow.md`'s table.
+- **"The sink is a ring attractor".** There is no `sink` term. A whirl keeps
+  its eye open because matter rides its wall, and an intake keeps its mouth
+  open with its own `eye`. The hold suspends weight through the flow's `lift`
+  and not through a `weightMul`.
+- **"A swirl carries turning arms".** Superseded whole. No flow declares
+  `arms`, and no mouth sorts births by bearing. A whirl shows its turn because
+  angular rate falls as its wall widens, so an uneven feed is wound into a
+  helix. A gripless hold shows it the same way across its disc.
+- **The 2026-08-25 swirl rework and the parts of the 2026-09-02 canon physics
+  pass that name `gather`, `weightMul`, `gustMul` or `squash`.** The laws they
+  argued for hold. The grip is still the element's, magic still occupies room
+  and focus still makes it rigid. The terms that carried them are the hold
+  term's `purchase`, `tension` and `squash`, and one neighbourhood per group.
+
+What did not move: the chip law and its four mitigations, the stateless skin
+and its fast paths, the measured heat axis, the three settled states, the
+ground wash, the ambient washes, the paint cadence, and every pigment row.
+
+## 2026-11-28 addendum: ink and wash
+
+The one-flow rewrite changed how matter moves and left the skin alone. Shown
+before and after frames of it, the user's verdict was "it's still not much
+improvement", with leave to set documentation aside for the look. Motion was
+no longer what stood between a cast and a painting. The skin was: a lit
+polygon surface reads as a rendered object however it moves.
+
+So the stage paints with a new painter,
+[`src/lib/cast/volume/wash/`](../src/lib/cast/volume/wash/CLAUDE.md), and the
+marching-cubes body is kept behind `?skin=mesh` for a side-by-side. Nothing
+above the tracer arrays changed for it. The verdict on the result is the
+user's and had not been given when this was written. Nothing in this addendum
+is settled until it is.
+
+### What the painter is
+
+Every visible tracer is drawn as a soft capsule into a half-float image, and
+the capsules add up. One pass over the page then reads that image. Where the
+sum crosses a row's level there is an edge. The edge is found per pixel from
+the sum and its slope, so it is as sharp as the screen, and noise moves the
+lookup and the level before it is read, so the edge is ragged the way a brush
+leaves it. Against that edge the pass lays a wash stepped along the row's
+pigment ramp, pigment pooled where the wash stops, an ink line of varying
+weight, shine inside the lit side and a thin bleed outside.
+
+Three more things are drawn from the same tracers:
+
+- **Strokes.** Each tracer remembers eight samples of its own path
+  (`volume/trail.ts`). A share of the tracers each draw a tapered ribbon
+  through seven places on it, joined by a curve that passes through all seven,
+  so matter going round a whirl leaves arcs. Where strokes cross the stronger
+  is kept. They never add.
+- **The ground.** The tracers dropped flat onto the paper, wider the higher
+  they fly. It is shade under water and stone, and light under flame.
+- **Pieces.** For a row painted in pieces, one tracer in nine is a site that
+  claims the pixels nearest it, settled by the depth test. Crystal's pieces
+  are the body: tall two-faced prisms pointing out from the seal. Earth's only
+  break the inside of a smooth body into stones.
+
+What an element looks like is one row of `WASH_STYLE`. Fire is a licked edge
+with embers. Water is a cut edge, a heavy line, shine and flow lines. Wind is
+a pale veil carrying white and ink arcs, so a whirl is a funnel of hatching.
+Earth is cobbled rock. Crystal is shards. Light is a soft body with rays and
+twinkling stars. Aeroform is a cloud of lit lobes. Inert is grey smoke.
+
+### What it sets aside
+
+These were rulings and the painter does not keep them. Each is named so that
+a reader does not take the older sections for the look.
+
+- **"One merged marching-cubes body."** The body is still one per element and
+  still merged, because every non-ambient track adds into one sum. It is no
+  longer a surface. This is the family of bake-off option B, the 2D pigment
+  field that lost on 2026-08-25 as defocused mush. What differs is that the
+  edge is cut per pixel and inked, where B was blurred and rethresholded.
+- **The chip law.** It is the mesh path's. Nothing here is polygonized, so no
+  deposit cutoff and no loner floor shapes the picture. The part of it that
+  lives in the simulation, the melt of an unfed row, still runs under both
+  painters.
+- **"No visible particles."** Flecks are visible on purpose. Embers, droplets,
+  pebbles and stars are a few tracers in each row drawn as themselves, and
+  strokes are drawn lines.
+- **"Never angular shards."** Crystal is drawn as shards. It was already the
+  one row allowed to chip.
+- **The charge-beat ambient as washes.** The medium is drawn as motes: flecks
+  and short strokes gathering toward the seal. It is still never body, and
+  its deposit into the sums is still zero (R-10).
+- **The ground wash.** The paper-contact circle gives way to the ground image,
+  which has the matter's own shape.
+- **The strike has a mark of its own.** R-01 asks only for the surge. The
+  compositor also draws a ring closing on the seal over the last half second
+  of the charge, then a ring thrown outward with dashes and a flash on the
+  paper.
+- **The measured heat axis.** The painter does not read `heatBand`. Each row
+  says what counts as heat for it: youth for fire, speed for water, height for
+  earth and crystal.
+
+### What did not move
+
+The tracer law and every `MOTION` row. The pigment ramps and the rim inks,
+which both painters read. Statelessness: the painter redraws every image from
+the tracer arrays, and the trail is sampled by step count, so a fresh replay
+and an incremental one paint the same frame. The paint cadence. Seeded
+determinism. The classic style.
+
+### Strength
+
+The same pass found that real casts ran at about a quarter of the strength the
+lab showed. The score's half-way points had been sized against lab presets
+whose signs measured six times the ink a hand draws. They are now sized
+against a hand: the reference Fire Shoot spell folds 1.97 units over its four
+column signs. The lab's presets were brought down to the same measure, so the
+lab and a real cast agree. `score/tracks/gain.ts` has the argument.
+
+### What a paint costs
+
+The cost moved from the CPU to the GPU. On the reference hardware a real Fire
+Shoot cast at 1024 by 1024 holds the display's 8ms frame under either painter,
+with the same one-off hitch of about 90ms on the frame that builds the
+element's program.
+
+The number that needed work was the software renderer, which is what the e2e
+suite draws with and what a browser falls back to when it has no GPU. The
+first cut of the painter drew a body frame there in 198ms against the mesh
+skin's 87ms, and stalled 770ms on the first frame of the charge. It now draws
+one in about 105ms and stalls about 415ms. The mesh skin's stall is 260ms.
+Five things did that, and each is a rule
+[`wash/CLAUDE.md`](../src/lib/cast/volume/wash/CLAUDE.md) now keeps.
+
+- **The compositor is laid only where there is paint.** Every shape drawn
+  into an image marks the tiles of the page it lands on (`wash/cover.ts`), and
+  the compositor is drawn over runs of marked tiles. A software renderer runs
+  both sides of every branch, so an early discard saves it nothing and a bare
+  pixel cost the whole program. With the row's own program and the plain
+  canvas, both below, this took the compositor from 73ms to 13ms.
+- **Nothing with many shapes is instanced.** That renderer runs an instanced
+  draw as one draw per instance, at about 15 microseconds each however small
+  the shape is. Thirteen hundred dabs, drawn once for the body and once for
+  the ground, cost 40ms before a pixel was shaded. Dabs, flecks and sites are
+  batches of plain quads (`wash/quads.ts`), which is one draw everywhere. The
+  two dab passes now cost 8ms.
+- **A sum is drawn as fine as its dabs and no finer.** The body and the ground
+  are sums of wide soft dabs, so their images are a fraction of the page: six
+  of their pixels to one standard deviation of a dab for the body and three
+  for the ground, never coarser than an eighth of the page (`sumScale`). The
+  edge is still found per pixel of the page. Against the full-size sums no
+  pixel of nine reference frames moved by more than 8 levels in 255.
+- **A row's program holds only what that row paints.** Pieces, shards and
+  puffs are compiled in for the rows that have them.
+- **The canvas is not multisampled.** The painter lays whole tiles and finds
+  every edge per pixel, so the 4x buffer was cleared, written and resolved on
+  every frame and never seen. The mesh skin still asks for one.
+
+The image passes that are the same for every element are also drawn once when
+the stage first renders, so their programs are built before a cast needs them.
+
+What is left on that renderer, per paint of the reference cast: 13ms in the
+compositor, 5ms in the strokes, which are still instanced, 5ms clearing the
+half-float marks image, and 8ms in the two dab passes. That is about 35ms of a
+105ms frame. The rest is the simulation, the glyph overlay and the browser,
+which the mesh skin pays as well.
+
+### Verification, as run
+
+On 2026-11-28 and 29, on the reference hardware, with nothing committed.
+
+- `npm run lint` clean, `npm run check` 0 errors, `npm run test:unit` 519
+  pass, `npm run test:golden` 71 pass. No cast or plan baseline moved for the
+  painter, because nothing in the simulation reads it.
+- The look tier's 84 stage baselines were recorded again on the final build.
+  The 33 classic baselines were left alone.
+- The whole e2e suite under the software renderer, on that build: 139 pass, 4
+  fail and 4 are skipped, in 6.6 minutes. The four failures are classic look
+  frames (`classic-none-fire` at 2600ms, and `classic-none-wind-directs-air`,
+  `classic-none-aeroform` and `classic-none-wind-underfoot` at 1400ms). They
+  fail the same way on an untouched build of `73606bf`. The four skipped are
+  the database specs, with `E2E_DB` off.
+- The cost work was checked on the GPU against captures of nine reference
+  frames taken before it. The cover, the trimmed programs and the split
+  images changed no pixel outside the glyph overlay's own wall-clock glow.
+  Drawing flecks on their own quads moved the tips of the light row's stars,
+  682 pixels by at most 28 levels in 255. The coarser sums moved no pixel by
+  more than 8.
+- A real Fire Shoot cast was read on every frame at the e2e probe's
+  threshold, on the GPU. It is lit from 195ms to its end at 5.7s with no empty
+  frame between, which the recorder relies on when it takes the first empty
+  reading for the end of the cast. The charge reads at most 0.7% of the canvas
+  and the body 7 to 10%.
+
+What was not verified:
+
+- Every number here is from one machine. The software renderer is headless
+  Chromium's, and no phone and no other browser has drawn a cast.
+- Fire Shoot is the only hand-drawn cast that was replayed. Every other
+  element was judged on lab presets.
+- Nothing pins the mesh body's pixels now. Its unit suites pass, and the look
+  baselines that held it are the 84 the painter replaced.
+
+### What is deferred
+
+- **The mesh path's removal.** `meshBody.ts`, `skin.ts`, `inkSkin.ts`,
+  `marchingField.ts`, `polygonize.ts`, `cohesion.ts`, `groundWash.ts` and
+  `ambient.ts`, the `SKIN`, `INK_STYLE` and `WASH` tables and the tests that
+  pin them go once the look is settled. If the verdict goes the other way,
+  `wash/` and `trail.ts` go instead.
+- **Device resolution.** The effect canvas has as many pixels as its CSS
+  size, so on a dense display the paint is upscaled. Painting at the
+  display's own resolution would sharpen every line at four times the fill.
+- **The software renderer's remainder.** A cast's frame there is still about a
+  fifth slower than under the mesh skin. The strokes could be batched like the
+  dabs, the marks image could be 8-bit, and the element's program could be
+  built before the seal closes rather than inside the charge.
+- **Motion review.** Every row was judged in stills and in short sequences of
+  the charge, the strike, the body and the release. None has been reviewed as
+  running motion by the user.
+- **The weave reads as a tube.** A weave's ribbon is one even band of matter,
+  so its body has no inner structure for the painter to find.
+
+## 2026-12-05 addendum: what a cast leaves
+
+On 2026-12-04 the user chose "elements act like materials" as one of four ways
+to widen the range, with "casts that unfold and end" beside it. R-39 in
+[`animation-spec.md`](animation-spec.md) rules what each element leaves behind
+it, and R-38 how a cast ends. This addendum records how the substrate keeps a
+cast's residue and how the wash painter draws it. The terms, the forms and the
+letting go of the same pass are the addendum of the same date in
+[`animation-flow.md`](animation-flow.md).
+
+### Two things, and neither is matter
+
+- **The stain** ([`volume/stain.ts`](../src/lib/cast/volume/stain.ts)) is what
+  matter leaves on the paper. A grid of 72 by 72 cells lies over the page out
+  to 2.4 seal units from the seal. Each cell holds a mark, which is how much
+  the paper there has taken, and a heat, which is how lately. Every tracer of
+  the spell's own matter that stands within its row's reach of the paper lays
+  both, by how near it is and by how much of it shows. How much shows is the
+  tracer's fade times how thick its channel lays it, which is what the painter
+  draws. Time dries the one and
+  cools the other, each at the row's own rate, and a row whose mark creeps
+  passes a share of it to the cells beside it.
+- **The veil** ([`volume/veil.ts`](../src/lib/cast/volume/veil.ts)) is what
+  matter turns into in the air. A puff is thrown by one event and then only
+  drifts. It rises or hangs by its row, slows, wanders a little, spreads and
+  thins. A cast holds 360 of them at most. A puff crowds nothing, lands on
+  nothing and is never part of the body, so it costs a few numbers and no
+  neighbour pass.
+
+[`volume/residue.ts`](../src/lib/cast/volume/residue.ts) holds the table that
+says what each row leaves, one `RESIDUE` row an element. Char, damp, dust and
+frost are all the one grid under a different row. Smoke, mist, dust and glitter
+are all the one puff.
+
+### Residue is told and never asks
+
+- **Three events, and the tracers' step says them.** A tracer in flight ran out
+  of life. A tracer came down on the paper, at some speed. A piece of set
+  matter broke off. The substrate hands that sink only to the spell's own
+  populations, so the medium leaves nothing (R-10). The row decides whether an
+  event throws a puff: flame only where it burns out above its crown height,
+  water and stone only where they land hard, lattice only where it breaks.
+- **No kind asks for it.** No cell, term or track knows residue exists, so
+  every kind there is and every kind to come leaves its element's residue.
+- **Nothing in the step reads it back.** A stain moves no tracer and a puff
+  pushes on nothing. A cast's matter is the same with residue as without it,
+  and a suite pins that.
+- **It replays.** The stain is laid and dried once in four steps and creeps
+  once in four of those. The veil moves once in two steps. Every stride is read
+  off the step count, and the residue draws from a seeded stream of its own,
+  so it takes nothing from a tracer's. The cast baseline carries a residue line
+  in each of its five frames: how many cells are marked, the sum of the marks
+  and of their heat, how many puffs are in the air, and a hash of where all of
+  it is.
+
+### How it is painted
+
+[`wash/residue.ts`](../src/lib/cast/volume/wash/residue.ts) draws both into one
+more coarse image. Its red is how marked the paper is under a pixel, its green
+how hot that mark still is, its blue how much veil is behind the pixel and its
+alpha that times the veil's youth.
+
+- **The stain is the substrate's own grid, laid flat on the paper.** It is one
+  quad drawn through the cast's camera, so a mark sits exactly under the matter
+  that made it at any tilt.
+- **A puff is one soft round dab.** Neither it nor the stain has any fine
+  detail in the image.
+- **The compositor gives them their edges**
+  ([`wash/glsl/residue.ts`](../src/lib/cast/volume/wash/glsl/residue.ts)). It
+  finds a mark's edge the way it finds the body's, by reading a level through
+  noise, so a mark is ragged at the scale of the paper and never at the scale
+  of the grid it was kept in. Inside the edge is the mark, a thinner fringe
+  lies outside it, a line stands where it dried just inside it, and specks lie
+  in it. Where the mark is still hot some of the specks glow, in patches that
+  shrink as it cools, so the embers in a char wink out a few at a time. The
+  veil is laid over all of it as a thin wash that blooms: ragged at its edge,
+  denser at its heart, one colour young and another old.
+- **A row says how.** `WashStyle` has a `stain` block and a `veil` block, and a
+  row with nothing to leave takes the shared clear ones. A suite pins that a
+  row is painted with a stain and a veil exactly when its matter leaves one.
+
+### Light lights the page
+
+Light leaves a bleached mark that is gone in a moment and no veil at all. What
+it does to the paper is light it. Paint cannot add light to paper, so the
+painter darkens what the light does not reach: a row's `lit` block says how
+dark the paper lies, how fast the body's own cast lifts that shade, and the
+shade's colour. The shade is deepest beside the light and gone well before the
+paper ends. `VolumeSubstrate.presence` says how much of the spell's own matter
+is showing, so the shade comes in with the light and goes out with it. Light is
+the one row with a `lit` block, and a suite pins that.
+
+Presence first counted tracers by their fade alone. A woven band's tracers do
+not thin. Its cell lays the band thinner instead (R-22, R-23), so a loop of
+light that had faded by the end of its release left a dark smudge on the paper
+where it had stood. The re-recorded look baseline of the light weave at 4400ms
+showed it. Presence and the stain now read a tracer at its fade times its
+channel's deposit, as the painter does.
+
+The lift has to be gentle. A tracer's cast on the paper spreads wider the higher
+it flies, so a column's cast is far broader than its body. Summed over a
+standing column it reads about 27 at the seal's centre, 4 one ring radius out
+and still 1 at 1.4. The row first lifted its shade so fast that one unit of
+cast cleared most of it, which left no shade anywhere on the page under any
+column. It now takes about four units to clear the same share, so the shade
+stands as a soft band round the pool the light throws.
+
+### It goes with the cast
+
+R-38 ends a cast's matter and R-39 ends its residue. Through the afterglow
+every tracer of the spell's own matter shows less of itself until it shows
+nothing, which the flow addendum describes. Residue outlives the matter that
+left it: it stays whole for the first two fifths of the afterglow and then
+fades out with what is left of it. A finished cast leaves the page as it found
+it. Marks that outlast a cast and build up on a page over several are not
+built.
+
+### What is pinned
+
+[`tests/castResidue.test.ts`](../tests/castResidue.test.ts) holds the residue's
+own laws: a mark is laid across the cells round it and paper takes no more than
+all of it, a mark dries and cools at its row's rates, frost creeps and a
+bleached mark does not, smoke climbs and dust hangs, a puff is thrown only by
+its own row's cause at about its row's share, three rows leave nothing,
+nothing reads residue back, and a band laid thin marks the paper and lights the
+page that much less. It then casts each row and reads what was left:
+flame chars the page under it and smoke leaves its crown, water throws mist low
+over the page it wets, stone leaves cold dust, frost creeps on from where
+lattice stood, and the charge leaves the page clean. A standing beam lights
+the page, a beam that has gone does not, and a band of light lights it only as
+much as the band is laid.
+
+[`tests/castLetGo.test.ts`](../tests/castLetGo.test.ts) holds the endings: a
+column erupts and settles, falls down its own axis and leaves a ring, a column
+of stone comes down where it stood, lattice breaks piece by piece and never
+sets again, a grip keeps what it holds, and nothing the spell made outlasts its
+afterglow while the medium stays.
+
+### What it costs
+
+Keeping residue is cheap. In a profile of a fire column's step the stain and
+the veil together are 2% of it, and they add no neighbour pass. The step's own
+numbers are in the flow addendum of the same date.
+
+Painting it was timed in a browser. The lab's scripted clock was walked to
+2400ms and to 3000ms of a column, and the difference divided by the 36 frames
+between, so the number is a whole frame: two steps, the paint and the glyph
+overlay. It was taken with the tree as it stands, and again with every row's
+stain, veil and shade taken out of the table, which compiles all three out of
+the row's program and marks no paper for a lit page. The canvas was the lab's,
+596 by 465 pixels.
+
+| Column | GPU, painted | GPU, left out | Software, painted | Software, left out |
+| ------ | ------------ | ------------- | ----------------- | ------------------ |
+| fire   | 2.9 to 3.1   | 2.6 to 3.1    | 12.1 to 16.5      | 12.1 to 16.6       |
+| light  | 2.4 to 2.5   | 2.4 to 2.7    | 15.5 to 16.6      | 15.8 to 16.0       |
+| water  | 1.3 to 1.6   | 1.4 to 1.7    | 15.4 to 16.0      | 12.7 to 14.7       |
+| earth  | 3.6 to 3.9   | 3.4 to 4.1    | 11.2 to 16.8      | 15.2 to 16.8       |
+
+Each cell is the range over two to four runs, in milliseconds a frame. On
+neither renderer does the residue stand clear of the spread between runs,
+which is about a third of a millisecond on the GPU and about four in software.
+One more coarse image and three more blocks in a program cost less than this
+rig can resolve.
+
+That is the lab's canvas and not the simulator's, which has nearly four times
+the pixels. A light cast marks the whole paper for as long as its matter
+shows, where every other cast does so only for the 1.1 seconds round the
+strike. What that costs the software renderer at the simulator's size was not
+timed.
+
+### Verification, as run
+
+The tiers that ran, the baselines that moved and what was looked at are in the
+flow addendum of the same date, under the same heading. What belongs to this
+half of the pass:
+
+- The cast baseline's residue line moved once after it was first recorded.
+  When presence and the stain began to read how thick a channel is laid, the
+  four casts whose quiet plume lays a thinner body marked the paper about a
+  tenth less, and no other line of any cast moved.
+- Ten look baselines pin what no body frame shows. A column under fire,
+  water, earth, light and crystal is recorded at 4200ms, where it is falling
+  and its ring is running out, and at 4700ms, where the afterglow is thinning
+  it over the whole of what it left.
+- Between the first recording of the 145 stage baselines and the last, one
+  frame moved by more than the glyph overlay's own noise: the light weave at
+  4400ms, which lost the shade it should never have had.
+
+What was not verified:
+
+- The mesh skin was not looked at. It paints no stain, no veil and no shade.
+- What a lit page costs the software renderer at the simulator's own size.
+  At the lab's largest canvas, 920 by 850, a light column drew a frame in 25
+  to 27ms over six quiet runs. With its shade taken out the runs were too
+  noisy to compare, 20 to 78ms, and the quietest of them put the lit page at a
+  few milliseconds a frame at most.
+- A stain near the paper's edge, and a long cast's stain.
+
+### What is deferred
+
+- **Marks that outlast a cast.** A page that keeps what several casts left on
+  it is not built. Residue goes with the cast that left it.
+- **The mesh skin paints no residue.** `?skin=mesh` shows the new kinds
+  without a stain, a veil or a lit page.
+- **Crystal's veil reads as dust.** The puff a breaking lattice throws is
+  grey on the page and does not glitter.
+- **A light cast leaves nothing to look at.** Its bleached mark is gone in a
+  moment and it has no veil, so the afterglow of a light column is an empty
+  page. That is the ruling and it is the quietest ending there is.

@@ -13,7 +13,7 @@ import type { Population, SpellPlan, Track } from '../../../types.js';
 
 export const BURST_TUNING = {
 	/** Budget at which the ring reads half as bright as it can get. */
-	halfBudget: 6,
+	halfBudget: 0.96,
 	/** Parcels per second at the peak of the strike. */
 	rate: 900,
 	/** Seal units per second at the ring's birth. */

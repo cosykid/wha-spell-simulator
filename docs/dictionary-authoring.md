@@ -271,6 +271,7 @@ Current values:
 - `crush`
 - `directed`
 - `dispersion`
+- `float`
 - `levitation`
 - `pull`
 - `repetition`

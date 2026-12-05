@@ -6,6 +6,13 @@
  * with them linearly: a seal drawn twice as heavily would emit twice the parcels
  * and read as a bug. Every builder passes its magnitude through {@link saturate}
  * first, which maps `0..inf` onto `0..1` with a named half-way point.
+ *
+ * The half-way points are sized against what a hand draws. One sign measures
+ * about half a ring radius of ink: the reference Fire Shoot spell folds 1.97
+ * units over its four column signs. A seal of three or four signs therefore
+ * lands at two thirds to three quarters of full strength, and one sign alone
+ * still clears a third. They were once sized against lab presets whose signs
+ * measured six times that, and every real cast ran at a quarter strength.
  */
 
 /**

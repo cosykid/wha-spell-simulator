@@ -4,12 +4,12 @@
  * deliberately loose: a row pins the qualitative claim of its ruling, not today's
  * tuning constants.
  *
- * The rows are measured on what a cell reported, because that is what performs a
- * score. The hybrid rework changed their instrument and not one of their claims:
- * where a row used to read a uniform off a named mesh it now reads the scalar
- * that archetype publishes, and where it read a mesh's world position it reads
- * the root or the tip the cell declares. Every ruling that had a row still has
- * one, and no threshold moved.
+ * A row reads what a cell reported, because that is what performs a score. Part
+ * of a report is what the cell asked for: the root and tip it declares, and the
+ * scalars its kind publishes. Part is what its matter measurably did: `crest`,
+ * `breadth`, `turn` and the mass centre come from the tracers. Where a ruling is
+ * a claim about where matter ends up, its row reads the measurement. One flow
+ * moves every track's matter, so a declared form no longer says where that is.
  *
  * Every subject is a lab preset. The hand-built `pinwheel` fixture retired when
  * `column-pinwheel` joined the presets: R-05's circulation is a column-family
@@ -17,33 +17,23 @@
  */
 
 import { LAB_PRESETS, type LabPreset } from '../../src/lib/ui/spellEffectLabPresets.js';
+import {
+	BODY_MS,
+	CHARGE_MS,
+	EARLY_BODY_MS,
+	LATE_RELEASE_MS,
+	on,
+	onEveryPreset,
+	RELEASE_MS,
+	SILENT
+} from './castProbeRows.js';
+import { FORM_PROBES } from './castProbesForms.js';
+import { KIND_PROBES } from './castProbesKinds.js';
 import type { CastProbe } from './castProbeMetrics.js';
-
-/** Inside the 980ms charge beat, on a whole frame of the stage's step. */
-const CHARGE_MS = 850;
-/** Early in the body of a 4-second cast, while the strike's throw still shows. */
-const EARLY_BODY_MS = 1600;
-/** Late in the body of a 4-second cast, where the slow forms have arrived. */
-const BODY_MS = 2600;
-/** Inside the release, where the drive has eased and a grip can take hold. */
-const RELEASE_MS = 3000;
-
-/** Loud enough to be a mark on the paper rather than a rounding artefact. */
-const SILENT = 1e-9;
 
 /** Every subject a row may name, by the name it names it with. */
 export function castSubjects(): Map<string, LabPreset> {
 	return new Map(LAB_PRESETS.map((preset) => [preset.id, preset]));
-}
-
-/** Rows that all probe one subject, so the name is written once per group. */
-function on(subject: string, rows: Array<Omit<CastProbe, 'subject'>>): CastProbe[] {
-	return rows.map((row) => ({ subject, ...row }));
-}
-
-/** A row every lab preset owes, because R-10's world is the same in all of them. */
-function onEveryPreset(row: Omit<CastProbe, 'subject'>): CastProbe[] {
-	return LAB_PRESETS.map((preset) => ({ subject: preset.id, ...row }));
 }
 
 export const CAST_PROBES: CastProbe[] = [
@@ -103,26 +93,34 @@ export const CAST_PROBES: CastProbe[] = [
 		{
 			atMs: EARLY_BODY_MS,
 			of: 'jet',
-			expect: { metric: 'tip', axis: 'z', above: 1.2 },
+			expect: { metric: 'detail', name: 'crest', above: 2 },
 			rulingId: 'R-18',
 			claim:
-				'drive wins while driven: a live beam stands past the grip closing on it instead of being clipped mid-beam'
-		},
-		{
-			atMs: RELEASE_MS,
-			of: 'jet',
-			expect: { metric: 'tip', axis: 'z', below: 1.3 },
-			rulingId: 'R-18',
-			claim:
-				'and grip wins on coast, so once the drive eases the hold has the column at its own shell'
+				'drive wins while driven: a live column stands well past the grip instead of being clipped at it'
 		},
 		{
 			atMs: BODY_MS,
 			of: 'hold',
-			expect: { metric: 'ceiling', field: 'closed', above: 0.1 },
+			expect: { metric: 'ceiling', field: 'closed', below: 0.3 },
 			rulingId: 'R-18',
 			claim:
-				'the coupling is a ceiling and nothing else: the plan declared this capture, so the holder publishes a closed grip for the stage to carry'
+				'and a column passing through does not close the grip, because a parcel is held only once it has arrived'
+		},
+		{
+			atMs: LATE_RELEASE_MS,
+			of: 'jet',
+			expect: { metric: 'mass', axis: 'z', above: 1 },
+			rulingId: 'R-18',
+			claim:
+				'grip wins on coast: once the drive eases, what the column threw hangs at the grip instead of falling back to the paper'
+		},
+		{
+			atMs: LATE_RELEASE_MS,
+			of: 'hold',
+			expect: { metric: 'ceiling', field: 'closed', above: 0.3 },
+			rulingId: 'R-18',
+			claim:
+				'and the plan declared this capture, so the holder publishes the grip it closed on what it caught for the stage to carry'
 		},
 		{
 			atMs: BODY_MS,
@@ -202,17 +200,24 @@ export const CAST_PROBES: CastProbe[] = [
 		{
 			atMs: BODY_MS,
 			of: 'jet',
-			expect: { metric: 'root', axis: 'z', above: 0.1 },
+			expect: { metric: 'detail', name: 'breadth', above: 0.9 },
 			rulingId: 'R-19',
 			claim:
-				'two outward chevrons complete the fence, so the seal passes what it holds through a raised valve rather than off the open paper'
+				'two outward chevrons complete the fence, so what the seal passes stands in the moat outside the ring and not over the interior it fenced off'
 		},
 		{
 			atMs: BODY_MS,
 			of: 'jet',
-			expect: { metric: 'tip', axis: 'radius', below: 0.2 },
+			expect: { metric: 'tip', axis: 'radius', above: 0.5 },
 			rulingId: 'R-19',
-			claim: 'and it exhausts up the axis, leaving the interior it fenced off alone'
+			claim: 'and row 3 exhausts it outward across the paper, never up the axis'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'jet',
+			expect: { metric: 'detail', name: 'crest', below: 0.6 },
+			rulingId: 'R-19',
+			claim: 'with only a small rise, so the moat lies on the paper instead of standing as a wall'
 		}
 	]),
 
@@ -282,38 +287,6 @@ export const CAST_PROBES: CastProbe[] = [
 		}
 	]),
 
-	...on('pull-inward', [
-		{
-			atMs: BODY_MS,
-			of: 'intake',
-			expect: { metric: 'detail', name: 'outward', below: 0.5 },
-			rulingId: 'R-11',
-			claim: 'a pull-only seal manifests nothing, and what it shows is the medium streaming in'
-		},
-		{
-			atMs: BODY_MS,
-			of: 'intake',
-			expect: { metric: 'detail', name: 'to', below: 0.9 },
-			rulingId: 'R-13',
-			claim: 'pull owns the intake verb: the strokes end gathered at the seal instead of dispersing'
-		},
-		{
-			atMs: BODY_MS,
-			of: 'intake',
-			expect: { metric: 'detail', name: 'turn', above: -0.01, below: 0.01 },
-			rulingId: 'ground-truth-7',
-			claim:
-				'a straight pull does not turn on its way in, so arriving matter pools against the seal instead of winding into an eye'
-		},
-		{
-			atMs: BODY_MS,
-			of: 'intake',
-			expect: { metric: 'detail', name: 'lift', below: 0.05 },
-			rulingId: 'ground-truth-7',
-			claim: 'and it gains no twist, so its inflow stays flat on the paper'
-		}
-	]),
-
 	...on('pull-inverted', [
 		{
 			atMs: BODY_MS,
@@ -332,25 +305,6 @@ export const CAST_PROBES: CastProbe[] = [
 		}
 	]),
 
-	...on('dispersion', [
-		{
-			atMs: BODY_MS,
-			of: 'fan',
-			expect: { metric: 'detail', name: 'outer', above: 1 },
-			rulingId: 'R-07',
-			claim:
-				'dispersion gives C < 0: the sheet runs away from the seal, past the ring it was drawn on'
-		},
-		{
-			atMs: BODY_MS,
-			of: 'fan',
-			expect: { metric: 'detail', name: 'lift', below: 0.35 },
-			rulingId: 'R-07',
-			claim:
-				'and the fan hugs the plane (canon Snugstone dispersal): only its lip ever leaves the paper'
-		}
-	]),
-
 	...on('region-sector', [
 		{
 			atMs: BODY_MS,
@@ -358,6 +312,28 @@ export const CAST_PROBES: CastProbe[] = [
 			expect: { metric: 'tip', axis: 'x', above: 0.3 },
 			rulingId: 'R-09',
 			claim: 'row 10: collinear agreeing chevrons exhaust laterally along their facing, here east'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'volley',
+			expect: { metric: 'detail', name: 'bolts', above: 1 },
+			rulingId: 'R-30',
+			claim: 'a lateral gate looses shots, one after another for as long as the body lasts'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'volley',
+			expect: { metric: 'mass', axis: 'x', above: 2 },
+			rulingId: 'R-30',
+			claim:
+				'and they leave the seal: what it threw is in flight well past the ring it was drawn on'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'volley',
+			expect: { metric: 'detail', name: 'landing', above: 2 },
+			rulingId: 'R-30',
+			claim: 'bound for a landing out on the page and not for the ring line'
 		}
 	]),
 
@@ -365,9 +341,17 @@ export const CAST_PROBES: CastProbe[] = [
 		{
 			atMs: EARLY_BODY_MS,
 			of: 'jet',
-			expect: { metric: 'root', axis: 'z', above: 0.1 },
+			expect: { metric: 'detail', name: 'breadth', above: 0.6 },
 			rulingId: 'R-09',
-			claim: 'row 4: opposed pairs open a valve, so what the seal passes leaves through it'
+			claim:
+				'row 4: opposed pairs open a valve on the ring line, so what the seal passes stands over that line and not over the whole disc'
+		},
+		{
+			atMs: EARLY_BODY_MS,
+			of: 'jet',
+			expect: { metric: 'detail', name: 'crest', above: 1 },
+			rulingId: 'R-09',
+			claim: 'and it rises off the opening as a standing wall'
 		},
 		{
 			atMs: EARLY_BODY_MS,
@@ -408,10 +392,27 @@ export const CAST_PROBES: CastProbe[] = [
 		{
 			atMs: BODY_MS,
 			of: 'intake',
-			expect: { metric: 'detail', name: 'turn', below: -1 },
+			expect: { metric: 'detail', name: 'twist', below: -1 },
 			rulingId: 'ground-truth-7',
 			claim:
-				'and canon calls the slanted case a vortex, so its strokes wind an eye instead of pooling'
+				'and canon calls the slanted case a vortex, so it asks for a turn the way the pulls slant'
+		},
+		{
+			atMs: EARLY_BODY_MS,
+			of: 'intake',
+			expect: { metric: 'detail', name: 'turn', below: -0.05 },
+			rulingId: 'ground-truth-7',
+			claim:
+				'and the medium measurably goes round that way, against the drift the world gives it at rest'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'intake',
+			expect: { metric: 'detail', name: 'crest', above: 0.25 },
+			rulingId: 'ground-truth-7',
+			claim: 'and climbs the wall of its eye, where a pull that draws straight in winds in flat'
 		}
-	])
+	]),
+	...KIND_PROBES,
+	...FORM_PROBES
 ];

@@ -19,13 +19,19 @@ import { FAN_TUNING } from '../score/tracks/fan.js';
 import { HOLD_TUNING } from '../score/tracks/hold.js';
 import { INTAKE_TUNING } from '../score/tracks/intake.js';
 import { JET_TUNING } from '../score/tracks/jet.js';
+import { LANCE_TUNING } from '../score/tracks/lance.js';
 import { SHIMMER_TUNING } from '../score/tracks/shimmer.js';
+import { SPRAY_TUNING } from '../score/tracks/spray.js';
+import { THROW_TUNING } from '../score/tracks/throws.js';
+import { VERB_TUNING } from '../score/tracks/verbs.js';
 import { VORTEX_TUNING } from '../score/tracks/vortex.js';
 import { WEAVE_TUNING } from '../score/tracks/weave.js';
+import { ORBIT_TUNING } from '../score/tracks/orbit.js';
+import { WHIRLPOOL_TUNING } from '../score/tracks/whirlpool.js';
 import { aboveFloor } from '../score/tracks/gain.js';
 import { shapeOf } from '../cells/arc.js';
 import { clamp } from '../../utils/geometry.js';
-import type { Beat, BeatWindow, Envelope, ScoreTrack } from '../../types.js';
+import type { Beat, BeatWindow, Envelope, PlayedKind, ScoreTrack } from '../../types.js';
 
 /** Milliseconds between loudness samples. */
 export const SAMPLE_MS = 10;
@@ -84,15 +90,54 @@ const LAYER_LEVEL: Record<LayerKind, number> = {
 	intake: 0.7
 };
 
+/** Every kind that sustains. The burst is an event, cued as the strike. */
+type SustainedKind = Exclude<PlayedKind, 'burst'>;
+
 /** The emission rate a kind reaches at full ink, so a faint track is a quiet layer. */
-const FULL_RATE: Record<Exclude<LayerKind, 'charge'>, number> = {
+const FULL_RATE: Record<SustainedKind, number> = {
 	weave: WEAVE_TUNING.rate,
 	shimmer: SHIMMER_TUNING.rate,
 	jet: JET_TUNING.rate,
 	fan: FAN_TUNING.rate,
 	vortex: VORTEX_TUNING.rate,
 	hold: HOLD_TUNING.rate,
-	intake: INTAKE_TUNING.rate
+	intake: INTAKE_TUNING.rate,
+	cloud: VERB_TUNING.cloud.rate,
+	gather: VERB_TUNING.gather.rate,
+	float: VERB_TUNING.float.rate,
+	crumble: VERB_TUNING.crumble.rate,
+	volley: THROW_TUNING.volley.rate,
+	wave: THROW_TUNING.wave.rate,
+	spray: SPRAY_TUNING.rate,
+	lance: LANCE_TUNING.rate,
+	whirlpool: WHIRLPOOL_TUNING.rate,
+	orbit: ORBIT_TUNING.rate
+};
+
+/**
+ * The layer a kind is heard as. Ten kinds have no voice of their own yet and
+ * are heard through the nearest that has: a cloud, a wave and a spray as a
+ * spreading sheet, a rain as an inhale, a suspension and an orbit as a hum, a
+ * whirlpool as a whirl, and what is broken, thrown or thrust as a push.
+ */
+const VOICED_AS: Record<SustainedKind, Exclude<LayerKind, 'charge'>> = {
+	weave: 'weave',
+	shimmer: 'shimmer',
+	jet: 'jet',
+	fan: 'fan',
+	vortex: 'vortex',
+	hold: 'hold',
+	intake: 'intake',
+	cloud: 'fan',
+	gather: 'intake',
+	float: 'hold',
+	crumble: 'jet',
+	volley: 'jet',
+	wave: 'fan',
+	spray: 'fan',
+	lance: 'jet',
+	whirlpool: 'vortex',
+	orbit: 'hold'
 };
 
 /** The quietest a track with any ink behind it sounds, as a fraction of its kind's level. */
@@ -212,6 +257,45 @@ function motionFor(track: ScoreTrack): Motion {
 				spinHz: turnsPerSecond(track.params.swirl, track.params.pool),
 				sweep: { from: 0.7, to: 1.6, overMs: BEAT_MS.release * 6 }
 			};
+		case 'gather':
+			// Rain arriving: the band comes down as the matter does.
+			return { ...STILL, sweep: { from: 1.4, to: 0.8, overMs: BEAT_MS.release * 4 } };
+		case 'float':
+			return { ...STILL, toneMix: 0.8 };
+		case 'crumble':
+			// One pulse to a break.
+			return { ...STILL, tremoloHz: 1000 / track.params.periodMs };
+		case 'volley':
+			// One pulse to a bolt, panned the way it flies.
+			return {
+				...STILL,
+				pan: clamp(track.params.axis.x, -1, 1) * 0.8,
+				tremoloHz: 1000 / track.params.periodMs,
+				sweep: { from: 0.7, to: 1.1, overMs: BEAT_MS.strike }
+			};
+		case 'wave':
+			return {
+				...STILL,
+				pan: clamp(track.params.heading.x, -1, 1) * 0.8,
+				tremoloHz: 1000 / track.params.periodMs
+			};
+		case 'lance':
+			// One pulse to a thrust, and the band climbs as the needle runs out.
+			return {
+				...STILL,
+				tremoloHz: 1000 / track.params.periodMs,
+				sweep: { from: 0.9, to: 1.5, overMs: BEAT_MS.release * 2 }
+			};
+		case 'whirlpool':
+			// A drain: it circles at the rim's pace and the band sinks as it goes down.
+			return {
+				...STILL,
+				spinHz: turnsPerSecond(track.params.turn, track.params.rim),
+				sweep: { from: 1.2, to: 0.7, overMs: BEAT_MS.release * 6 }
+			};
+		case 'orbit':
+			// Bodies going by: one swell a turn, at the ring's own pace.
+			return { ...STILL, spinHz: Math.abs(track.params.rate) / (2 * Math.PI) };
 		default:
 			return STILL;
 	}
@@ -238,10 +322,10 @@ export function layerFor(
 	if (track.kind === 'burst') {
 		return null;
 	}
-	const kind = track.kind;
+	const kind = VOICED_AS[track.kind];
 	const envelope = envelopeOf(track);
 	const window = envelopeWindow(envelope, beats);
-	const strength = clamp(track.emission.gain / FULL_RATE[kind]);
+	const strength = clamp(track.emission.gain / FULL_RATE[track.kind]);
 	const level = LAYER_LEVEL[kind] * aboveFloor(STRENGTH_FLOOR, strength);
 	const { gain, endMs } = sampleGain(window, COAST_MS.track, beats, totalMs, level, (tMs) =>
 		shapeOf(evaluateEnvelope(envelope, beats, tMs), envelope.gain)

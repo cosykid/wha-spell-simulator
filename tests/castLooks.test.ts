@@ -190,7 +190,9 @@ test('every material profile stays inside the contract its fields declare', () =
 			const value = material[field];
 			assert.ok(value >= 0 && value <= 1, `${name} ${field} is outside 0..1`);
 		}
-		assert.ok(Number.isInteger(material.bands) && material.bands >= 0, `${name} bands`);
+		// No row may carry a count of anything. How many parts a body shows is
+		// what the one flow does to it, never a number a look hands a cell.
+		assert.ok(!('bands' in material), `${name} still declares banding`);
 	}
 });
 
@@ -221,7 +223,6 @@ test('fire is the flicker row and water is the undulation row', () => {
 		rivalMaterials(FIRE_LOOKS).every((rival) => FIRE_LOOKS.material.flicker > rival.flicker),
 		'fire does not flicker hardest'
 	);
-	assert.equal(FIRE_LOOKS.material.bands, 0, 'a striped flame reads as cloth');
 	// Water spells "often collect existing water", so this row is a substance
 	// that swells and rolls. Water that strobes stops being water.
 	assert.equal(WATER_LOOKS.material.flicker, 0);
@@ -232,7 +233,6 @@ test('fire is the flicker row and water is the undulation row', () => {
 		),
 		'water does not undulate most'
 	);
-	assert.ok(WATER_LOOKS.material.bands > FIRE_LOOKS.material.bands, 'a flow shows its phase');
 });
 
 test('fire and light are the only self-lit rows, and light is the pure one', () => {
@@ -263,7 +263,6 @@ test('earth is the heaviest matter and wind the lightest', () => {
 		const emissive = LOOKS[element].material.emissive;
 		assert.ok(emissive > EARTH_LOOKS.material.emissive, `${element} is as dim as earth`);
 	}
-	assert.equal(EARTH_LOOKS.material.bands, 0, 'nothing in an earth form is flowing');
 	// "Moves and manipulates air" and creates none, so the row is a path taken
 	// and not a thing made. There is no mass to accelerate, so only the two light
 	// sources weigh less.

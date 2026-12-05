@@ -1,6 +1,7 @@
 /** @file R-23's creative currents: gather, unfurl, flow, release to the medium, fade. */
 import { shapeAt, shapeOf, type BeatShape } from './arc.js';
 import { hushed, reportOf } from './perform.js';
+import { MOUTH } from '../volume/emitter.js';
 import { smooth01 } from '../volume/noise.js';
 import { ribbonPoint, type RibbonFlow } from '../volume/ribbon.js';
 import { mulberry32 } from '../rng.js';
@@ -31,18 +32,15 @@ export function createFlowWeaveCell(track: Track<'weave'>, ctx: CellContext): Ce
 		materialCount: params.materialCount,
 		current
 	};
-	const flow = channel.flow;
+	const emitter = channel.emitter;
 	const root = { x: 0, y: 0, z: 0 },
 		tip = { ...root };
 	let elapsedMs = 0,
 		ink = 0;
 	let held: CellConstraint | null = null;
-	flow.spawn = 'ribbon';
-	flow.ribbon = ribbon;
-	flow.pinchMul = 0;
-	flow.footprint = params.width;
-	flow.reach = params.length * 1.5;
-	flow.burn = 0;
+	emitter.mouth = MOUTH.ribbon;
+	emitter.ribbon = ribbon;
+	emitter.burn = 0;
 
 	return {
 		update(frame) {
@@ -58,17 +56,17 @@ export function createFlowWeaveCell(track: Track<'weave'>, ctx: CellContext): Ce
 					(Math.min(current.height, cap) - current.height) * Math.min(1, held.closed / 0.3);
 			}
 			const released = 1 - current.attachment;
-			flow.weightMul = released * current.releaseWeight;
-			flow.turbMul = released * current.releaseTurbulence;
-			flow.gustMul = released * current.releaseTurbulence;
-			flow.emission = shapeOf(frame.emission, track.emission.gain);
-			flow.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
+			// A current that has let go is the medium's again: it takes up its
+			// element's weight and churn by as much as it is released.
+			emitter.weight = released * current.releaseWeight;
+			emitter.churn = released * current.releaseTurbulence;
+			emitter.rate = shapeOf(frame.emission, track.emission.gain);
+			emitter.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
 			ink =
 				(1 - released * current.releaseFade) * (frame.beat === 'afterglow' ? 1 - frame.beatT : 1);
-			flow.deposit = ink;
+			emitter.deposit = ink;
 			ribbonPoint(ribbon, 0, 0, 0, root);
 			ribbonPoint(ribbon, 1, 0, 0, tip);
-			channel.perform(frame.tMs);
 		},
 		bind(constraint) {
 			held = constraint;

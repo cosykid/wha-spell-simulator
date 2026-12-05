@@ -18,6 +18,7 @@ import type {
 	HoldSpec,
 	IntakeSpec,
 	PlanSites,
+	SignVerbs,
 	Site,
 	SpellPlan,
 	Vec3
@@ -95,6 +96,12 @@ function couplingsText(couplings: Coupling[]): string {
 		.join('; ');
 }
 
+/** Only the verbs a seal drew, so most plans read `none`. */
+function verbsText(verbs: SignVerbs): string {
+	const drawn = (Object.entries(verbs) as [string, number][]).filter(([, ink]) => ink !== 0);
+	return drawn.length ? drawn.map(([verb, ink]) => `${verb}=${number(ink)}`).join(' ') : 'none';
+}
+
 function line(label: string, value: string): string {
 	return `${label.padEnd(LABEL_WIDTH)}${value}`;
 }
@@ -111,6 +118,20 @@ export function planText(plan: SpellPlan): string {
 		line('dispersion', number(plan.dispersion)),
 		line('circulation', number(plan.circulation)),
 		line('sites', sitesText(plan.sites)),
+		line(
+			'footprint',
+			`squeeze=${number(plan.footprint.squeeze)} axis=${vec2(plan.footprint.axis)}`
+		),
+		line('verbs', verbsText(plan.verbs)),
+		...(plan.spray
+			? [
+					line(
+						'spray',
+						`ink=${number(plan.spray.ink)} share=${number(plan.spray.share)} loft=${number(plan.spray.loft)}`
+					)
+				]
+			: []),
+		...(plan.forms.length ? [line('forms', plan.forms.join(', '))] : []),
 		line('focus', number(plan.focus)),
 		line('quality', number(plan.quality)),
 		line('symmetry', plan.symmetry === null ? 'none' : String(plan.symmetry)),

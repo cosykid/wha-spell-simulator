@@ -6,7 +6,7 @@
 	"allowedLayers": ["middle", "outer"],
 	"sourceNotes": "Float is a non-directional sign that makes things float in midair, apparently letting them ignore gravity. The source notes say it usually levitates the object bearing the seal, while exceptions require extra instruction or remain ambiguous.",
 	"semantic": {
-		"manifestation": "levitation",
+		"manifestation": "float",
 		"directionMode": "position",
 		"force": -0.06,
 		"focus": -0.04,

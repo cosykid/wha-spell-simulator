@@ -4,39 +4,47 @@
  * | beat      | the cell                                                        |
  * | --------- | --------------------------------------------------------------- |
  * | charge    | nothing. R-01 lets only the ambient medium manifest here.        |
- * | strike    | the grip snaps shut and the first mass is thrown up into it.     |
+ * | strike    | the grip snaps shut and the first mass is drawn up into it.      |
  * | body      | the ball fills toward capacity, breathing, turning on its spin.  |
- * | release   | the grip does not let go: the ball rides and the feed thins.     |
- * | afterglow | it dims and coasts down where it stands.                         |
+ * | release   | the grip does not let go: the ball rides with its feed shut.     |
+ * | afterglow | the grip loosens, and the ball dims and sinks where it hung.     |
  *
- * Two rulings are visible in it. **R-16**: `spin` turns the ball whether or not
- * anything is gripped, so a levitation pinwheel is a rotor with no tension in
- * it. **R-20**: the held mass accumulates from the track's own emission against
- * `capacity`, approaching it asymptotically and never passing it, and that fill
- * is the whole of what the cell offers a coupling.
+ * Three rulings are visible in it. **R-16**: `spin` turns the shell whether or
+ * not anything is gripped, so a levitation pinwheel is a rotor with no tension
+ * in it. **R-20**: the seal feeds the ball from its own disc, the grip keeps
+ * what arrives, and the feed closes as the held mass nears `capacity`, so the
+ * visible spell is a fill transient and then a suspended ball. **R-18** is two
+ * small facts and no precedence rule. The spring is one term of the cast's
+ * flow, so a live column outruns it. And the pair bears and counts only what
+ * has arrived, so a column driven through the grip keeps its weight, arcs over
+ * and is caught on its way back, and the grip closes on what it caught and not
+ * on what is passing.
  *
- * R-20's other half is the gather itself: matter inside the shell is contained,
- * not dissipated, so the blob a long cast gathers actually stands (section 6
- * gives the grip no dissipation inside the blob).
+ * The fill is measured, not kept in a ledger. R-20 is a claim about a
+ * population, so the cell reads what is inside its own shell off the shared
+ * volume each step. That counts whatever the grip caught, whichever track
+ * threw it, and it is why a replay recomputes the same fill from the same
+ * state.
  *
  * Section 6's per-element grip shows here too, without the cell naming an
- * element: the channel says what purchase the pair gets on what it emits, and
- * the fill grows by that share. A wind hold is a fan, and a fan never fills.
+ * element: the channel says what purchase the pair gets on what it emits. A
+ * wind hold is a fan, and a fan never fills.
  *
  * (R-17's inverted case never reaches here: the plan resolves no hold at all, so
  * the score builds no track and the stage builds no cell.)
  */
 
-import { burnAt, punchAt, shapeAt, shapeOf, type BeatShape } from './arc.js';
+import { burnAt, punchAt, shapeAt, shapeOf, unrestAt, type BeatShape } from './arc.js';
 import { hushed, reportOf } from './perform.js';
-import { SPAWN } from '../volume/flow.js';
-import { BOUNDARY_WANDER } from '../volume/tuning.js';
+import { createHoldTerm } from '../field/hold.js';
+import { MOUTH } from '../volume/emitter.js';
+import { smooth01 } from '../volume/noise.js';
 import { mulberry32 } from '../rng.js';
 import { clamp } from '../../utils/geometry.js';
 import type { Cell, CellConstraint, CellContext, CellReport } from './cell.js';
 import type { Track, Vec3 } from '../../types.js';
 
-/** How much of the ball is in the air. */
+/** How much of the ball is fed, and how firmly the pair still holds it. */
 const PRESENCE: BeatShape = {
 	charge: () => 0,
 	strike: (t) => 0.45 + 0.55 * t,
@@ -58,89 +66,116 @@ const FULL_CAPACITY = 45;
 const GRIP_FLOOR = 0.01;
 
 /**
- * What a shell with no grip in it keeps, so R-16's rotor still has a middle.
- * Firm enough that the crowd's own push (the disc is dense) does not spread
- * the turn out to the ring and break it into countable blobs.
- */
-const GRIPLESS = 0.3;
-
-/**
  * R-16's rotor stance. A gripless hold is a flat swirl at the hover height, not
- * a held pea: it stands wider than the ball the same ink would grip, and its
- * shell is squashed toward the equator so it reads as a turning disc.
+ * a held pea: it stands wider than the ball the same ink would grip and its
+ * shell is squashed toward the equator, so it reads as a turning disc. It
+ * lifts nothing, so its matter is born in the disc and not on the seal. It has
+ * no tension either, so nothing makes the disc rigid: matter drifts out across
+ * it at `shed` of its turn, the turn winds whatever is uneven in it into a
+ * spiral, and the rim lets it go.
  */
-const ROTOR = { stance: 1.9, squash: 0.75 } as const;
+const ROTOR = {
+	stance: 3.2,
+	squash: 0.85,
+	shed: 0.12,
+	feed: 0.6,
+	/** How uneven its births are around the disc, so the turn has something to wind. */
+	streak: 0.9,
+	/** The band of the disc its births land in, as shares of its radius. */
+	hub: 0.1,
+	brim: 0.85,
+	/** Its matter is born turning with the disc. */
+	throw: 1
+} as const;
 
-/** Past the drive envelope the rotor still turns, slower. */
-const COAST = 0.3;
-
-/** Held magic keeps: its matter lives long, so the ball is a mass, not a stream. */
-const HELD_LIFE = 1.7;
-
-/** How much finer than its row's scale a held ball's turbulence runs. */
-const CHURN_SCALE = 2.5;
+const HOLD = {
+	/** Past the drive envelope the shell still turns and still draws, slower. */
+	coast: 0.3,
+	/** Held magic keeps: its matter lives long, so the ball is a mass, not a stream. */
+	life: 1.7,
+	/** How much finer than its row's scale a held ball's churn runs. */
+	grain: 2.5,
+	/**
+	 * Share of its seats that fills a full grip to all but 1/e of its capacity.
+	 * R-20's fill is asymptotic in what is held, so the ball settles at about
+	 * twice this and never reads full.
+	 */
+	ballShare: 0.27,
+	/** How far past the brimming shell the fill is measured, in shell radii. */
+	gaugeReach: 1.3,
+	/** The feed a ball that is not yet full still takes once the strike's surge is spent. */
+	topUp: 0.3,
+	/** The feed's foot on the seal, as a share of the shell above it. A stem, not a pillar. */
+	stem: 0.55,
+	/**
+	 * The fill at which the feed is shut, and the band below it over which it
+	 * closes. It shuts short of full because what is already on its way up has
+	 * not arrived yet and still will.
+	 */
+	brim: 0.8,
+	brimBand: 0.3,
+	/** Share of its element's unrest the feed keeps. A grip steadies what it draws up. */
+	restless: 0.4
+} as const;
 
 export function createHoldCell(track: Track<'hold'>, ctx: CellContext): Cell {
 	const params = track.params;
 	const { channel } = ctx;
-	const rng = mulberry32(ctx.seed);
-	const lobePhase = rng() * Math.PI * 2;
+	const lens = Math.max(1, ctx.focus);
 	// Capacity is linear in the plan's grip, so it is the one honest read of how
 	// hard this hold grips.
 	const gripStrength = clamp(params.capacity / FULL_CAPACITY);
 	const grips = gripStrength >= GRIP_FLOOR;
 	const stance = grips ? 1 : ROTOR.stance;
-	const spinRate = params.spin / Math.max(params.radius, 1e-3);
-	// The turn has to be seen going round: the mass is born into arms and herded
-	// onto them, and the pattern advances on the ball's own spin phase. With no
-	// drawn fold to honour, the row's own banding decides the count — and a hold
-	// that barely turns keeps the round unpatterned shell, or a still water orb
-	// would stand lobed for no reason ink gave it.
-	const turning = Math.abs(spinRate) > 0.3;
-	const arms = turning ? Math.round(clamp(ctx.look.material.bands, 3, 6)) : 0;
 	// What purchase the pair gets on this element (ground truth section 6): a
 	// held one fills the grip, a streaming one washes through it and fills
 	// nothing, so the seal pumps on. The substrate reads the row; the cell
 	// only reads the substrate.
 	const purchase = channel.grip;
-	let heldMass = 0;
+	// The mass a full grip charges on, in the volume's own unit. A stronger
+	// grip holds a bigger ball.
+	const fullMass = channel.parcels * HOLD.ballShare * Math.sqrt(gripStrength);
+	let fill = 0;
 	let spinPhase = 0;
 	let bobPhase = 0;
 	let radius = params.radius * SHELL.empty * stance;
+	// The fill is read over the shell at its brim and never at its present
+	// size. A ball that measured itself by its own radius would count less of
+	// itself as it shrank, and read a small loss as a collapse.
+	const gaugeRadius = params.radius * SHELL.full * stance * HOLD.gaugeReach;
 	// Rewritten in place each step. The stage may read it; nothing may keep it.
-	const ceiling: CellConstraint = {
+	const grip: CellConstraint = {
 		at: { x: params.at.x, y: params.at.y, z: params.at.z },
 		radius: 0,
 		closed: 0
 	};
 	const tip: Vec3 = { x: params.at.x, y: params.at.y, z: params.at.z };
 
-	const flow = channel.flow;
-	flow.spawn = SPAWN.hover;
-	flow.originX = params.at.x;
-	flow.originY = params.at.y;
-	flow.originZ = params.at.z;
-	flow.lobePhase = lobePhase;
-	// A ball, not a shaft: no column boundary to pinch toward, and the whole
-	// of the element's own turbulence churning inside the grip at a scale
-	// finer than the ball, because a held fire is still a fire (canon's
-	// pyreball boils in the hand; the grip contains it, it does not calm it).
-	// The rotor runs stiller, so its arms stay legible.
-	flow.pinchMul = 0;
-	flow.turbMul = grips ? 1 : 0.28;
-	flow.turbScaleMul = grips ? CHURN_SCALE : 1;
-	// The grip quiets the element's own sway the way it suspends its weight, or
-	// a wind hold shivers apart and its turn never reads.
-	flow.gustMul = 0.25;
-	// Levitation is the suspension of weight: inside the grip the element's own
-	// gravity and buoyancy are all but cancelled, or a water ball sags through
-	// its shell and a fire ball floats off it.
-	flow.weightMul = 0.12;
-	flow.wander = BOUNDARY_WANDER * 0.55;
-	flow.lifeMul = HELD_LIFE;
-	flow.arms = arms;
-	flow.armPitch = 0;
-	flow.squash = grips ? 0 : ROTOR.squash;
+	const term = createHoldTerm();
+	term.atX = params.at.x;
+	term.atY = params.at.y;
+	term.purchase = purchase;
+	term.squash = grips ? 0 : ROTOR.squash;
+	term.tension = grips ? 1 : 0;
+	// A held fire is still a fire. Canon's pyreball boils in the hand: the grip
+	// contains it and does not calm it, so the ball churns at its own size.
+	term.grain = grips ? HOLD.grain : 1;
+	term.catchSpeed = params.captureSpeed;
+	ctx.field.add(term);
+
+	const emitter = channel.emitter;
+	// The seal's own disc feeds the ball (section 6), from under the locus. A
+	// rotor's matter is born unevenly across its own disc, so it has a grain.
+	emitter.mouth = grips ? MOUTH.disc : MOUTH.ring;
+	emitter.streak = grips ? 0 : ROTOR.streak;
+	emitter.streakPhase = mulberry32(ctx.seed)() * Math.PI * 2;
+	emitter.x = params.at.x;
+	emitter.y = params.at.y;
+	emitter.depth = 0.08;
+	// What the pair grips is drawn up gently. What streams through is thrown.
+	emitter.throw = grips ? 0.5 + 0.5 * (1 - purchase) : ROTOR.throw;
+	emitter.scatter = 0.3;
+	emitter.lifeMul = HOLD.life;
 
 	return {
 		update(frame) {
@@ -150,70 +185,73 @@ export function createHoldCell(track: Track<'hold'>, ctx: CellContext): Cell {
 			const seconds = frame.dtMs / 1000;
 			const punch = punchAt(frame);
 			const presence = shapeAt(PRESENCE, frame);
-			// R-20. The feed accumulates in the ball and the valve closes as it
-			// fills, so the mass approaches capacity and never reaches it. Only
-			// the share the pair has purchase on counts toward the fill.
+			const carry = HOLD.coast + (1 - HOLD.coast) * frame.drive;
+			// R-20. Only the share the pair has purchase on counts toward the fill,
+			// and the fill approaches capacity without reaching it: each parcel
+			// held closes the grip by a share of what is still open. R-18 says
+			// which parcels those are. One is held once it has arrived, so what is
+			// still crossing the shell counts for nothing and a live column does
+			// not close the grip it passes through.
 			if (grips) {
-				heldMass +=
-					frame.emission * seconds * Math.max(0, 1 - heldMass / params.capacity) * purchase;
+				const held = ctx.gauge.massCaught(tip.x, tip.y, tip.z, gaugeRadius, params.captureSpeed);
+				fill = 1 - Math.exp((-purchase * held) / fullMass);
 			}
-			const fill = grips ? clamp(heldMass / params.capacity) : 0;
 			// R-16. The rotor turns on its own spin whether or not it grips, and
 			// coasts rather than stopping dead when the drive envelope closes.
-			spinPhase += spinRate * (COAST + (1 - COAST) * frame.drive) * seconds;
+			spinPhase += (params.spin / Math.max(params.radius, 1e-3)) * carry * seconds;
 			bobPhase += params.bobRate * seconds;
 			const breath = 1 + 0.07 * Math.sin(bobPhase);
 			radius = params.radius * (SHELL.empty + (SHELL.full - SHELL.empty) * fill) * breath * stance;
-
 			tip.z = params.at.z + radius * 0.07 * Math.sin(bobPhase);
-			flow.originZ = tip.z;
-			// Hard enough to beat the turbulence that would otherwise carry the ball
-			// away. A grip that loses to its own noise is a plume with a name.
-			flow.gather = (params.gather + 2) * (1.5 + 3.2 * (grips ? gripStrength : GRIPLESS));
-			flow.holdRadius = radius;
-			flow.footprint = radius * 1.35;
-			// Measured from the locus, not from the paper: what is held is held there.
-			flow.reach = Math.max(0.18, radius * 2.4);
-			flow.speed = params.lift * frame.drive * 0.55;
-			// Driven under the pattern rate on purpose: matter that outruns its
-			// own arms streams through them and washes the turn back out. The
-			// herding carries trapped mass at the pattern's speed regardless.
-			flow.swirl = spinRate * 0.55 * (COAST + (1 - COAST) * frame.drive);
-			flow.armPhase = lobePhase + spinPhase;
-			// The rotor's herding has to out-pull the gather's own churn, or the
-			// arms smear back into the axisymmetric shell no turn can show on.
-			flow.armGain = (grips ? 1.2 : 3.4) * (COAST + (1 - COAST) * frame.drive);
-			flow.punch = punch;
-			flow.burn = burnAt(frame);
-			flow.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
-			// R-20's fill transient and then a suspended ball: the feed closes as the
-			// ball fills, and what is already held keeps the shell dense.
-			flow.emission = Math.min(
-				0.9,
-				shapeOf(frame.emission, track.emission.gain) * presence * (0.4 + 0.6 * (1 - fill)) +
-					0.75 * fill * presence +
-					0.3 * presence
-			);
-			channel.perform(frame.tMs);
 
-			ceiling.radius = radius;
-			ceiling.closed = fill * gripStrength;
+			term.atZ = tip.z;
+			term.radius = radius;
+			term.pull = params.lift * lens * carry;
+			term.wash = params.lift * lens * frame.drive;
+			term.spin = params.spin * lens * carry;
+			term.shed = grips ? 0 : Math.abs(term.spin) * ROTOR.shed;
+			term.strength = presence;
+
+			if (grips) {
+				emitter.radius = Math.max(0.1, radius * HOLD.stem);
+			} else {
+				emitter.z = tip.z - emitter.depth / 2;
+				emitter.radius = radius * (ROTOR.hub + ROTOR.brim) * 0.5;
+				emitter.width = radius * (ROTOR.brim - ROTOR.hub);
+			}
+			emitter.punch = punch;
+			emitter.unrest = HOLD.restless * unrestAt(frame);
+			emitter.burn = burnAt(frame);
+			emitter.drain = frame.beat === 'afterglow' ? frame.beatT : 0;
+			// R-20's fill transient and then a suspended ball: the feed closes as
+			// the ball fills, and what is already held is kept, not replaced. A
+			// rotor never fills, so its disc is fed steadily instead.
+			// R-02: nothing is fed once the score's own emission has closed.
+			const feeding = frame.emission > 0 ? HOLD.topUp : 0;
+			const surge = shapeOf(frame.emission, track.emission.gain) + feeding;
+			// The feed shuts a little before the brim, so a full ball hangs free of
+			// the seal instead of standing on a thread of its own top-up.
+			const room = grips ? smooth01((HOLD.brim - fill) / HOLD.brimBand) : ROTOR.feed;
+			emitter.rate = Math.min(0.9, surge * presence) * room;
+
+			grip.radius = radius;
+			grip.closed = fill * gripStrength;
 		},
 		constraint(): CellConstraint | null {
-			// R-16: a rotor holds nothing, so it constrains nothing.
-			return grips ? ceiling : null;
+			// R-16: a rotor holds nothing, so it throttles nothing.
+			return grips ? grip : null;
 		},
 		report(): CellReport {
 			// The locus never bobs: the ball moves inside a shell that stands still.
 			return reportOf(
 				channel,
-				clamp(flow.emission),
+				clamp(emitter.rate),
 				{ ...params.at },
 				{ ...tip },
 				{
-					fill: grips ? clamp(heldMass / params.capacity) : 0,
-					grip: gripStrength * (grips ? clamp(heldMass / params.capacity) : 0),
-					closed: ceiling.closed,
+					fill,
+					grip: gripStrength * fill,
+					closed: grip.closed,
 					purchase,
 					radius,
 					spin: spinPhase,
@@ -224,6 +262,7 @@ export function createHoldCell(track: Track<'hold'>, ctx: CellContext): Cell {
 			);
 		},
 		dispose() {
+			term.strength = 0;
 			channel.reset();
 		}
 	};

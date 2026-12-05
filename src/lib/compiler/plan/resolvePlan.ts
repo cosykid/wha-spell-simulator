@@ -14,13 +14,18 @@
 
 import { emptySealReading } from '../reading/readSeal.js';
 import { aimVector, dispersionScalar, foldAggregate } from './columns.js';
+import { gatherFamilies, type FamilyBudgets } from './families.js';
 import { resolveFocus } from './focus.js';
+import { resolveFootprint } from './footprint.js';
+import { resolveForms } from './forms.js';
 import { holdFailure, resolveHold } from './hold.js';
 import { resolveIntake } from './intake.js';
 import { resolveRegion } from './region.js';
 import { resolveSites } from './sites.js';
 import { planFingerprint, snapPlan } from './snap.js';
 import { spinUpColumn } from './spinUp.js';
+import { resolveSpray } from './spray.js';
+import { resolveVerbs } from './verbs.js';
 import { resolveWeave, weaveNote } from './weave.js';
 import type {
 	Coupling,
@@ -29,34 +34,11 @@ import type {
 	PlanNote,
 	PlanPrimitive,
 	SealReading,
-	SignReading,
 	SpellPlan
 } from '../../types.js';
 
 /** Below this a component reads as absent rather than small. */
 const NEGLIGIBLE = 1e-6;
-
-type Family = 'column' | 'region' | 'levitation' | 'pull' | 'convergence' | 'weave' | 'power';
-
-/**
- * Which verb a manifestation speaks. Every manifestation the dictionary can emit
- * needs a row (PDF defect I): one missing row used to mean a sign silently did
- * nothing. Anything not listed still pays its ink into the budget and says so in
- * a note, so a new sign is visible the day it is authored.
- */
-const MANIFESTATION_FAMILY: Record<string, Family> = {
-	column: 'column',
-	// R-08: dispersion contributes identically to (S, P, C, Gamma). What differs
-	// is timing, and timing is a note the score reads.
-	dispersion: 'column',
-	directed: 'region',
-	levitation: 'levitation',
-	pull: 'pull',
-	convergence: 'convergence',
-	weave: 'weave',
-	// R-13, deferred: crush contributes power only until it is ruled.
-	crush: 'power'
-};
 
 /**
  * R-10, the sigil class table. Create-class sigils emit their own element;
@@ -85,49 +67,6 @@ function planMode(sigil: string | null, element: ElementId | null): PlanMode {
 	return SIGIL_MODE[sigil ?? ''] ?? ELEMENT_MODE[element as ElementId] ?? 'create';
 }
 
-interface FamilyBudgets {
-	column: SignReading[];
-	region: SignReading[];
-	levitation: SignReading[];
-	pull: SignReading[];
-	convergence: SignReading[];
-	weave: SignReading[];
-	/** Signs whose only ruled contribution is power. */
-	power: SignReading[];
-	/** Manifestations with no ruling yet, unique and sorted so notes stay stable. */
-	unmodeled: string[];
-	/** R-08: the seal carries dispersion ink, so its body beat is a slow leak. */
-	leak: boolean;
-}
-
-/** Pass one: every sign lands in exactly one family's budget, or in `power`. */
-function gatherFamilies(signs: SignReading[]): FamilyBudgets {
-	const budgets: FamilyBudgets = {
-		column: [],
-		region: [],
-		levitation: [],
-		pull: [],
-		convergence: [],
-		weave: [],
-		power: [],
-		unmodeled: [],
-		leak: false
-	};
-	const unmodeled = new Set<string>();
-	for (const sign of signs) {
-		const family = MANIFESTATION_FAMILY[sign.manifestation];
-		if (!family) {
-			unmodeled.add(sign.manifestation);
-			budgets.power.push(sign);
-			continue;
-		}
-		budgets[family].push(sign);
-		budgets.leak ||= sign.manifestation === 'dispersion';
-	}
-	budgets.unmodeled = [...unmodeled].sort();
-	return budgets;
-}
-
 /**
  * The primitives this plan's own manifestation implies. The burst is
  * unconditional because the score's is: R-11 makes every plan strike, so a
@@ -135,13 +74,22 @@ function gatherFamilies(signs: SignReading[]): FamilyBudgets {
  */
 function ownPrimitives(plan: SpellPlan): PlanPrimitive[] {
 	const primitives: PlanPrimitive[] = ['burst'];
-	if (Math.hypot(plan.aim.x, plan.aim.y, plan.aim.z) > NEGLIGIBLE) {
+	if (plan.forms.includes('lance')) {
+		// R-34: the needle stands where the column would have.
+		primitives.push('lance');
+	} else if (plan.forms.includes('waterspout')) {
+		// R-42: the column is wound up, and is the whirl.
+		primitives.push('vortex');
+	} else if (Math.hypot(plan.aim.x, plan.aim.y, plan.aim.z) > NEGLIGIBLE) {
 		primitives.push('jet');
 	}
-	if (plan.dispersion > NEGLIGIBLE) {
+	if (plan.spray) {
+		// R-33: a dispersion sign's pour is thrown, so no fan hugs the paper for it.
+		primitives.push('spray');
+	} else if (plan.dispersion > NEGLIGIBLE) {
 		primitives.push('fan');
 	}
-	if (Math.abs(plan.circulation) > NEGLIGIBLE) {
+	if (Math.abs(plan.circulation) > NEGLIGIBLE && !primitives.includes('vortex')) {
 		primitives.push('vortex');
 	}
 	if (plan.weave) primitives.push('weave');
@@ -228,7 +176,9 @@ export function resolvePlan(reading: SealReading): SpellPlan {
 	const budgets = gatherFamilies(reading.signs);
 	const columns = foldAggregate(budgets.column);
 	const region = resolveRegion(budgets.region);
-	const power = budgets.power.reduce((total, sign) => total + sign.length, 0);
+	const verbs = resolveVerbs(budgets);
+	// R-25: what collection gathers the spell spends, so its ink also pays power.
+	const power = budgets.power.reduce((total, sign) => total + sign.length, 0) + verbs.gather;
 
 	const draft: SpellPlan = {
 		version: 1,
@@ -244,6 +194,10 @@ export function resolvePlan(reading: SealReading): SpellPlan {
 		// The ink the fold above just flattened, kept as drawn so the cast can give
 		// three columns three beams. It pays no magnitude anywhere (R-05).
 		sites: resolveSites(budgets.column),
+		footprint: resolveFootprint(budgets.column),
+		verbs,
+		spray: resolveSpray(budgets.column),
+		forms: [],
 		aperture: region.aperture,
 		exhaust: region.exhaust,
 		hardness: region.hardness,
@@ -263,7 +217,8 @@ export function resolvePlan(reading: SealReading): SpellPlan {
 	// R-21: a strongly helical intake feeding the clash spins the whole column
 	// into a single vortex, consuming the jet and the intake it fused.
 	const spun = spinUpColumn(draft);
-	const resolved = spun ?? draft;
+	const unformed = spun ?? draft;
+	const resolved: SpellPlan = { ...unformed, forms: resolveForms(unformed) };
 
 	const plan: SpellPlan = {
 		...resolved,

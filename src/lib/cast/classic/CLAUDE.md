@@ -48,6 +48,14 @@ adapter reads them instead of measuring them.
 `SpellPlan`.** Two engines, two inputs, one IR. The plan is the stage's, and
 classic predates it. Nothing here may reach past the IR into recognition either.
 
+**Classic still reads the float sign as levitation.** The dictionary authored
+float as `levitation` until R-26 gave it a manifestation of its own, which the
+stage performs as a suspension. `buildSpellField` maps `float` onto the same
+buoyancy source it always raised for that sign. That one case is the whole
+change here, and it changes nothing classic draws. The other verbs of R-24 to
+R-28, the footprint and the thrown kinds are the stage's, and classic performs
+none of them.
+
 **The reset key is `SpellIR.signature` plus the field's own digest.** The stage
 keys on the signature alone and is right to: it performs the plan, and the plan
 is in the digest the signature folds. Classic performs a field derived from the

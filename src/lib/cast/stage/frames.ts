@@ -1,22 +1,22 @@
 /**
- * @file The frame step: how a score's envelopes become the {@link CellFrame}s a
- * cell is advanced by.
+ * @file The frame: how a score's envelopes become the {@link CellFrame}s a
+ * cell is advanced by, and the clock they are sampled on.
  *
- * Two rules carried over from `sim/cast.ts`, and for the same reason. Time
+ * Two rules, and both are why the golden tier can stand on a cast. Time
  * advances in **whole steps counted as integers**, so `tMs` is a product and
- * never a running sum. And every cell gets the same fixed `dtMs`, so a cell that
- * integrates anything integrates it the same way at every frame rate. Together
- * they give the stage the contract the golden tier stands on:
+ * never a running sum. And every cell gets the same fixed `dtMs`, so anything
+ * integrated is integrated the same way at every frame rate. Together they
+ * give the contract:
  *
  * **Stepping fresh to `targetMs` is identical to stepping there incrementally.**
  *
- * It is also where the score's declared couplings are carried, for the same
- * reason `sim/cast.ts` carried them: a cell may not read another cell, so the
- * holder's ceiling has to travel through the one thing that sees both.
+ * It is also where the score's declared couplings are resolved. A cell may not
+ * read another cell, so a holder's grip has to travel through the one thing
+ * that sees both. The loop that carries it is `advanceCast` in `cast.ts`.
  *
  * @example
  * bindCouplings(performers);
- * advanceCells(score, performers, clock, tMs);
+ * const frame = cellFrameFor(score, track, clock.tMs);
  */
 
 import { beatAt, progressThrough } from '../score/beats.js';
@@ -35,7 +35,7 @@ export interface Performer {
 	track: ScoreTrack;
 	cell: Cell;
 	/**
-	 * The performer whose ceiling this one meets, resolved once by
+	 * The performer whose grip this one meets, resolved once by
 	 * {@link bindCouplings} from the track's `capturedBy`. Absent on everything the
 	 * plan did not declare a coupling for, which is almost every track.
 	 */
@@ -48,8 +48,8 @@ export interface Performer {
  * the cross-track path stays something a plan text golden can see.
  *
  * This is the whole of the stage's side of the ruling: the holder publishes a
- * ceiling, the stage carries it, and the captured cell applies it to its own
- * form. Nothing here reads into either cell.
+ * grip, the stage carries it, and the captured cell applies it to its own
+ * feed. Nothing here reads into either cell.
  */
 export function bindCouplings(performers: readonly Performer[]): void {
 	for (const performer of performers) {
@@ -95,42 +95,26 @@ export function cellFrameFor(score: SpellScore, track: ScoreTrack, tMs: number):
 }
 
 /**
- * What the pigment does with a step the cells have just taken. The stage passes
+ * What the pigment does with a step the cast has just taken. The stage passes
  * one; the headless golden tier passes none, because in plain Node there is no
  * GPU to advance and no buffer to paint into.
  *
  * `stepsLeft` is how many steps of this call are still to come, which is the one
  * thing only the loop knows and the only thing a paint budget needs.
  */
-export type StepListener = (clock: StageClock, stepsLeft: number) => void;
-
 /**
- * Advance every cell to `targetMs` in whole steps. Stepping there in one call or
- * in several is the same state, which is what makes a screenshot independent of
- * the frames sampled before it.
+ * R-38. How far the spell has let go of its matter: nothing until the release,
+ * all of it from the release's end. The substrate hears it once a step.
  */
-export function advanceCells(
-	score: SpellScore,
-	performers: readonly Performer[],
-	clock: StageClock,
-	targetMs: number,
-	onStep?: StepListener
-): void {
-	const target = stepsFor(targetMs);
-	while (clock.steps < target) {
-		clock.steps += 1;
-		clock.tMs = clock.steps * STAGE.stepMs;
-		for (const { track, cell } of performers) {
-			cell.update(cellFrameFor(score, track, clock.tMs));
-		}
-		// Every cell has now felt its own track and nothing else, which is the rule
-		// this has to run after: a ceiling is only meaningful once the holder has
-		// performed the step that set it.
-		for (const { cell, holder } of performers) {
-			if (holder) {
-				cell.bind?.(holder.cell.constraint?.() ?? null);
-			}
-		}
-		onStep?.(clock, target - clock.steps);
-	}
+export function letGoAt(score: SpellScore, tMs: number): number {
+	const beat = beatAt(score.beats, tMs);
+	if (beat === 'release') return progressThrough(score.beats.release, tMs);
+	return beat === 'afterglow' ? 1 : 0;
 }
+
+/** How far through the afterglow the cast is, zero before it. What a cast leaves goes with it. */
+export function spentAt(score: SpellScore, tMs: number): number {
+	return beatAt(score.beats, tMs) === 'afterglow' ? progressThrough(score.beats.afterglow, tMs) : 0;
+}
+
+export type StepListener = (clock: StageClock, stepsLeft: number) => void;

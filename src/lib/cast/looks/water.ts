@@ -8,9 +8,8 @@
  * effect. Its material is the exact opposite of fire's: flicker is zero,
  * because water that strobes stops being water, and undulation is the table's
  * maximum, because a gathered sheet swells and rolls the whole time it is up. It
- * carries the most bands of any row, since a moving water surface shows its own
- * flow as ridges, and it is matter rather than light: modest emission, and
- * enough weight that it falls and settles.
+ * is matter rather than light: modest emission, and enough weight that it falls
+ * and settles.
  */
 
 import type { LookRow } from './look.js';
@@ -22,7 +21,6 @@ const SHADOW = [10, 62, 122] as const;
 export const WATER_LOOKS: LookRow = {
 	material: {
 		emissive: 0.35,
-		bands: 7,
 		garnishDensity: 0.35,
 		flicker: 0,
 		undulation: 0.9,

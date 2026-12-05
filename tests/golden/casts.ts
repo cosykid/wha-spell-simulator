@@ -39,9 +39,11 @@ export const CAST_DURATION_S = 4;
  * the stage's fixed step. The charge frame is the ambient medium alone: R-01
  * makes the charge content rather than dead time, and the medium is the only
  * cell allowed to play it, so 850ms is where a baseline can see it drawing
- * inward with the spell's own manifestation still to come.
+ * inward with the spell's own manifestation still to come. The last frame is
+ * inside the release, where the spell has let go and each kind ends its own
+ * way (R-37, R-38).
  */
-export const CAST_FRAME_MS = [850, 1100, 1600, 2600] as const;
+export const CAST_FRAME_MS = [850, 1100, 1600, 2600, 3300] as const;
 
 export function castFileName(presetId: string): string {
 	return `${presetId}.txt`;

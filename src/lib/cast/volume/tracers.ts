@@ -1,113 +1,183 @@
 /**
- * @file One channel's tracer population: spawned from its flow's mouth on the
- * cell's envelopes, advected per fixed step by its element's physics under the
- * kind's own forces, aged, faded. The marching-cubes skin only watches these
- * arrays; nothing here draws, imports three.js, or reads a clock.
+ * @file One channel's tracer population: born from its emitter's mouth, moved
+ * each fixed step by the matter laws in the cast's one flow, aged, faded. The
+ * marching-cubes skin only watches these arrays. Nothing here draws, imports
+ * three.js, or reads a clock.
  *
  * Seal space: x/y in the paper plane, z up off it, one unit = the ring radius.
  * The step is the stage's own 120Hz product clock, so fresh-to-t and
  * incremental stepping reach bit-identical arrays.
  *
- * Two of ground truth section 8's population-wide mechanics act here beside
- * the per-tracer forces, both on the turbulence stride: the excluded volume
- * (manifested magic occupies room, so a crowd pushes back and a held ball
- * keeps the size its content dictates) and rigidity (focused magic relaxes
- * toward its neighbourhood's mean velocity and moves as one body). Who crowds
- * whom is `neighbourhood.ts`'s job, rebuilt from these arrays each stride step.
+ * A population owns its seats and its seeded stream and nothing about where
+ * its matter goes. The flow, the neighbourhood and the aperture arrive as the
+ * {@link MatterEnv} it shares with every other channel of its group.
  */
 
 import { MOTION, type MotionSpec, type VolumeElement } from './elements.js';
-import { boundaryAt, spawnAt, type SpawnSite, type TrackFlow } from './flow.js';
-import { FROZEN, LANDED, Neighbourhood } from './neighbourhood.js';
-import { curl, smooth01 } from './noise.js';
-import { HEAP, RIGIDITY_PER_FOCUS, STEP_S, TURBULENCE_STRIDE, WASH_GAUGE } from './tuning.js';
+import { HABIT, habitOffset, strandOf, type HabitSpec } from './habit.js';
+import { heapGain, heapTop, placeIn } from './heap.js';
+import { birthAt, type BirthSite, type Emitter } from './emitter.js';
+import {
+	ageRate,
+	bodyKept,
+	breakOff,
+	breaksAt,
+	breaksNow,
+	crowd,
+	fly,
+	launch,
+	slide,
+	spentBy,
+	touchDown,
+	type Flight,
+	type Parcel
+} from './matter.js';
+import { FROZEN, LANDED, type Crowded, type Neighbourhood } from './neighbourhood.js';
+import { curl } from './noise.js';
+import { onPage, PAGE_DROP, shownAt, type Page } from './page.js';
+import type { ResidueSink } from './residue.js';
+import { PathMemory, REWIND } from './rewind.js';
+import { BOUNDS, CHURN_STRIDE, HEAP, RIGIDITY_PER_FOCUS, STEP_S, VOLUME } from './tuning.js';
+import { Trail } from './trail.js';
 import { mulberry32 } from '../rng.js';
 import { ribbonPoint, ribbonNormal, type RibbonFlow } from './ribbon.js';
+import type { Unrest } from './unrest.js';
 import { currentPulse } from './flowRibbon.js';
+import { blankSample, type FieldGroup, type FlowField } from '../field/field.js';
+import type { ApertureShape } from '../field/aperture.js';
 import type { Vec3 } from '../../types.js';
 
-const scratch = { x: 0, y: 0, z: 0 };
-const ribbonTarget = { x: 0, y: 0, z: 0 };
-const site: SpawnSite = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 1 };
+/** What a population shares with every other channel of its group. */
+export interface MatterEnv {
+	field: FlowField;
+	group: FieldGroup;
+	/** The group's neighbourhood. Absent for the medium, which is too thin to crowd. */
+	hood: Neighbourhood | null;
+	/** The part of the seal the layer emits through (R-09). */
+	aperture: ApertureShape;
+	/** The plan's lens factor, 1 with no convergence ink (R-13, ground truth section 8). */
+	focus: number;
+	/** How this cast's matter breaks a steady form. Absent for the medium, which only drifts. */
+	unrest: Unrest | null;
+	/** R-28. Whether this step is wound back. The substrate says, by the step count alone. */
+	rewinding: boolean;
+	/** R-38. How far the spell has let go of its matter, 0 until the release and 1 from its end. */
+	letGo: number;
+	/** R-38. How far through its afterglow the cast is, for the matter that goes with it. */
+	spent: number;
+	/** The paper under the cast. Past its edge there is no floor. */
+	page: Page;
+	/** R-39. What hears of matter burning out, coming down and breaking. Absent for what leaves nothing. */
+	residue: ResidueSink | null;
+}
 
 /** Matter this young may not set: it has to leave the mouth first. */
 const SETTLE_AFTER_S = 0.2;
+/** Seconds of its age a birth takes to show, and the share of its life that may take at most. */
+const SHOWS = { seconds: 0.25, ofLife: 0.35 } as const;
+/** How fast the churn's noise scrolls, so a still body still boils. */
+const CHURN_SCROLL = 0.7;
+/** Share of the way a wake closes on its tracer each step. */
+const WAKE_GAIN = 1 - Math.exp(-STEP_S / VOLUME.wakeS);
+/** Share of the way a channel closes on the unrest its cell asks for each step. A third of a second, about. */
+const RESTLESS_GAIN = 1 - Math.exp(-3 * STEP_S);
 
-/** How fast a landed tracer rises onto its heap, per second. */
-const HEAP_RATE = 5;
+const site: BirthSite = { x: 0, y: 0, z: 0 };
+const sample = blankSample();
+const parcel: Parcel = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+const flight: Flight = {
+	curlX: 0,
+	curlY: 0,
+	curlZ: 0,
+	age: 0,
+	weight: 1,
+	churn: 1,
+	shed: 0,
+	bendX: 0,
+	bendY: 0
+};
+const bend = { x: 0, y: 0 };
+const offPath = { x: 0, y: 0, z: 0 };
+/**
+ * Births, as a share of its seats, by which a faceted row's growth is full.
+ * Set lattice is never given back, so a channel that has filled its seats has
+ * grown all it will.
+ */
+const GROWN_AFTER = 0.85;
+const swirl = { x: 0, y: 0, z: 0 };
+const ribbonTarget = { x: 0, y: 0, z: 0 };
 
-/** What the cast's seal does to every tracer of it, whatever the kind or element. */
-export interface CastPhysics {
-	/** The plan's lens factor, 1 with no convergence ink (R-13, ground truth section 8). */
-	focus: number;
+/** How much of its age a tracer of this life takes to show. */
+function showsOver(life: number): number {
+	return Math.min(SHOWS.seconds, life * SHOWS.ofLife);
 }
 
-export const UNFOCUSED: CastPhysics = { focus: 1 };
-
-/** What a channel's mass measures out to. The golden tier reads this and no more. */
-export interface TracerReading {
-	x: number;
-	y: number;
-	z: number;
-	/** Farthest a live tracer stands from the seal origin. */
-	reach: number;
-	/** Mean speed of the live tracers, seal units per second. */
-	speed: number;
-}
-
-/** The digest a cast baseline quantizes a population into. */
-export interface TracerDigest {
-	live: number;
-	born: number;
-	pooled: number;
-	/** Fade-weighted mass in four height bands over the seal. */
-	bands: [number, number, number, number];
-	/** Fade-weighted mass in three radial bands from the seal axis. */
-	rings: [number, number, number];
-	/** FNV-1a hash of the quantized fine occupancy grid, as 8 hex digits. */
-	grid: string;
-}
-
-export class TracerPop {
+export class TracerPop implements Crowded {
 	readonly pos: Float32Array;
 	readonly vel: Float32Array;
+	/**
+	 * Where each tracer was a moment ago, following it along its own path. The
+	 * skin smears matter back toward it, so a strand bends with a whirl where
+	 * a smear along the velocity would fly off it on a tangent.
+	 */
+	readonly wake: Float32Array;
+	/** The path each tracer took, which the painter's strokes follow. */
+	readonly trail: Trail;
+	/** R-28. The longer path a cast with repetition ink is wound back along. */
+	readonly #memory: PathMemory | null;
 	readonly alive: Uint8Array;
 	readonly fade: Float32Array;
+	/** How much of its life each tracer has left, 1 newborn to 0 spent. The painter's heat. */
+	readonly youth: Float32Array;
 	readonly pooled: Uint8Array;
 	readonly capacity: number;
+	readonly spec: MotionSpec;
+	/** Where this population sits in its group's neighbourhood. The substrate assigns it. */
+	hoodBase = 0;
 	readonly #age: Float32Array;
 	readonly #life: Float32Array;
+	readonly #curl: Float32Array;
 	readonly #ribbonCoords: Float32Array;
-	readonly #spec: MotionSpec;
 	readonly #seed: number;
-	readonly #focus: number;
-	readonly #hood: Neighbourhood;
+	/** The shape this row gives a path, and how far each tracer has come along its own. */
+	readonly #habit: HabitSpec | null;
+	readonly #travelled: Float32Array;
+	/** How far each tracer stands off its path by that habit this step. */
+	readonly #stoodOff: Float32Array;
 	#rng: () => number;
+	/** The bearing a faceted row's habit is turned to. Fixed per cast. */
+	#facetPhase = 0;
 	#carry = 0;
+	/** How much of its element's unrest this channel has taken up, 0..1. */
+	#restless = 0;
 	#live = 0;
 	#born = 0;
 	#pooledCount = 0;
+	/** Live tracers lying on the paper. Set lattice is not among them. */
+	#landed = 0;
 
-	constructor(
-		element: VolumeElement,
-		capacity: number,
-		seed: number,
-		physics: CastPhysics = UNFOCUSED
-	) {
-		this.#spec = MOTION[element];
+	constructor(element: VolumeElement, capacity: number, seed: number, remembers = false) {
+		this.spec = MOTION[element];
 		this.capacity = capacity;
+		this.#memory = remembers ? new PathMemory(capacity) : null;
 		this.#seed = seed;
-		this.#focus = Math.max(1, physics.focus);
 		this.#rng = mulberry32(seed);
+		this.#facetPhase = this.#rng() * Math.PI * 2;
 		this.pos = new Float32Array(capacity * 3);
 		this.vel = new Float32Array(capacity * 3);
+		this.wake = new Float32Array(capacity * 3);
+		this.trail = new Trail(capacity);
 		this.alive = new Uint8Array(capacity);
 		this.fade = new Float32Array(capacity);
+		this.youth = new Float32Array(capacity);
 		this.pooled = new Uint8Array(capacity);
 		this.#age = new Float32Array(capacity);
 		this.#life = new Float32Array(capacity);
+		this.#curl = new Float32Array(capacity * 3);
 		this.#ribbonCoords = new Float32Array(capacity * 3);
-		this.#hood = new Neighbourhood(capacity);
+		this.#habit = HABIT[element];
+		this.#travelled = new Float32Array(this.#habit ? capacity : 0);
+		this.#stoodOff = new Float32Array(this.#habit ? capacity * 3 : 0);
 	}
 
 	get live(): number {
@@ -116,6 +186,11 @@ export class TracerPop {
 
 	get born(): number {
 		return this.#born;
+	}
+
+	/** Live tracers settled, on the paper or set in the air. */
+	get settled(): number {
+		return this.#pooledCount;
 	}
 
 	/** The weave's material normal, read by its deposit in the shared skin. */
@@ -127,255 +202,245 @@ export class TracerPop {
 		ribbonNormal(ribbon, this.#ribbonCoords[index * 3], out);
 	}
 
-	/** Fraction of the live population settled, on the paper or set in the air. */
-	get pooledFraction(): number {
-		return this.#live === 0 ? 0 : this.#pooledCount / this.#live;
-	}
-
-	/** Live tracers on or near the paper, fade-weighted. The ground wash's gauge. */
-	groundMass(): number {
-		let mass = 0;
-		for (let i = 0; i < this.capacity; i += 1) {
-			if (!this.alive[i]) continue;
-			if (this.pooled[i]) {
-				mass += 1;
-			} else if (this.pos[i * 3 + 2] < WASH_GAUGE.nearZ) {
-				mass += this.fade[i];
-			}
-		}
-		return mass;
-	}
-
-	/** What purchase a levitation pair gets on this element (ground truth section 6). */
-	get grip(): number {
-		return this.#spec.grip;
-	}
-
 	reset(): void {
 		this.alive.fill(0);
 		this.pooled.fill(0);
 		this.fade.fill(0);
-		this.#hood.clear();
+		this.#curl.fill(0);
+		this.trail.reset();
+		this.#memory?.reset();
 		this.#carry = 0;
+		this.#restless = 0;
 		this.#live = 0;
 		this.#born = 0;
 		this.#pooledCount = 0;
+		this.#landed = 0;
 		this.#rng = mulberry32(this.#seed);
+		this.#facetPhase = this.#rng() * Math.PI * 2;
 	}
 
-	/** One fixed step of spawn, forces, integration and ageing. */
-	step(flow: TrackFlow, tMs: number): void {
-		const spec = this.#spec;
-		const dt = STEP_S;
-		const t = tMs / 1000;
-		// The turbulence impulse lands on one step in three at three times the
-		// gain, so the time average is unchanged and curl is a third of the cost.
-		// The neighbourhood rides the same stride at the same gain.
-		const stepIndex = Math.round(tMs / (STEP_S * 1000));
-		const strided = stepIndex % TURBULENCE_STRIDE === 0;
-		const turbGain = strided ? TURBULENCE_STRIDE : 0;
-		this.#spawn(flow, tMs);
-		if (strided) {
-			this.#hood.refresh(this.pos, this.vel, this.fade, this.alive, this.pooled, this.#focus);
+	/** This step's births, launched with the flow they land in. */
+	spawn(emitter: Emitter, env: MatterEnv, tMs: number): void {
+		// Nothing is born into a moment that is being taken back.
+		if (env.rewinding && this.#memory) return;
+		const spec = this.spec;
+		const rng = this.#rng;
+		const tSec = tMs / 1000;
+		this.#restless += (emitter.unrest - this.#restless) * RESTLESS_GAIN;
+		// The mouth swells and slackens on its element's own beat.
+		const unrest = env.unrest;
+		const surge = unrest ? unrest.spec.surge * unrest.swell * this.#restless : 0;
+		this.#carry +=
+			spec.spawnPerSec * emitter.rate * (1 + 2.4 * emitter.punch) * (1 + surge) * STEP_S;
+		let births = Math.floor(this.#carry);
+		this.#carry -= births;
+		const ribbon = emitter.ribbon;
+		if (ribbon) {
+			// A finite sample, supplied once on contact. Long casts never refill it.
+			births =
+				emitter.rate > 0 && this.#born === 0 ? Math.min(this.capacity, ribbon.materialCount) : 0;
 		}
+		const sampleCount = births;
+		let cursor = 0;
+		while (births-- > 0) {
+			while (cursor < this.capacity && this.alive[cursor]) cursor += 1;
+			// With every seat taken the feed draws on what has settled, down to
+			// the share its row keeps. Matter in the air is never taken, so a
+			// body thins before it pops.
+			const i = cursor < this.capacity ? cursor : this.#reclaim();
+			if (i < 0) break;
+			birthAt(emitter, spec.mouth, env.aperture, rng, tSec, site);
+			if (ribbon) {
+				if (ribbon.current) {
+					// Even material coverage prevents random clusters from turning a
+					// continuous current into a string of beads.
+					site.u = (i + 0.5) / sampleCount;
+					ribbonPoint(ribbon, site.u, site.v!, site.w!, site);
+				}
+				this.#ribbonCoords[i * 3] = site.u!;
+				this.#ribbonCoords[i * 3 + 1] = site.v!;
+				this.#ribbonCoords[i * 3 + 2] = site.w!;
+				this.vel[i * 3] = this.vel[i * 3 + 1] = this.vel[i * 3 + 2] = 0;
+			} else {
+				this.#launch(i, emitter, env, tSec);
+			}
+			this.alive[i] = 1;
+			this.pooled[i] = 0;
+			this.#life[i] = (spec.lifeLo + rng() * (spec.lifeHi - spec.lifeLo)) * emitter.lifeMul;
+			this.#age[i] = emitter.shown * showsOver(this.#life[i]);
+			this.pos[i * 3] = this.wake[i * 3] = site.x;
+			this.pos[i * 3 + 1] = this.wake[i * 3 + 1] = site.y;
+			this.pos[i * 3 + 2] = this.wake[i * 3 + 2] = site.z;
+			this.trail.seed(i, site.x, site.y, site.z);
+			this.#memory?.seed(i, site.x, site.y, site.z);
+			this.fade[i] = 0;
+			this.youth[i] = 1;
+			this.#curl[i * 3] = this.#curl[i * 3 + 1] = this.#curl[i * 3 + 2] = 0;
+			if (this.#habit) {
+				this.#travelled[i] = 0;
+				this.#stoodOff[i * 3] = this.#stoodOff[i * 3 + 1] = this.#stoodOff[i * 3 + 2] = 0;
+			}
+			env.hood?.forget(this.hoodBase + i);
+			this.#born += 1;
+		}
+	}
 
-		const reach = Math.max(0.05, flow.reach);
+	/**
+	 * The seat of the landed tracer furthest through its life, or -1 when the
+	 * settled mass is down to the share its row keeps. A standing form is a
+	 * steady flow, so the puddle or the mound it leaves gives its oldest matter
+	 * back to the mouth instead of choking it. Set lattice is never given
+	 * back: growth that has stopped holds.
+	 */
+	#reclaim(): number {
+		const pool = this.spec.pool;
+		if (!pool || this.#landed <= pool.keeps * this.capacity) return -1;
+		let oldest = -1;
+		let spent = -1;
+		for (let i = 0; i < this.capacity; i += 1) {
+			if (this.pooled[i] !== LANDED || !this.alive[i]) continue;
+			const t01 = this.#age[i] / this.#life[i];
+			if (t01 > spent) {
+				spent = t01;
+				oldest = i;
+			}
+		}
+		if (oldest >= 0) this.#landed -= 1;
+		return oldest;
+	}
+
+	/** A birth's first velocity, thrown by the flow where it is born. */
+	#launch(i: number, emitter: Emitter, env: MatterEnv, tSec: number): void {
+		sample.x = site.x;
+		sample.y = site.y;
+		sample.z = site.z;
+		env.field.sample(env.group, sample, tSec);
+		launch(
+			parcel,
+			sample,
+			this.spec,
+			emitter,
+			env.unrest,
+			this.#restless,
+			this.#facetPhase,
+			Math.min(1, this.#born / (GROWN_AFTER * this.capacity)),
+			this.#rng
+		);
+		this.vel[i * 3] = parcel.vx;
+		this.vel[i * 3 + 1] = parcel.vy;
+		this.vel[i * 3 + 2] = parcel.vz;
+	}
+
+	/** One fixed step of the matter laws, ageing and fading. */
+	step(emitter: Emitter, env: MatterEnv, tMs: number): void {
+		if (env.rewinding && this.#memory) {
+			this.#unwind(this.#memory);
+			return;
+		}
+		const spec = this.spec;
 		const pool = spec.pool;
-		// The levitation pair only acts where a gather is (ground truth section
-		// 6), and what it can take is the element's own grip: a streaming element
-		// keeps its whole weight there and is contained only across the axis, so
-		// it washes through the grip instead of hanging in it.
-		const grip = flow.gather > 0 ? spec.grip : 1;
-		const weightMul = flow.weightMul + (1 - flow.weightMul) * (1 - grip);
-		const rigidity = RIGIDITY_PER_FOCUS * (this.#focus - 1);
+		const dt = STEP_S;
+		const tSec = tMs / 1000;
+		const strided = Math.round(tMs / (STEP_S * 1000)) % CHURN_STRIDE === 0;
+		const impulse = CHURN_STRIDE * dt;
+		const rigidity = RIGIDITY_PER_FOCUS * (Math.max(1, env.focus) - 1);
+		const ribbon = emitter.ribbon;
+		const hood = env.hood;
+		flight.weight = emitter.weight;
+		flight.churn = emitter.churn;
+		flight.shed = env.letGo > 0 ? 1 : 0;
+		flight.bendX = flight.bendY = 0;
+		const unrest = env.unrest;
+		const whipped = unrest !== null && unrest.spec.whip > 0 && this.#restless > 0;
+		// R-38: nothing the spell made outlasts its afterglow.
+		const staying = 1 - spentBy(env.spent);
 		let live = 0;
 		let pooledCount = 0;
+		let landed = 0;
 		for (let i = 0; i < this.capacity; i += 1) {
 			if (!this.alive[i]) continue;
-			const px = this.pos[i * 3];
-			const py = this.pos[i * 3 + 1];
-			const pz = this.pos[i * 3 + 2];
-			let vx = this.vel[i * 3];
-			let vy = this.vel[i * 3 + 1];
-			let vz = this.vel[i * 3 + 2];
+			parcel.x = this.pos[i * 3];
+			parcel.y = this.pos[i * 3 + 1];
+			parcel.z = this.pos[i * 3 + 2];
+			parcel.vx = this.vel[i * 3];
+			parcel.vy = this.vel[i * 3 + 1];
+			parcel.vz = this.vel[i * 3 + 2];
 			const life = this.#life[i];
 			const t01 = Math.min(1, this.#age[i] / life);
-			const heat = flow.ribbon?.current ? 1 : 1 - t01;
-			// Height along the flow's own axis, as a fraction of its reach.
-			const ox = px - flow.originX;
-			const oy = py - flow.originY;
-			const oz = pz - flow.originZ;
-			const along = ox * flow.axisX + oy * flow.axisY + oz * flow.axisZ;
-			const hn = Math.min(1.6, Math.max(0, along / reach));
-			// In-plane frame about the origin, for the swirl and the ring terms.
-			const rx = px - flow.originX;
-			const ry = py - flow.originY;
-			const radius = Math.hypot(rx, ry);
-			const outx = radius > 1e-4 ? rx / radius : 0;
-			const outy = radius > 1e-4 ? ry / radius : 0;
 
+			if (this.pooled[i] === FROZEN && pool!.shatter > 0 && env.letGo > breaksAt(placeIn(i))) {
+				// R-38: lattice the spell has let go of breaks, piece by piece.
+				// The flow is read here only to ask whether a grip still bears it.
+				sample.x = parcel.x;
+				sample.y = parcel.y;
+				sample.z = parcel.z;
+				env.field.sample(env.group, sample, tSec);
+				if (breaksNow(env.letGo, placeIn(i), sample.grip)) {
+					breakOff(parcel, pool!.shatter, this.#rng);
+					this.pooled[i] = 0;
+					env.residue?.broke(parcel.x, parcel.y, parcel.z);
+				}
+			}
 			if (this.pooled[i] === FROZEN) {
-				// Lattice. Nothing moves it until the afterglow drains it.
-				vx = 0;
-				vy = 0;
-				vz = 0;
-			} else if (this.pooled[i]) {
-				// The settled mass: water's puddle spreads, earth's mound holds.
-				// The spread runs out at the pool's edge, or a long fed cast
-				// grows its puddle to the grid walls and the skin clips it flat.
-				const room = smooth01((pool!.edge - radius) / 0.35);
-				vx += outx * pool!.spread * room * dt;
-				vy += outy * pool!.spread * room * dt;
-				// The kind's inward sink holds the settled mass too, at half
-				// strength: what a pull grasps stays a cushion at its mouth and
-				// a whirl's foot gathers on its wall (section 7), instead of the
-				// puddle running out from under either.
-				if (flow.sink > 0) {
-					const toRing = flow.pool - radius;
-					vx += outx * flow.sink * 0.5 * toRing * dt;
-					vy += outy * flow.sink * 0.5 * toRing * dt;
-				}
-				const keep = Math.exp(-pool!.dragXY * dt);
-				vx *= keep;
-				vy *= keep;
-				vz = 0;
+				// Lattice. Nothing moves it and no grip keeps it: it stands until
+				// the spell lets go of it.
+				parcel.vx = parcel.vy = parcel.vz = 0;
+				sample.keep = 0;
+				sample.spend = 0;
 			} else {
-				// The element's own physics.
-				const lift = spec.buoyancy * weightMul * Math.pow(heat, 1.15) * dt;
-				vx += flow.axisX * lift;
-				vy += flow.axisY * lift;
-				vz += flow.axisZ * lift;
-				vz -= spec.gravity * weightMul * dt;
-				const pinch = spec.pinch * flow.pinchMul;
-				if (pinch > 0) {
-					const boundary = boundaryAt(flow, px, py, hn, t);
-					const off = radius - boundary;
-					if (off > 0) {
-						vx -= outx * pinch * off * dt;
-						vy -= outy * pinch * off * dt;
+				sample.x = parcel.x;
+				sample.y = parcel.y;
+				// Landed matter lies on the paper however high its heap draws it,
+				// so the flow it answers is the paper's. Read at its own top, a
+				// push would fade as the heap rose and level every tooth.
+				sample.z = this.pooled[i] ? pool!.floorZ : parcel.z;
+				env.field.sample(env.group, sample, tSec);
+				if (this.pooled[i]) {
+					if (slide(parcel, sample, spec, pool!, dt)) this.pooled[i] = 0;
+				} else {
+					if (strided) this.#churnAt(i, sample.grain, tSec);
+					flight.curlX = this.#curl[i * 3];
+					flight.curlY = this.#curl[i * 3 + 1];
+					flight.curlZ = this.#curl[i * 3 + 2];
+					// An imagined current stays hot for as long as it flows.
+					flight.age = ribbon?.current ? 0 : t01;
+					if (whipped) {
+						unrest.bend(parcel.z, bend);
+						flight.bendX = bend.x * this.#restless;
+						flight.bendY = bend.y * this.#restless;
+					}
+					fly(parcel, sample, spec, flight, dt);
+					if (strided && hood) {
+						crowd(parcel, hood, this.hoodBase + i, spec, rigidity, impulse, 1 - sample.loose);
 					}
 				}
-				if (turbGain > 0) {
-					const scale = spec.turbScale * flow.turbScaleMul;
-					curl(px * scale, py * scale, pz * scale - t * 0.7, scratch);
-					const gain =
-						spec.turbulence *
-						flow.turbMul *
-						turbGain *
-						(0.48 + 1.4 * smooth01(hn / 0.55) + 0.55 * flow.punch) *
-						(0.5 + 0.7 * t01);
-					vx += scratch.x * gain * dt;
-					vy += scratch.y * gain * dt;
-					vz += scratch.z * gain * 0.7 * dt;
-				}
-				if (spec.gust > 0 && flow.gustMul > 0) {
-					const gust = spec.gust * flow.gustMul;
-					vx += gust * Math.sin(t * 1.35 + pz * 1.1 + i * 0.013) * dt;
-					vy += gust * 0.55 * Math.cos(t * 0.9 + pz * 0.8 + i * 0.007) * dt;
-				}
-				const swirl = spec.swirl + flow.swirl;
-				vx += -outy * swirl * radius * dt;
-				vy += outx * swirl * radius * dt;
-				// The arm herding: matter is drawn tangentially toward the nearest
-				// of the flow's standing arms, and the cell turns the pattern with
-				// the same phase the mass moves by. Without it a swirl is an
-				// axisymmetric field, and the skin of one shows no rotation at all.
-				if (flow.arms > 0 && flow.armGain > 0 && radius > 0.02) {
-					const rel = flow.arms * (Math.atan2(ry, rx) - flow.armPhase - flow.armPitch * hn);
-					const herd = -flow.armGain * Math.sin(rel);
-					vx += -outy * herd * dt;
-					vy += outx * herd * dt;
-				}
-				// The kind's ring term. Positive is the signed ring attractor: matter
-				// gathers at `pool` and is pushed back out of the exact center, which
-				// is what keeps an eye hollow. Negative is a plain outward push.
-				if (flow.sink > 0) {
-					const toRing = flow.pool - radius;
-					vx += outx * flow.sink * toRing * dt;
-					vy += outy * flow.sink * toRing * dt;
-				} else if (flow.sink < 0) {
-					vx += outx * -flow.sink * dt;
-					vy += outy * -flow.sink * dt;
-				}
-				if (flow.gather > 0) {
-					// Section 6's grip is the element's. A gripped element is drawn
-					// back onto the locus from every side; a streaming one only
-					// onto the axis, so it passes through the pair as a wash.
-					if (grip > 0) {
-						const dist = Math.hypot(ox, oy, oz);
-						const past = dist - flow.holdRadius;
-						if (past > 0 && dist > 1e-4) {
-							const pull = (grip * flow.gather * past * dt) / dist;
-							vx -= ox * pull;
-							vy -= oy * pull;
-							vz -= oz * pull;
-						}
-					}
-					if (grip < 1) {
-						const across = Math.hypot(ox, oy);
-						const wide = across - flow.holdRadius;
-						if (wide > 0 && across > 1e-4) {
-							const pull = ((1 - grip) * flow.gather * wide * dt) / across;
-							vx -= ox * pull;
-							vy -= oy * pull;
-						}
-					}
-				}
-				if (flow.ceiling > 0 && pz > flow.ceiling) {
-					vz -= (pz - flow.ceiling) * 6 * dt;
-				}
-				vx += flow.driftX * dt;
-				vy += flow.driftY * dt;
-				if (strided) {
-					// Section 8: the crowd's push back, and the rigidity of focused
-					// magic, which pulls each tracer toward its neighbours' motion.
-					const hood = this.#hood;
-					vx += hood.push[i * 3] * turbGain * dt;
-					vy += hood.push[i * 3 + 1] * turbGain * dt;
-					vz += hood.push[i * 3 + 2] * turbGain * dt;
-					if (rigidity > 0 && hood.crowd[i] > 0) {
-						const k = Math.min(1, rigidity * turbGain * dt);
-						vx += (hood.mean[i * 3] - vx) * k;
-						vy += (hood.mean[i * 3 + 1] - vy) * k;
-						vz += (hood.mean[i * 3 + 2] - vz) * k;
-					}
-				}
-				const keep = Math.exp(-spec.drag * dt);
-				vx *= keep;
-				vy *= keep;
-				vz *= keep;
 			}
 
-			// The demonstration pulls material coordinates of a single solid.
-			// Solids stay attached; imagined currents give way to their medium on release.
-			if (flow.ribbon) {
-				const coords = this.#ribbonCoords;
-				ribbonPoint(flow.ribbon, coords[i * 3], coords[i * 3 + 1], coords[i * 3 + 2], ribbonTarget);
-				const attachment = flow.ribbon.current?.attachment ?? 1;
-				if (attachment === 1) {
-					vx = (ribbonTarget.x - px) / dt;
-					vy = (ribbonTarget.y - py) / dt;
-					vz = (ribbonTarget.z - pz) / dt;
-				} else if (attachment > 0) {
-					vx += ((ribbonTarget.x - px) / dt - vx) * attachment;
-					vy += ((ribbonTarget.y - py) / dt - vy) * attachment;
-					vz += ((ribbonTarget.z - pz) / dt - vz) * attachment;
-				}
-				if (attachment > 0) this.pooled[i] = 0;
+			if (ribbon) this.#followRibbon(i, ribbon, dt);
+
+			let nx = parcel.x + parcel.vx * dt;
+			let ny = parcel.y + parcel.vy * dt;
+			let nz = parcel.z + parcel.vz * dt;
+			if (this.#habit && !this.pooled[i] && !ribbon) {
+				this.#standOff(i, this.#habit, tSec);
+				nx += offPath.x;
+				ny += offPath.y;
+				nz += offPath.z;
 			}
 
-			const nx = px + vx * dt;
-			const ny = py + vy * dt;
-			let nz = pz + vz * dt;
-
-			// The floor, for the rows whose matter stays: land, lose most of the
-			// impact, then settle into the pool or the mound.
-			if (pool && !this.pooled[i] && nz <= pool.floorZ && vz < 0) {
-				nz = pool.floorZ;
-				vz = -vz * pool.bounce;
-				if (vz < 0.16) {
-					this.pooled[i] = LANDED;
-					vz = 0;
+			// The paper is the only floor. Past its edge, and once under it, there is none.
+			if (parcel.z < 0 || !onPage(env.page, nx, ny)) {
+				if (this.pooled[i] === LANDED) this.pooled[i] = 0;
+			} else if (!this.pooled[i]) {
+				if (pool && nz <= pool.floorZ && parcel.vz < 0) {
+					// The floor, for the rows whose matter stays: bounce or splash,
+					// then settle into the pool or the mound.
+					nz = pool.floorZ;
+					env.residue?.landed(nx, ny, -parcel.vz, sample.ux, sample.uy);
+					if (touchDown(parcel, pool, this.#rng)) this.pooled[i] = LANDED;
+				} else if (nz < BOUNDS.floor) {
+					nz = BOUNDS.floor;
+					if (parcel.vz < 0) parcel.vz = 0;
 				}
 			}
 			// Where growth stops it sets: matter slower than its row's settle
@@ -384,37 +449,39 @@ export class TracerPop {
 				pool &&
 				!this.pooled[i] &&
 				pool.settleSpeed > 0 &&
-				!flow.ribbon &&
+				env.letGo <= 0 &&
+				!ribbon &&
 				this.#age[i] > SETTLE_AFTER_S &&
-				vx * vx + vy * vy + vz * vz < pool.settleSpeed * pool.settleSpeed
+				parcel.vx * parcel.vx + parcel.vy * parcel.vy + parcel.vz * parcel.vz <
+					pool.settleSpeed * pool.settleSpeed
 			) {
 				this.pooled[i] = FROZEN;
-				vx = 0;
-				vy = 0;
-				vz = 0;
+				parcel.vx = parcel.vy = parcel.vz = 0;
 			}
 			// The heap: a landed tracer stands its row's thickness above the
-			// floor where the settled crowd is dense, so a mound has height and
-			// a puddle has next to none.
-			if (this.pooled[i] === LANDED && pool!.heap > 0) {
-				const target = pool!.floorZ + pool!.heap * Math.min(1, this.#hood.crowd[i] / HEAP.crowd);
-				nz += (target - nz) * Math.min(1, HEAP_RATE * dt);
+			// floor where the settled crowd is dense, and taller where the spell
+			// pushes up through it. It closes on that height on the churn stride,
+			// like everything else the neighbourhood has a say in.
+			if (strided && this.pooled[i] === LANDED && pool!.heap > 0 && hood) {
+				const dense = Math.min(1, hood.crowd[this.hoodBase + i] / HEAP.crowd);
+				const push = sample.uz * sample.hold;
+				nz += (heapTop(pool!, dense, push, i, nx, ny, this.#facetPhase) - nz) * heapGain(impulse);
 			}
 
-			let ageRate = 1;
-			if (this.pooled[i]) {
-				ageRate = pool!.ageRate + pool!.drainAgeRate * flow.drain;
-			} else if (hn > spec.tearFrom) {
-				ageRate = spec.tearRate;
-			}
-			this.#age[i] += dt * (flow.ribbon ? 1 : flow.burn * ageRate);
+			const ageing = this.pooled[i]
+				? (pool!.ageRate + pool!.drainAgeRate * emitter.drain) * (1 - sample.keep) + sample.spend
+				: ageRate(spec, sample);
+			this.#age[i] += dt * (ribbon ? 1 : emitter.burn * ageing);
 
 			const dead =
-				(!flow.ribbon && this.#age[i] >= life) ||
-				along > spec.heightCap * reach ||
-				Math.hypot(nx, ny) > 2.1 ||
-				nz < -0.05;
+				(!ribbon && (this.#age[i] >= life || staying <= 0)) ||
+				Math.hypot(nx, ny) > BOUNDS.radius ||
+				nz > BOUNDS.top ||
+				nz < -PAGE_DROP;
 			if (dead) {
+				if (!this.pooled[i] && this.#age[i] >= life) {
+					env.residue?.spent(nx, ny, nz, parcel.vx, parcel.vy, parcel.vz);
+				}
 				this.alive[i] = 0;
 				this.pooled[i] = 0;
 				this.fade[i] = 0;
@@ -423,160 +490,123 @@ export class TracerPop {
 			this.pos[i * 3] = nx;
 			this.pos[i * 3 + 1] = ny;
 			this.pos[i * 3 + 2] = nz;
-			this.vel[i * 3] = vx;
-			this.vel[i * 3 + 1] = vy;
-			this.vel[i * 3 + 2] = vz;
-			// The ramp-in is capped by the tracer's own life, or a short-fused punch
-			// parcel would spend its whole life under the chip cutoff and the strike
-			// would render as a pile of separate grid-sized chips.
-			let fade = flow.ribbon
-				? Math.min(this.#age[i] / 0.12, 1)
-				: Math.min(this.#age[i] / Math.min(0.25, life * 0.35), 1) * (1 - t01);
-			// Above the tear line a tip melts as it rises, so the crown thins to
-			// nothing rather than freezing into stray grid-sized chips. The melt is
-			// steep on purpose: a gentle one parks deposits exactly at the chip
-			// cutoff, which is the borderline the flakes came from.
-			if (!flow.ribbon && spec.tearFrom < 2) {
-				fade *= 1 - 0.97 * smooth01((hn - spec.tearFrom) / 0.42);
-			}
-			if (flow.ribbon?.current) {
-				const current = flow.ribbon.current;
-				fade *= 1 - current.pulse * 0.5 * (1 - currentPulse(current, this.#ribbonCoords[i * 3]));
-			}
-			this.fade[i] = fade;
+			this.wake[i * 3] += (nx - this.wake[i * 3]) * WAKE_GAIN;
+			this.wake[i * 3 + 1] += (ny - this.wake[i * 3 + 1]) * WAKE_GAIN;
+			this.wake[i * 3 + 2] += (nz - this.wake[i * 3 + 2]) * WAKE_GAIN;
+			this.vel[i * 3] = parcel.vx;
+			this.vel[i * 3 + 1] = parcel.vy;
+			this.vel[i * 3 + 2] = parcel.vz;
+			this.fade[i] = this.#fadeOf(i, t01, life, ribbon) * shownAt(nz) * (ribbon ? 1 : staying);
+			// An imagined current neither ages nor burns out. Each of its tracers
+			// keeps a heat of its own, so the painter has something to shade.
+			this.youth[i] = ribbon ? 0.3 + 0.6 * placeIn(i) : 1 - t01;
 			live += 1;
 			if (this.pooled[i]) pooledCount += 1;
+			if (this.pooled[i] === LANDED) landed += 1;
 		}
+		this.trail.advance(this.pos, this.alive);
+		this.#memory?.record(this.pos, this.alive);
 		this.#live = live;
 		this.#pooledCount = pooledCount;
-	}
-
-	#spawn(flow: TrackFlow, tMs: number): void {
-		const spec = this.#spec;
-		const rng = this.#rng;
-		const rate = spec.spawnPerSec * flow.emission * (1 + 2.4 * flow.punch);
-		this.#carry += rate * STEP_S;
-		let births = Math.floor(this.#carry);
-		this.#carry -= births;
-		if (flow.ribbon) {
-			// A finite sample, supplied once on contact. Long casts never refill it.
-			births =
-				flow.emission > 0 && this.#born === 0
-					? Math.min(this.capacity, flow.ribbon.materialCount)
-					: 0;
-		}
-		const sampleCount = births;
-		let cursor = 0;
-		while (births-- > 0) {
-			while (cursor < this.capacity && this.alive[cursor]) cursor += 1;
-			if (cursor >= this.capacity) break;
-			const i = cursor;
-			spawnAt(flow, spec, rng, tMs, site);
-			if (flow.ribbon?.current) {
-				// Even material coverage prevents random clusters from turning a
-				// continuous current into a string of beads.
-				site.u = (i + 0.5) / sampleCount;
-				ribbonPoint(flow.ribbon, site.u, site.v!, site.w!, site);
-			}
-			if (flow.ribbon) {
-				this.#ribbonCoords[i * 3] = site.u!;
-				this.#ribbonCoords[i * 3 + 1] = site.v!;
-				this.#ribbonCoords[i * 3 + 2] = site.w!;
-			}
-			this.alive[i] = 1;
-			this.pooled[i] = 0;
-			this.#age[i] = 0;
-			this.#life[i] = (spec.lifeLo + rng() * (spec.lifeHi - spec.lifeLo)) * site.life;
-			this.pos[i * 3] = site.x;
-			this.pos[i * 3 + 1] = site.y;
-			this.pos[i * 3 + 2] = site.z;
-			this.vel[i * 3] = site.vx;
-			this.vel[i * 3 + 1] = site.vy;
-			this.vel[i * 3 + 2] = site.vz;
-			this.fade[i] = 0;
-			this.#hood.forget(i);
-			this.#born += 1;
-		}
-	}
-
-	/** Where this population's mass stands, fade-weighted. */
-	measure(out: TracerReading): void {
-		let mass = 0;
-		let cx = 0;
-		let cy = 0;
-		let cz = 0;
-		let reach = 0;
-		let speed = 0;
-		let count = 0;
-		for (let i = 0; i < this.capacity; i += 1) {
-			if (!this.alive[i]) continue;
-			const w = this.fade[i];
-			const x = this.pos[i * 3];
-			const y = this.pos[i * 3 + 1];
-			const z = this.pos[i * 3 + 2];
-			mass += w;
-			cx += x * w;
-			cy += y * w;
-			cz += z * w;
-			const r = Math.hypot(x, y, z);
-			if (r > reach) reach = r;
-			speed += Math.hypot(this.vel[i * 3], this.vel[i * 3 + 1], this.vel[i * 3 + 2]);
-			count += 1;
-		}
-		if (mass > 1e-6) {
-			out.x = cx / mass;
-			out.y = cy / mass;
-			out.z = cz / mass;
-		} else {
-			out.x = 0;
-			out.y = 0;
-			out.z = 0;
-		}
-		out.reach = reach;
-		out.speed = count > 0 ? speed / count : 0;
+		this.#landed = landed;
 	}
 
 	/**
-	 * The population quantized for a text baseline: band masses a reviewer can
-	 * read, and a hash of the fine occupancy grid a tuning drift cannot dodge.
-	 * Everything is quantized before it is printed or hashed, so float dust in
-	 * the last bits cannot rewrite a golden.
+	 * One step of R-28's rewind. Every tracer goes back along the path it
+	 * took and grows younger as it goes, and what had come to rest is in
+	 * flight again.
 	 */
-	digest(): TracerDigest {
-		const bands: [number, number, number, number] = [0, 0, 0, 0];
-		const rings: [number, number, number] = [0, 0, 0];
-		// 6 x 6 x 4 cells over x,y in [-1.65, 1.65] and z in [0, 2.2].
-		const grid = new Float32Array(6 * 6 * 4);
+	#unwind(memory: PathMemory): void {
+		if (!memory.unwind(this.pos, this.vel, this.alive)) return;
 		for (let i = 0; i < this.capacity; i += 1) {
 			if (!this.alive[i]) continue;
-			const w = this.fade[i];
-			const x = this.pos[i * 3];
-			const y = this.pos[i * 3 + 1];
-			const z = this.pos[i * 3 + 2];
-			const band = Math.min(3, Math.max(0, Math.floor(z / 0.55)));
-			bands[band] += w;
-			const r = Math.hypot(x, y);
-			rings[r < 0.5 ? 0 : r < 1 ? 1 : 2] += w;
-			const gx = Math.min(5, Math.max(0, Math.floor(((x + 1.65) / 3.3) * 6)));
-			const gy = Math.min(5, Math.max(0, Math.floor(((y + 1.65) / 3.3) * 6)));
-			const gz = Math.min(3, Math.max(0, Math.floor((z / 2.2) * 4)));
-			grid[(gz * 6 + gy) * 6 + gx] += w;
+			this.pooled[i] = 0;
+			this.#age[i] = Math.max(0, this.#age[i] - REWIND.youth * STEP_S);
+			this.youth[i] = 1 - Math.min(1, this.#age[i] / this.#life[i]);
+			for (let axis = 0; axis < 3; axis += 1) {
+				const at = i * 3 + axis;
+				this.wake[at] += (this.pos[at] - this.wake[at]) * WAKE_GAIN;
+			}
 		}
-		let hash = 0x811c9dc5;
-		for (let c = 0; c < grid.length; c += 1) {
-			// Half-unit mass buckets: coarse enough to survive float dust, fine
-			// enough that a moved population cannot keep its hash.
-			hash ^= Math.round(grid[c] * 2) & 0xff;
-			hash = Math.imul(hash, 0x01000193);
+		this.trail.advance(this.pos, this.alive);
+		this.#pooledCount = 0;
+		this.#landed = 0;
+	}
+
+	/**
+	 * How much further off its path seat `i` stands this step than last, by its
+	 * row's habit, into `offPath`. Only the part across its motion counts: a
+	 * habit bends a path and never hurries matter along it. A channel shows as
+	 * much of it as it shows of its unrest, so a strike stays one clean event.
+	 * A coherent form quiets it the way it quiets the churn, or a snaking rope
+	 * would step off the wall of the whirl that carries it and fall.
+	 */
+	#standOff(i: number, habit: HabitSpec, tSec: number): void {
+		const speed = Math.hypot(parcel.vx, parcel.vy, parcel.vz);
+		this.#travelled[i] += speed * STEP_S;
+		habitOffset(habit, strandOf(i, habit), this.#travelled[i], tSec, this.#seed, offPath);
+		if (speed > 1e-3) {
+			const along =
+				(offPath.x * parcel.vx + offPath.y * parcel.vy + offPath.z * parcel.vz) / (speed * speed);
+			offPath.x -= along * parcel.vx;
+			offPath.y -= along * parcel.vy;
+			offPath.z -= along * parcel.vz;
 		}
-		const quantize = (v: number) => Math.round(v * 10) / 10;
-		return {
-			live: this.#live,
-			born: this.#born,
-			pooled: this.#pooledCount,
-			bands: [quantize(bands[0]), quantize(bands[1]), quantize(bands[2]), quantize(bands[3])],
-			rings: [quantize(rings[0]), quantize(rings[1]), quantize(rings[2])],
-			grid: (hash >>> 0).toString(16).padStart(8, '0')
-		};
+		const stood = this.#stoodOff;
+		const shown = this.#restless * (1 - sample.calm);
+		const x = offPath.x * shown;
+		const y = offPath.y * shown;
+		const z = offPath.z * shown;
+		offPath.x = x - stood[i * 3];
+		offPath.y = y - stood[i * 3 + 1];
+		offPath.z = z - stood[i * 3 + 2];
+		stood[i * 3] = x;
+		stood[i * 3 + 1] = y;
+		stood[i * 3 + 2] = z;
+	}
+
+	/** Refreshes one tracer's churn from the curl noise where it stands. */
+	#churnAt(i: number, grain: number, tSec: number): void {
+		const scale = this.spec.turbScale * grain;
+		curl(parcel.x * scale, parcel.y * scale, parcel.z * scale - tSec * CHURN_SCROLL, swirl);
+		this.#curl[i * 3] = swirl.x;
+		this.#curl[i * 3 + 1] = swirl.y;
+		this.#curl[i * 3 + 2] = swirl.z;
+	}
+
+	/**
+	 * The demonstration pulls material coordinates of a single solid. Solids
+	 * stay attached, and imagined currents give way to their medium on release.
+	 */
+	#followRibbon(i: number, ribbon: RibbonFlow, dt: number): void {
+		const coords = this.#ribbonCoords;
+		ribbonPoint(ribbon, coords[i * 3], coords[i * 3 + 1], coords[i * 3 + 2], ribbonTarget);
+		const attachment = ribbon.current?.attachment ?? 1;
+		if (attachment <= 0) return;
+		const tx = (ribbonTarget.x - parcel.x) / dt;
+		const ty = (ribbonTarget.y - parcel.y) / dt;
+		const tz = (ribbonTarget.z - parcel.z) / dt;
+		parcel.vx += (tx - parcel.vx) * attachment;
+		parcel.vy += (ty - parcel.vy) * attachment;
+		parcel.vz += (tz - parcel.vz) * attachment;
+		this.pooled[i] = 0;
+	}
+
+	/** How much of a tracer's body shows this step. */
+	#fadeOf(i: number, t01: number, life: number, ribbon: RibbonFlow | undefined): number {
+		if (ribbon) {
+			const shown = Math.min(this.#age[i] / 0.12, 1);
+			const current = ribbon.current;
+			return current
+				? shown * (1 - current.pulse * 0.5 * (1 - currentPulse(current, this.#ribbonCoords[i * 3])))
+				: shown;
+		}
+		// The ramp-in is capped by the tracer's own life, or a short-fused strike
+		// parcel would spend its whole life under the chip cutoff and the strike
+		// would render as a pile of separate grid-sized chips.
+		const shown = Math.min(this.#age[i] / showsOver(life), 1) * (1 - t01);
+		// Where the spell lets go a melting row thins to nothing, steeply, so a
+		// crown never freezes into stray grid-sized chips.
+		return this.pooled[i] ? shown : shown * bodyKept(this.spec, sample.fed);
 	}
 }

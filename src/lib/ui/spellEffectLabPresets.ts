@@ -4,79 +4,11 @@
 // signs. This list is also the golden corpus: every preset owes a plan text, a
 // set of cast motion PNGs and a set of look snapshots.
 
-import { normalizeAngleDeg } from '../utils/geometry.js';
-import type { Recognition } from '../types.js';
+import { FORM_PRESETS } from './spellEffectLabFormPresets.js';
+import { KIND_PRESETS } from './spellEffectLabKindPresets.js';
+import { inward, presetSign, signsAt, type LabPreset } from './spellEffectLabSigns.js';
 
-interface PresetSignSpec {
-	id: string;
-	manifestation: string;
-	/** Ring position bearing: 0 = east, 90 = top. */
-	angleDeg: number;
-	/** Bearing the sign points toward. */
-	facingDeg: number;
-	radialFacing?: Recognition['radialFacing'];
-	sizeNorm?: number;
-}
-
-export interface LabPreset {
-	id: string;
-	label: string;
-	description: string;
-	/** A material-specific example can override the lab's water default. */
-	sigil?: string;
-	signs: Recognition[];
-}
-
-function presetSign({
-	id,
-	manifestation,
-	angleDeg,
-	facingDeg,
-	radialFacing = 'unclear',
-	sizeNorm = 0.16
-}: PresetSignSpec): Recognition {
-	// Facing travels the way real recognitions carry it: as the ML pose head's
-	// rotationOffsetDeg (see `readFacing` in compiler/reading/facing.ts).
-	const twistDeg = facingDeg - (angleDeg + 180);
-	return {
-		candidateId: `preset-${id}-${angleDeg}`,
-		strokeIds: [],
-		id,
-		displayName: id,
-		kind: 'sign',
-		recognized: true,
-		recognitionStatus: 'valid',
-		confidence: 0.92,
-		neatness: 0.88,
-		layer: 'outer',
-		nearBoundary: false,
-		angleDeg,
-		radiusNorm: 0.8,
-		sizeNorm,
-		lengthNorm: 0.5,
-		orientationDeg: facingDeg % 180,
-		directedOrientationDeg: facingDeg,
-		rotationOffsetDeg: normalizeAngleDeg(-(twistDeg + angleDeg + 90)),
-		radialFacing,
-		overdrawAmount: 0,
-		element: null,
-		semantic: { manifestation, directionMode: 'inward' },
-		referenceSizeNorm: sizeNorm,
-		shape: {},
-		diagnostics: { ml: { accepted: true } }
-	} as unknown as Recognition;
-}
-
-function inward(angleDeg: number): number {
-	return (angleDeg + 180) % 360;
-}
-
-function signsAt(
-	angles: number[],
-	spec: (angleDeg: number) => Omit<PresetSignSpec, 'angleDeg'>
-): Recognition[] {
-	return angles.map((angleDeg) => presetSign({ angleDeg, ...spec(angleDeg) }));
-}
+export type { LabPreset };
 
 export const LAB_PRESETS: LabPreset[] = [
 	{
@@ -322,7 +254,9 @@ export const LAB_PRESETS: LabPreset[] = [
 				facingDeg: (inward(angleDeg) + 45) % 360
 			}))
 		]
-	}
+	},
+	...KIND_PRESETS,
+	...FORM_PRESETS
 ];
 
 export function presetById(id: string): LabPreset {

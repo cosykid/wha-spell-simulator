@@ -23,9 +23,15 @@ import { dispersionFan, vesselFan } from './tracks/fan.js';
 import { holdTrack } from './tracks/hold.js';
 import { intakeTrack } from './tracks/intake.js';
 import { aimJet, defaultJet, exhaustJet } from './tracks/jet.js';
+import { lanceTrack } from './tracks/lance.js';
+import { orbitTrack } from './tracks/orbit.js';
 import { ambientShimmer } from './tracks/shimmer.js';
-import { circulationVortex } from './tracks/vortex.js';
+import { sprayTrack } from './tracks/spray.js';
+import { volleyTrack, waveTrack } from './tracks/throws.js';
+import { cloudTrack, crumbleTrack, floatTrack, gatherTrack } from './tracks/verbs.js';
+import { circulationVortex, spoutVortex } from './tracks/vortex.js';
 import { weaveTrack } from './tracks/weave.js';
+import { whirlpoolTrack } from './tracks/whirlpool.js';
 import { hashHex, hashSeed } from '../rng.js';
 import type {
 	Population,
@@ -53,6 +59,7 @@ const OUTER_LAYER = 'outer';
  */
 const NOTE_FOR_TRACK: Record<string, ScoreNote> = {
 	'fan-dispersion': 'dispersion-leak',
+	'spray-dispersion': 'dispersion-leak',
 	'fan-vessel': 'routed-vessel'
 };
 
@@ -102,11 +109,22 @@ function perform(plan: SpellPlan, population: Population): Performance {
 	const manifested = [
 		weaveTrack(plan, population),
 		aimJet(plan, population),
+		lanceTrack(plan, population),
+		waveTrack(plan, population),
 		exhaustJet(plan, population),
+		volleyTrack(plan, population),
 		dispersionFan(plan, population),
+		sprayTrack(plan, population),
 		circulationVortex(plan, population),
+		spoutVortex(plan, population),
 		holdTrack(plan, population),
 		vesselFan(plan, population),
+		cloudTrack(plan, population),
+		gatherTrack(plan, population),
+		floatTrack(plan, population),
+		crumbleTrack(plan, population),
+		orbitTrack(plan, population),
+		whirlpoolTrack(plan),
 		intakeTrack(plan)
 	];
 	for (const track of manifested) {
@@ -146,7 +164,13 @@ export function compileScore(plan: SpellPlan, spellIR: CastSource): SpellScore {
 	// itself and the pull coupling, set their own population and ignore this.
 	const population: Population = plan.mode === 'manipulate' ? 'ambient' : 'own';
 	const { tracks, notes } = perform(plan, population);
-	const layer: ScoreLayer = { id: OUTER_LAYER, aperture: plan.aperture, tracks };
+	const layer: ScoreLayer = {
+		id: OUTER_LAYER,
+		aperture: plan.aperture,
+		exhaust: plan.exhaust,
+		hardness: plan.hardness,
+		tracks
+	};
 
 	const score: Omit<SpellScore, 'signature'> = {
 		version: 1,
@@ -154,6 +178,7 @@ export function compileScore(plan: SpellPlan, spellIR: CastSource): SpellScore {
 		sigil: plan.sigil,
 		element: plan.element,
 		focus: plan.focus,
+		echo: plan.verbs.echo,
 		totalMs,
 		beats: buildBeats(totalMs),
 		layers: [layer],

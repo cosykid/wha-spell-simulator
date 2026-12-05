@@ -1,0 +1,106 @@
+cast float
+
+@0850ms beat=charge beatT=0.8673
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=21.7311 drive=1.0000
+  ink=0.0898 marks=115 born=115 parcels=313
+  at=(-0.0389, -0.0168, 0.1130) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1994 cap=0.1000 crest=0.2385 inhale=0.7523 presence=0.3594 reach=1.5867 speed=0.1961 turn=0.1768
+  tracers settled=11 bands=[76.0 0.0 0.0 0.0] rings=[0.0 20.8 55.2] grid=7f173478
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=0 parcels=737
+  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
+  detail breadth=0.0000 crest=0.0000 front=0.0000 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track float-sign kind=float look=body population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=0 parcels=1550
+  at=(0.0000, 0.0000, 0.0000) tip=(0.0000, 0.0000, 0.0000)
+  detail breadth=0.0000 crest=0.0000 girth=1.0655 height=1.9000 reach=0.0000 speed=0.0000 turn=0.0000 turned=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@1100ms beat=strike beatT=0.3750
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=20.3055 drive=1.0000
+  ink=0.0691 marks=158 born=158 parcels=313
+  at=(-0.0570, -0.0367, 0.1051) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1909 cap=0.1000 crest=0.2305 inhale=0.8313 presence=0.2765 reach=1.6012 speed=0.2234 turn=0.1690
+  tracers settled=31 bands=[107.1 0.0 0.0 0.0] rings=[0.0 24.4 82.7] grid=7e53d2b7
+  ceiling none
+track burst kind=burst look=core population=own emission=99.7790 drive=0.8738
+  ink=0.9400 marks=98 born=98 parcels=737
+  at=(-0.0131, 0.0014, 0.4378) tip=(0.0787, 0.0000, 0.0024)
+  detail breadth=0.1454 crest=1.0948 front=0.0787 reach=1.1392 speed=4.0991 turn=-0.0039
+  tracers settled=0 bands=[19.7 9.6 0.0 0.0] rings=[29.3 0.0 0.0] grid=5febb446
+  ceiling none
+track float-sign kind=float look=body population=own emission=90.1190 drive=1.0000
+  ink=0.3750 marks=21 born=21 parcels=1550
+  at=(-0.0817, 0.0182, 0.3204) tip=(0.0000, 0.0000, 0.9573)
+  detail breadth=0.7330 crest=0.5388 girth=1.0655 height=0.9573 reach=1.2487 speed=0.4073 turn=0.0400 turned=0.0275
+  tracers settled=0 bands=[5.0 0.2 0.0 0.0] rings=[0.8 4.0 0.4] grid=b6ef2bd5
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@1600ms beat=body beatT=0.1974
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=17.1013 drive=1.0000
+  ink=0.0263 marks=194 born=194 parcels=313
+  at=(-0.0986, -0.0802, 0.0788) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.1626 cap=0.1000 crest=0.2290 inhale=0.5500 presence=0.1052 reach=1.5245 speed=0.2155 turn=0.1430
+  tracers settled=60 bands=[123.7 0.0 0.0 0.0] rings=[0.0 26.6 97.1] grid=a71dc0f6
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.4396
+  ink=0.0000 marks=173 born=191 parcels=737
+  at=(0.0386, -0.0461, 1.0624) tip=(0.3306, 0.0000, 0.0099)
+  detail breadth=0.2154 crest=4.1854 front=0.3306 reach=4.2932 speed=1.1243 turn=0.0187
+  tracers settled=0 bands=[1.7 29.6 10.5 5.5] rings=[46.1 1.1 0.0] grid=72f43365
+  ceiling none
+track float-sign kind=float look=body population=own emission=90.1190 drive=1.0000
+  ink=0.4700 marks=132 born=132 parcels=1550
+  at=(0.0624, -0.0454, 0.9350) tip=(0.0000, 0.0000, 2.0423)
+  detail breadth=0.6449 crest=1.9290 girth=1.0655 height=2.0423 reach=2.1539 speed=0.5824 turn=0.0429 turned=0.1375
+  tracers settled=0 bands=[24.6 39.3 22.7 10.8] rings=[27.2 66.1 4.2] grid=78813427
+  ceiling none
+residue stained=1 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@2600ms beat=body beatT=0.8553
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=7.2621 drive=1.0000
+  ink=0.0112 marks=230 born=234 parcels=313
+  at=(-0.0464, -0.0545, 0.0433) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2004 cap=0.1000 crest=0.2020 inhale=0.5500 presence=0.0447 reach=1.5672 speed=0.1735 turn=0.1047
+  tracers settled=176 bands=[110.3 0.0 0.0 0.0] rings=[0.0 15.7 94.7] grid=f2781d00
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0143
+  ink=0.0000 marks=0 born=191 parcels=737
+  at=(0.0000, 0.0000, 0.0000) tip=(0.4691, 0.0000, 0.0141)
+  detail breadth=0.0000 crest=0.0000 front=0.4691 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track float-sign kind=float look=body population=own emission=90.1190 drive=1.0000
+  ink=0.4700 marks=361 born=361 parcels=1550
+  at=(-0.0548, 0.0371, 1.0155) tip=(0.0000, 0.0000, 2.0423)
+  detail breadth=0.6309 crest=1.9833 girth=1.0655 height=2.0423 reach=2.2374 speed=0.4044 turn=0.0543 turned=0.3575
+  tracers settled=0 bands=[58.5 88.9 106.4 26.4] rings=[112.4 133.7 34.1] grid=e5545244
+  ceiling none
+residue stained=1 mark=0.0 heat=0.0 puffs=0 grid=61f15005
+
+@3300ms beat=release beatT=0.6316
+track shimmer-ambient kind=shimmer look=skin population=ambient emission=0.0000 drive=1.0000
+  ink=0.0000 marks=217 born=237 parcels=313
+  at=(-0.0569, -0.1077, 0.0262) tip=(0.0000, 0.0000, 0.5000)
+  detail breadth=1.2764 cap=0.1000 crest=0.1888 inhale=0.3605 presence=0.0000 reach=1.5101 speed=0.1667 turn=0.1017
+  tracers settled=197 bands=[82.2 0.0 0.0 0.0] rings=[0.0 6.5 75.7] grid=6922738e
+  ceiling none
+track burst kind=burst look=core population=own emission=0.0000 drive=0.0000
+  ink=0.0000 marks=0 born=191 parcels=737
+  at=(0.0000, 0.0000, 0.0000) tip=(0.4742, 0.0000, 0.0142)
+  detail breadth=0.0000 crest=0.0000 front=0.4742 reach=0.0000 speed=0.0000 turn=0.0000
+  tracers settled=0 bands=[0.0 0.0 0.0 0.0] rings=[0.0 0.0 0.0] grid=725c3305
+  ceiling none
+track float-sign kind=float look=body population=own emission=0.0000 drive=1.0000
+  ink=0.0000 marks=410 born=410 parcels=1550
+  at=(-0.0229, 0.0146, 1.0412) tip=(0.0000, 0.0000, 2.0423)
+  detail breadth=0.6497 crest=2.0104 girth=1.0655 height=2.0423 reach=2.1847 speed=0.3078 turn=0.0855 turned=0.5115
+  tracers settled=0 bands=[40.0 106.7 124.6 21.6] rings=[116.9 133.1 42.8] grid=933e1d4b
+  ceiling none
+residue stained=0 mark=0.0 heat=0.0 puffs=0 grid=61f15005

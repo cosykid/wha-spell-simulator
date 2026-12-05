@@ -138,6 +138,17 @@ test('levitation becomes buoyancy pressing inward from where the sign sits', () 
 	assert.ok(source.at.y < 0, 'bearing 90 is above the ring center in screen coordinates');
 });
 
+test('a float sign still presses as buoyancy, as it did while the dictionary called it levitation', () => {
+	const floated = buildSpellField(
+		reading([sign({ manifestation: 'float', bearingDeg: 90, power: 0.4 })])
+	);
+	const levitated = buildSpellField(
+		reading([sign({ id: 'float', manifestation: 'levitation', bearingDeg: 90, power: 0.4 })])
+	);
+	assert.deepEqual(floated, levitated);
+	assert.equal((floated.sources[0] as BuoyancySource).kind, 'buoyancy');
+});
+
 test("a region sign jets along the reading's facing, not along its own bearing", () => {
 	const field = buildSpellField(
 		reading([sign({ manifestation: 'directed', bearingDeg: 270, twistDeg: 90 })])
