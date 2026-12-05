@@ -1,0 +1,169 @@
+{
+	"type": "SpellIR",
+	"active": false,
+	"prepared": true,
+	"valid": true,
+	"status": "Prepared spell",
+	"activatedAt": null,
+	"element": "fire",
+	"sigil": "fire",
+	"elementConfidence": 1,
+	"primarySizeNorm": 0.1524,
+	"sizeRatio": 0.5079,
+	"strength": 0.254,
+	"effectScale": 1.6,
+	"primaryManifestation": "aura",
+	"manifestations": {
+		"aura": {
+			"strength": 1
+		}
+	},
+	"reading": {
+		"signs": [
+			{
+				"id": "column",
+				"manifestation": "column",
+				"at": {
+					"x": 0,
+					"y": -0.8
+				},
+				"length": 3.1416,
+				"facing": {
+					"x": 0,
+					"y": 1
+				},
+				"facingClass": "inward",
+				"facingSource": "ml-pose",
+				"facingTrust": 0.8324,
+				"power": 0.766
+			},
+			{
+				"id": "column",
+				"manifestation": "column",
+				"at": {
+					"x": -0.6928,
+					"y": 0.4
+				},
+				"length": 3.1416,
+				"facing": {
+					"x": 0.866,
+					"y": -0.5
+				},
+				"facingClass": "inward",
+				"facingSource": "ml-pose",
+				"facingTrust": 0.8324,
+				"power": 0.766
+			},
+			{
+				"id": "column",
+				"manifestation": "column",
+				"at": {
+					"x": 0.6928,
+					"y": 0.4
+				},
+				"length": 3.1416,
+				"facing": {
+					"x": -0.866,
+					"y": -0.5
+				},
+				"facingClass": "inward",
+				"facingSource": "ml-pose",
+				"facingTrust": 0.8324,
+				"power": 0.766
+			}
+		],
+		"sigil": "fire",
+		"element": "fire",
+		"quality": 0.984,
+		"symmetry": 3,
+		"notes": ["snapped-3-fold"]
+	},
+	"plan": {
+		"version": 1,
+		"sigil": "fire",
+		"element": "fire",
+		"mode": "create",
+		"aim": {
+			"x": 0,
+			"y": 0,
+			"z": 7.5398
+		},
+		"dispersion": 0,
+		"circulation": 0,
+		"budget": 9.4248,
+		"sites": {
+			"column": [
+				{
+					"at": {
+						"x": 0,
+						"y": -0.8
+					},
+					"facing": {
+						"x": 0,
+						"y": 1
+					}
+				},
+				{
+					"at": {
+						"x": -0.6928,
+						"y": 0.4
+					},
+					"facing": {
+						"x": 0.866,
+						"y": -0.5
+					}
+				},
+				{
+					"at": {
+						"x": 0.6928,
+						"y": 0.4
+					},
+					"facing": {
+						"x": -0.866,
+						"y": -0.5
+					}
+				}
+			],
+			"dispersion": []
+		},
+		"aperture": {
+			"kind": "disc"
+		},
+		"exhaust": {
+			"x": 0,
+			"y": 0,
+			"z": 0
+		},
+		"hardness": 0,
+		"reach": 1,
+		"hold": null,
+		"intake": null,
+		"vessel": null,
+		"weave": null,
+		"focus": 1,
+		"quality": 0.984,
+		"symmetry": 3,
+		"couplings": [],
+		"notes": []
+	},
+	"direction": {
+		"x": 0,
+		"y": -0.6691,
+		"z": 0.7431,
+		"xTiltDeg": 0,
+		"yTiltDeg": -42,
+		"tiltFromZDeg": 42
+	},
+	"directionCoherence": 0.6691,
+	"gravity": 1,
+	"force": 0.62,
+	"spread": 0.48,
+	"focus": 0.65,
+	"range": 0.55,
+	"duration": 5,
+	"stability": 0.72,
+	"quality": 0.72,
+	"neatness": 0.72,
+	"warnings": [],
+	"signature": "lab:fire:fire:plan1:create:fire/fire:b942:a0,0,754:d0:c0:s0,-80>0,100+-69,40>87,-50+69,40>-87,-50|-:f100:q98:n3:disc:x0,0,0:h0:r100:-:-:-:-:-:160:62:48:65:100:0:8:90:0:0:0:0:50:72:0:-42:34"
+}
