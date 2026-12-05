@@ -381,6 +381,25 @@ export const CAST_PROBES: CastProbe[] = [
 		}
 	]),
 
+	...on('held-whirl', [
+		{
+			atMs: BODY_MS,
+			of: 'vortex',
+			expect: { metric: 'detail', name: 'crest', above: 2.6 },
+			rulingId: 'R-18',
+			claim:
+				'the drive wins while driven: a grip does not wring a live whirl down onto its locus, so the funnel still stands to its crown'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'vortex',
+			expect: { metric: 'mass', axis: 'radius', below: 0.45 },
+			rulingId: 'R-21',
+			claim:
+				'the fusion takes the column whole: a ring a hand left lopsided still stands its funnel over the seal, not off toward the gap'
+		}
+	]),
+
 	...on('pull-vortex', [
 		{
 			atMs: BODY_MS,

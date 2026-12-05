@@ -49,6 +49,10 @@ be kept in sync by hand.
   authored as `levitation`. Weave/Stretch has R-22's solid-deformation
   demonstration for stone and crystal. See
   [`../compiler/CLAUDE.md`](../compiler/CLAUDE.md).
+- Re-authoring a sign's `semantic.manifestation` changes every saved spell that
+  drew it. A library replay names each stored sign from the running dictionary
+  by its id (`../ui/library/storedReading.ts`), the same answer a fresh cast of
+  the drawing gets. Sweep the library before shipping such an edit.
 - Unit tests read these files from disk. `tests/dictionaryFixtures.ts`
   `readRealDictionary()` parses the real JSON, so a template edit changes the
   outcome of `symbolRecognition`, `decomposition`, and `shapePlacement` tests.

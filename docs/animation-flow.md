@@ -167,6 +167,14 @@ has arrived: matter leaving the locus faster than `captureSpeed` (0.55) keeps
 its weight, arcs over and is caught on its way back. The fill counts the same
 way, so a column passing through a grip does not close it.
 
+**R-18, the whirl in a grip.** A whirl is driven too, and it turns in place, so
+it cannot outrun the spring and the plain sum wrings it onto the locus. The
+whirl's wall writes `turning`, the share of matter's motion it is turning
+there, and the hold gives back that share of its draw in its `gate`, once
+every term has added. A held funnel then stands as a free one does, and the
+pair still draws whatever has left the wall. Added 2026-12-05, when the
+library's held fire tornado came out as a spike.
+
 **R-20, fill to capacity.** The hold cell measures what its shell caught off
 the shared volume each step, whichever track threw it. `fill = 1 -
 exp(-purchase * held / fullMass)`, so only the share the pair has purchase on
