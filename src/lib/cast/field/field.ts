@@ -70,6 +70,13 @@ export interface FieldSample {
 	 */
 	grip: number;
 	/**
+	 * 0..1, how much of matter's motion a live whirl is turning here. R-18 gives
+	 * the drive the win while it lasts. A column outruns a pair's spring and a
+	 * whirl turns in place and cannot, so the pair reads this and draws only
+	 * the share no whirl is turning.
+	 */
+	turning: number;
+	/**
 	 * 0..1, how much of its ageing the spell suspends here. A grip and a grasp
 	 * keep what they hold (sections 6, 7), and a driven form feeds what rides it.
 	 */
@@ -109,6 +116,7 @@ export function blankSample(): FieldSample {
 		awayY: 0,
 		awayZ: 0,
 		grip: 0,
+		turning: 0,
 		keep: 0,
 		spend: 0,
 		grain: 1,
@@ -177,6 +185,7 @@ export class FlowField {
 		sample.awayY = 0;
 		sample.awayZ = 0;
 		sample.grip = 0;
+		sample.turning = 0;
 		sample.keep = 0;
 		sample.spend = 0;
 		sample.grain = 1;

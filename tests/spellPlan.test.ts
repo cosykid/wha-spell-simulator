@@ -505,6 +505,24 @@ test('[R-21] a helical intake feeding the clash spins the column into one vortex
 	assert.ok(!plan.notes.includes('inert-quadrupole'), 'a whirl is not cancelled ink');
 });
 
+test('[R-21] the fusion takes the column whole, so a lopsided whirl keeps no aim', () => {
+	// The library's own whirl seals: a hand leaves one of the four columns out.
+	const columns = [0, 90, 270].map((atDeg) => sign({ atDeg }));
+	const slantedPulls = [45, 135, 225, 315].map((atDeg) =>
+		sign({ manifestation: 'pull', atDeg, facingDeg: atDeg + 180 + 45 })
+	);
+	const standing = resolvePlan(reading(columns));
+	const spun = resolvePlan(reading([...columns, ...slantedPulls]));
+
+	assert.ok(Math.hypot(standing.aim.x, standing.aim.y) > 0.5, 'unspun, the gap leans the beam');
+	assert.ok(spun.notes.includes('spun-column'));
+	assert.deepEqual(
+		{ x: round(spun.aim.x), y: round(spun.aim.y), z: round(spun.aim.z) },
+		{ x: 0, y: 0, z: 0 },
+		'spun, nothing is left behind to read as an aim along the paper (R-31)'
+	);
+});
+
 test('[R-21] the whirl turns the way the pulls slant', () => {
 	const swirlOf = (twistDeg: number) =>
 		foldAggregate(

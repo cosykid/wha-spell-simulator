@@ -18,7 +18,8 @@
  * flow, so a live column outruns it. And the pair bears and counts only what
  * has arrived, so a column driven through the grip keeps its weight, arcs over
  * and is caught on its way back, and the grip closes on what it caught and not
- * on what is passing.
+ * on what is passing. A live whirl cannot outrun a spring, so the term gives
+ * back its draw on what the whirl is turning (`field/hold.ts`).
  *
  * The fill is measured, not kept in a ledger. R-20 is a claim about a
  * population, so the cell reads what is inside its own shell off the shared

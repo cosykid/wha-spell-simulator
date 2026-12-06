@@ -53,7 +53,8 @@ resolve. Each family owns a different verb and its own budget, so nothing overri
   classes, never on a threshold over fused geometry.
 - [`hold.ts`](plan/hold.ts) the spring · [`intake.ts`](plan/intake.ts) the ambient coupling ·
   [`focus.ts`](plan/focus.ts) the lens · [`spinUp.ts`](plan/spinUp.ts) R-21's fusion: a helical
-  intake feeding a clash column resolves as one vortex, never a beam with inflow branches.
+  intake feeding a clash column resolves as one vortex, never a beam with inflow branches. It
+  takes the column whole, so a ring a hand left lopsided keeps no aim to lean or throw.
 - [`snap.ts`](plan/snap.ts) — the canon-snap seam, shipping empty. Its header documents the
   fingerprint scheme.
 - [`weave.ts`](plan/weave.ts) — R-22's solid targets and R-23's explicitly imagined elemental currents.

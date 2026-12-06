@@ -255,6 +255,30 @@ export const LAB_PRESETS: LabPreset[] = [
 			}))
 		]
 	},
+	{
+		id: 'held-whirl',
+		label: 'Columns ×3 + pulls ×4 + levitation ×8 — held fire whirl',
+		description:
+			'R-21 and R-18 as a hand draws them: a whirl with one column left out, inside a levitation ring. The fusion takes the lopsided column whole and the grip yields to the live turn, so one funnel stands on the seal.',
+		sigil: 'fire',
+		signs: [
+			...signsAt([0, 90, 270], (angleDeg) => ({
+				id: 'column',
+				manifestation: 'column',
+				facingDeg: inward(angleDeg)
+			})),
+			...signsAt([45, 135, 225, 315], (angleDeg) => ({
+				id: 'pull',
+				manifestation: 'pull',
+				facingDeg: (inward(angleDeg) + 45) % 360
+			})),
+			...signsAt([22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], (angleDeg) => ({
+				id: 'levitation',
+				manifestation: 'levitation',
+				facingDeg: inward(angleDeg)
+			}))
+		]
+	},
 	...KIND_PRESETS,
 	...FORM_PRESETS
 ];

@@ -1,0 +1,23 @@
+plan v1
+sigil       fire
+element     fire
+mode        create
+budget      1.508
+aim         (0.000, 0.000, 0.000)
+dispersion  0.000
+circulation -10.082
+sites       column=[(0.800, 0.000)>(-1.000, 0.000); (0.000, -0.800)>(0.000, 1.000); (0.000, 0.800)>(0.000, -1.000)] dispersion=[]
+footprint   squeeze=0.333 axis=(0.000, 1.000)
+verbs       none
+focus       1.000
+quality     0.984
+symmetry    none
+aperture    disc
+exhaust     (0.000, 0.000, 0.000)
+hardness    0.000
+reach       1.000
+hold        at=(0.000, 0.000, 0.452) grip=3.217 spin=0.000 budget=4.021
+intake      none
+vessel      none
+couplings   hold captures burst+vortex
+notes       spun-column

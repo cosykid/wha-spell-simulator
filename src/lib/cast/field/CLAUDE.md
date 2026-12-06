@@ -97,6 +97,12 @@ combining, and a term may not invent another.
 - `grip`: how firmly a levitation pair grips matter here. Many terms bear
   weight and only a pair grips, so the hold is the one writer. What a grip
   holds the spell has not let go of (R-38 under R-18).
+- `turning`: how much of matter's motion a live whirl is turning here. The
+  whirl's wall is the one writer and the hold is the one reader. R-18 gives
+  the drive the win while it lasts, and a whirl cannot outrun a spring the
+  way a column does, so the pair gives back its draw on this share. It does
+  that in its `gate`, after every term has added, so the order terms were
+  added in does not matter and a cast with no whirl is summed as before.
 - `spend`: per second, how fast the spell spends matter here on top of its own
   ageing. The strongest term wins. A drain's eye writes it, and so do the gaps
   of an orbit.
@@ -107,10 +113,10 @@ combining, and a term may not invent another.
 sample once and then every term of the group adds to it. A term that assigns a
 channel has silently deleted every term before it.
 
-**Every share stays a share.** `hold`, `fed`, `calm`, `lift`, `grip`, `keep`
-and `loose` are read as 0 to 1. A term may scale a speed past one and never a
-share. A `keep` above one ages matter backward, and it then shows less than
-nothing. `tests/golden/cast.test.ts` samples every share of every preset at
+**Every share stays a share.** `hold`, `fed`, `calm`, `lift`, `grip`,
+`turning`, `keep` and `loose` are read as 0 to 1. A term may scale a speed past
+one and never a share. A `keep` above one ages matter backward, and it then
+shows less than nothing. `tests/golden/cast.test.ts` samples every share of every preset at
 every frame for this.
 
 **A push is not a drive.** Matter follows `ux uy uz` only as far as a term
@@ -244,5 +250,7 @@ it.
   the six terms R-24 to R-31 added, the train and the squeeze ·
   [`../../../../tests/castFlowForms.test.ts`](../../../../tests/castFlowForms.test.ts):
   the five terms R-33 to R-43 added, the beads and `grip` ·
+  [`../../../../tests/castHeldWhirl.test.ts`](../../../../tests/castHeldWhirl.test.ts):
+  R-18 for a whirl, on the summed flow and on a held cast ·
   [`../../../../tests/castUnrest.test.ts`](../../../../tests/castUnrest.test.ts):
   the fingers and the walking foot.

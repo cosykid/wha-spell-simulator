@@ -312,6 +312,16 @@ The resolution is the move R-08 makes for dispersion: a conflict with no spatial
 answer gets a temporal one. `captureSpeed` is this ruling's constant rather than
 a stopgap awaiting one.
 
+**Amended 2026-12-05: a whirl is a drive too.** A column wins while driven
+because it outruns the spring. A whirl turns in place and outruns nothing, so
+once the flow became one sum again the spring wrung a held whirl onto the hover
+locus as a spike. That was the library's held fire tornado. The pair now gives
+back its draw on whatever a live whirl is turning. The whirl's wall says what it
+turns, as `turning` on the flow's sample, and the hold term returns that share
+of its spring once every term has been summed. Where nothing turns the sum is
+what it was. As the turn winds down the grip takes the funnel in, which is the
+coast this ruling already gave it.
+
 ## R-19 — Chevron fusion `[ruled]`
 
 **Two agreeing radial chevrons complete a fence**, provided they span at least
@@ -399,6 +409,15 @@ is a new ruling.
 A pull-only helix is untouched: with no clash there is no column to spin, so
 Grasping Wind keeps its intake track and its hollow climbing eye (R-13,
 `pull-vortex`).
+
+**Amended 2026-12-05: the fusion takes the column whole.** The first reading
+spent only the aim's height and kept whatever the columns leaned sideways. A
+hand leaves a ring of columns unbalanced, and the library's own fire tornado
+draws three of four, so that remainder was a third of the column. R-31 then
+read it as an aim along the paper and threw fronts across the page out of a
+seal that drew a whirl. A whirl stands where its inflow meets, and a lopsided
+ring does not move that place, so the fused plan keeps no aim at all. The
+`held-whirl` preset draws that ring and pins it.
 
 ## R-22 — Weave / Ribbon / Stretch `[canon effect, demonstration motion]`
 
