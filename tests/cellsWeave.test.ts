@@ -8,8 +8,7 @@ import { readPresetSeal } from '../src/lib/ui/spellEffectLab.js';
 import { presetById } from '../src/lib/ui/spellEffectLabPresets.js';
 import { weaveHint } from '../src/lib/ui/weaveHint.js';
 import { digest } from '../src/lib/cast/volume/census.js';
-import { ribbonNormal, ribbonPoint, type RibbonFlow } from '../src/lib/cast/volume/ribbon.js';
-import { depositSheet } from '../src/lib/cast/volume/sheetDeposit.js';
+import { ribbonPoint, type RibbonFlow } from '../src/lib/cast/volume/ribbon.js';
 import { advanceTo, castFor, disposeCast, reportOf, reportsOf } from './castHarness.js';
 
 const SOURCE = { signature: 'weave-law', duration: 5 };
@@ -140,8 +139,7 @@ test('[R-22] deformation replay is identical fresh or in display frames', () => 
 test('[R-22] stretching makes the solid longer and thinner with a continuous broad face', () => {
 	const flow: RibbonFlow = { length: 3, width: 0.65, stretch: 0, materialCount: 650 };
 	const a = { x: 0, y: 0, z: 0 },
-		b = { ...a },
-		normal = { ...a };
+		b = { ...a };
 	ribbonPoint(flow, 0.5, 0, -1, a);
 	ribbonPoint(flow, 0.5, 0, 1, b);
 	const initialThickness = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -153,16 +151,5 @@ test('[R-22] stretching makes the solid longer and thinner with a continuous bro
 		ribbonPoint(flow, u, -1, 0, a);
 		ribbonPoint(flow, u, 1, 0, b);
 		assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 0.6);
-		ribbonNormal(flow, u, normal);
-		assert.ok(Math.abs(Math.hypot(normal.x, normal.y, normal.z) - 1) < 1e-6);
 	}
-});
-
-test('[R-22] the shared volume preserves a broad face with a thin edge', () => {
-	const size = 56;
-	const field = new Float32Array(size ** 3);
-	depositSheet(field, size, 0.5, 0.5, 0.5, 0, 0, 1, 0.04, 12);
-	const at = (x: number, y: number, z: number) => field[(z * size + y) * size + x];
-	assert.ok(at(30, 28, 28) > 0);
-	assert.equal(at(28, 28, 30), 0);
 });

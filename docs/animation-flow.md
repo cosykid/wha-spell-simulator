@@ -472,6 +472,7 @@ What was not verified:
   reads as a pillar and a mound.
 - **The mesh skin moves the same way and was not looked at.** `?skin=mesh`
   draws the same tracers, so it has the motion. No frame of it was checked.
+  It was removed on 2026-12-07.
 - **The sound does not follow the unrest.** A surge is seen and not heard. The
   voice performs the score's envelopes, and the unrest lives below the score.
 
@@ -701,7 +702,8 @@ What was not verified:
 - The sound of the six new kinds was not listened to. Each borrows the voice
   of the nearest kind that has one.
 - The step was timed headless. No frame time was measured in a browser.
-- `?skin=mesh` was not looked at with any of the new kinds.
+- `?skin=mesh` was not looked at with any of the new kinds. It was removed on
+  2026-12-07.
 - Casts longer than five seconds were not looked at.
 
 ### What is deferred
@@ -1043,7 +1045,8 @@ What was not verified:
 - No cast was watched at full frame rate. The range sheet steps 160ms a
   frame, and none of the new forms was cast from a hand-drawn seal.
 - The sound of the new kinds was not listened to. Each borrows a voice.
-- `?skin=mesh` was not looked at with any of this.
+- `?skin=mesh` was not looked at with any of this. It was removed on
+  2026-12-07.
 - Casts longer than five seconds were not looked at. A long cast lays a stain
   for longer than any frame here shows.
 - The page's edge was not looked at with residue or with a spray near it.

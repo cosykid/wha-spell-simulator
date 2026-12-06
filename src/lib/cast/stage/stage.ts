@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { compileScore } from '../score/compileScore.js';
 import { pageAround } from '../volume/page.js';
-import { VOLUME_ANTIALIAS, VolumeStage } from '../volume/volumeStage.js';
+import { VolumeStage } from '../volume/volumeStage.js';
 import { PAINT_BURST, PAINT_EVERY } from '../volume/tuning.js';
 import { advanceCast, buildCast, disposeCast, type Cast } from './cast.js';
 import { aimPortalCamera, createPortalCamera } from './portalCamera.js';
@@ -41,9 +41,9 @@ export class CastStage implements CastEngine {
 	readonly #camera = createPortalCamera();
 	readonly #sealRoot = createSealRoot();
 	/**
-	 * The volume every cast is skinned with. It belongs to the stage rather than
-	 * to a cast: the polygonizer's buffers are the same for every spell, and a
-	 * cast only attaches its element row.
+	 * The volume every cast is painted with. It belongs to the stage rather than
+	 * to a cast: the painter's buffers and images are the same for every spell,
+	 * and a cast only attaches its element row.
 	 */
 	readonly #pigment: VolumeStage;
 	/** The compiled spell the running cast belongs to. A change restarts everything. */
@@ -59,7 +59,6 @@ export class CastStage implements CastEngine {
 
 	constructor(canvas: HTMLCanvasElement, options: CastStageOptions = {}) {
 		this.#surface = createStageSurface(canvas, {
-			antialias: VOLUME_ANTIALIAS,
 			preserveDrawingBuffer: options.preserveDrawingBuffer,
 			// A restored context has no uploaded geometry, so rebuild the cast rather
 			// than trusting what the last one left behind.
@@ -102,7 +101,7 @@ export class CastStage implements CastEngine {
 		const canvas = this.#surface.canvas;
 		const pigment = this.#pigment;
 		// Aimed before the cast is advanced, because the paint at the end of the
-		// call billboards the ambient washes against the camera.
+		// call draws the tracers through the camera.
 		aimPortalCamera(this.#camera, {
 			canvas,
 			ring,
@@ -111,9 +110,9 @@ export class CastStage implements CastEngine {
 
 		let paints = 0;
 		advanceCast(cast, tMs, (stepped, stepsLeft) => {
-			// The skin repolygonizes once per two steps of the product clock, and at
-			// most once per call however far behind it fell: the field is rebuilt
-			// from the live tracers every time, so a call that caught up simulates
+			// The volume paints once per two steps of the product clock, and at
+			// most once per call however far behind it fell: every image is redrawn
+			// from the live tracers each time, so a call that caught up simulates
 			// silently and paints only its final state. Painting every caught-up
 			// step is the catch-up spiral the prototype diagnosed.
 			const wanted = stepped.steps % PAINT_EVERY === 0;

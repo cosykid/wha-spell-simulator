@@ -436,10 +436,8 @@ coordinates deform and its thickness decreases as it extends. It neither emits
 new ribbons nor loses material through ordinary plume ageing. The final shape
 persists through release; the whole preview fades on the existing one-shot
 clock. That cleanup is not a claim that the solid disappears or that ending the
-spell automatically hardens crystal. Under the mesh skin, flattened deposits
-preserve the broad face inside the shared marching-cubes field. The wash
-painter draws the ribbon's tracers as one band and does not yet show a broad
-face. Classic remains frozen.
+spell automatically hardens crystal. The wash painter draws the ribbon's
+tracers as one band and does not yet show a broad face. Classic remains frozen.
 
 The compiler marks the stone and crystal demonstrations with `weave-solid-demo`.
 R-23 adds explicitly imagined effects for non-solid sigils. Those extensions do

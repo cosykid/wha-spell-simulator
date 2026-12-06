@@ -14,8 +14,9 @@ How matter moves was re-ruled on 2026-11-27 in
 in the last addendum here. What this document says about the pigment ramps and
 the paint cadence still stands. What it says about `TrackFlow`, spawn mouths,
 arms and per-kind forces is history. What it says about the skin, the chip
-law, the ground wash and the ambient washes now describes the marching-cubes
-body kept behind `?skin=mesh`. The last two addenda list which sections.
+law, the ground wash and the ambient washes describes the marching-cubes body,
+which was removed on 2026-12-07. Those sections are kept as the record of what
+was built and why it was replaced, and the last addendum lists what went.
 
 ## Why the hybrid substrate failed
 
@@ -561,6 +562,9 @@ raises its own spawn, not the push.
 
 ## 2026-10-06 addendum: the skin's fast paths
 
+The skin this addendum speeds up was removed on 2026-12-07, and the files it
+names went with it. The noise memo is the one part of it that still runs.
+
 A frame was profiled part by part on the real stage (hardware ANGLE Metal, a
 scripted 60fps clock, ten presets across every element): the skin was 75 to
 83 percent of it, the tracer physics under a fifth. The skin ran on three's
@@ -572,22 +576,21 @@ Cohesion, the next cost, measured every pair of deposits twice.
 
 What replaced each, all of it pixel-identical:
 
-- [`marchingField.ts`](../src/lib/cast/volume/marchingField.ts) keeps the
-  field and the box of it a paint touched. The wipe, the smoothing and the
-  polygonizer walk only that box, and every ball and sheet row walks only
-  its chord through the deposit. Cells outside are exactly zero, so the
-  bounded passes write the floats the whole-grid passes wrote.
-- [`polygonize.ts`](../src/lib/cast/volume/polygonize.ts) is three's
-  polygonizer kept to its arithmetic and its cell order, so the triangles
-  come out identical and in the same sequence. Order matters here, because
-  the ink skin blends without sorting.
+- `marchingField.ts` keeps the field and the box of it a paint touched. The
+  wipe, the smoothing and the polygonizer walk only that box, and every ball
+  and sheet row walks only its chord through the deposit. Cells outside are
+  exactly zero, so the bounded passes write the floats the whole-grid passes
+  wrote.
+- `polygonize.ts` is three's polygonizer kept to its arithmetic and its cell
+  order, so the triangles come out identical and in the same sequence. Order
+  matters here, because the ink skin blends without sorting.
 - The skin uploads only the vertices a paint wrote, through an update range
   on both attributes.
-- [`cohesion.ts`](../src/lib/cast/volume/cohesion.ts) counting-sorts the
-  deposits into contiguous cell runs and measures each pair once, crediting
-  both sides. That is exact for a reason worth keeping: every coordinate is
-  a float32 in [0, 1], and a double holds any sum of fewer than 2048 of them
-  exactly, so no visiting order can change a centroid.
+- `cohesion.ts` counting-sorts the deposits into contiguous cell runs and
+  measures each pair once, crediting both sides. That is exact for a reason
+  worth keeping: every coordinate is a float32 in [0, 1], and a double holds
+  any sum of fewer than 2048 of them exactly, so no visiting order can change
+  a centroid.
 - The noise memoizes its lattice hash. The hash is a pure function of three
   integers, and a cast's tracers share a few hundred lattice points.
 
@@ -619,9 +622,9 @@ crystal `levitation` 12.1 → 4.8ms). A held ball is still the heaviest cast,
 and what is left of it is inherent: nearly every deposit stands inside every
 other's cohesion radius, so the pairs are the work.
 
-Verification: [`castSkin.test.ts`](../tests/castSkin.test.ts) pins the field,
-the trimmed kernels, the bounded smoothing and the polygonizer against three's
-`MarchingCubes`, and cohesion against the walk it replaced, bit for bit.
+Verification: `castSkin.test.ts` pins the field, the trimmed kernels, the
+bounded smoothing and the polygonizer against three's `MarchingCubes`, and
+cohesion against the walk it replaced, bit for bit.
 [`castNoise.test.ts`](../tests/castNoise.test.ts) pins the memo against the
 sine. The cast tier's texts did not move (the tracers are untouched), the look
 tier passed without a regenerated baseline, and hardware captures of ten
@@ -1144,3 +1147,104 @@ What was not verified:
 - **A light cast leaves nothing to look at.** Its bleached mark is gone in a
   moment and it has no veil, so the afterglow of a light column is an empty
   page. That is the ruling and it is the quietest ending there is.
+
+## 2026-12-07 addendum: the mesh path is removed
+
+The 2026-11-28 addendum kept the marching-cubes body behind `?skin=mesh` until
+the look was settled. The wash painter shipped on 2026-12-05 and the removal
+was asked for, so the mesh path is gone. The stage has one painter and no flag
+chooses another.
+
+Everything this document says about the skin, the chip law, the ground wash,
+the ambient washes and the measured heat axis is now a record of what was
+built and why it was replaced. None of it describes running code.
+
+### What went
+
+- The mesh body and everything only it assembled: `meshBody.ts`, `skin.ts`,
+  `inkSkin.ts`, `marchingField.ts`, `polygonize.ts`, `cohesion.ts`,
+  `groundWash.ts`, `ambient.ts` and `sheetDeposit.ts`.
+- Its tables: `SKIN` in `elements.ts`, and `INK_STYLE`, `WASH` and
+  `ambientTint` in `pigment.ts`.
+- Its dials in `tuning.ts`: the marching-cubes block, the grid's footprint,
+  the ambient washes and the ground wash's gauge. The one number of that block
+  the tracers read, how far a wake lags, is now `WAKE_S`.
+- The gauges only it read: `VolumeSubstrate.skin`, `groundMass`, `heatBand`
+  and `drain`, the census's `groundMass`, `TracerPop.surfaceNormal` and
+  `ribbonNormal`.
+- The seam it stood behind. `BodyPainter` let the stage hold either painter.
+  With one left, `VolumeStage` holds the `WashPainter` itself.
+- The flags: `?skin=mesh`, `VOLUME_ANTIALIAS` and the stage surface's
+  `antialias` option. The drawing buffer is never multisampled.
+- Its tests: `castSkin.test.ts`, the chip law's test in `castVolume.test.ts`
+  and the sheet deposit's in `cellsWeave.test.ts`.
+
+### What stayed, and what reads it
+
+- The pigment ramps and the rim inks. The painter builds its program from
+  `rampGlsl` and draws its line in `INKS`.
+- `rampJs`. Nothing in the app samples a ramp on the CPU now. It stays as the
+  way a test reads the palette.
+- `Emitter.deposit`. The painter draws a tracer at its fade times its
+  channel's deposit, and the stain and a lit page read the same product.
+- The wake. The painter smears a dab back toward it.
+- `Emitter.drain`. It still ages a pool through the afterglow.
+- The melt of an unfed row. It was one of the chip law's four mitigations and
+  the only one that lived in the simulation.
+- The noise memo, from the fast paths of 2026-10-06.
+- The paint cadence, `PAINT_EVERY` and `PAINT_BURST`.
+
+The bake-off prototype under `src/routes/tools/proto-volume/` carries its own
+copy of the skin it was judged with. It imports nothing that went.
+
+### Two tests re-pinned
+
+- **The contour is ink, never light.** The test compared each rim ink with
+  its ramp at the ink skin's heat base. It now compares it with the ramp at
+  the wash row's own tone base, in `castWash.test.ts`. Every row passes.
+- **The afterglow dries a pool.** The test read the ground wash's gauge,
+  which went with the wash. It now reads the settled mass itself, and compares
+  a pool a second after the feed stops with the drain and without it.
+
+### Verification, as run
+
+- `npm run lint` and `npm run check`: clean.
+- `npm run test:unit`: 746 passed, eleven fewer than before. Nine were
+  `castSkin.test.ts`, one the chip law and one the sheet deposit.
+- `npm run test:golden`: 123 passed. No plan or cast baseline moved, because
+  no arithmetic in the simulation was touched.
+- `npm run build`, then the whole e2e suite against that build: 197 passed
+  and the 4 database specs skipped. All 145 stage look frames matched their
+  baselines and none was re-recorded. The 7 failures were classic look frames,
+  which the next section is about.
+- The 33 classic look frames again, after the change the next section
+  describes, against this build and against a build of untouched `main`: all
+  33 passed on both. The stage frames were not run a second time, because that
+  change only alters what a classic case installs in the page.
+
+Not verified: no frame was timed after the removal. The painter was already
+the only thing the stage ran, so the cost in the 2026-11-28 and 2026-12-05
+addenda should stand, and it was not measured again.
+
+### The classic look frames moved, and why
+
+Classic imports nothing that went. Seven of its 33 frozen look frames still
+missed their tolerance once the mesh path was gone, where four do on `main`.
+The cause was in the test and in neither engine.
+
+The look tier seeds `Math.random` in the page so classic paints the same
+particles every run. The page draws from that stream before classic does.
+three.js stamps a UUID on every object it builds, four draws each, and its
+modules build scratch objects as they load. `ambient.ts` was the last user of
+`InstancedMesh`, whose module keeps a scratch `Mesh`. With it out of the
+bundle the page draws 48 numbers before classic's first, where `main` draws
+60, and every classic particle lands somewhere else. Sweeping that count on
+two frames shows the frozen baselines were recorded at 76.
+
+The tier now hands classic the stream. It restarts when the lab's effect
+canvas gives out its 2d context, which classic takes once as it is built, and
+it restarts 76 draws into the seed. Classic then paints the frames its
+baselines hold whatever the bundle keeps. All 33 match on this tree and on a
+build of untouched `main`, the four that fail there today included. No
+baseline was re-recorded. The rule is in
+[`tests-e2e/CLAUDE.md`](../tests-e2e/CLAUDE.md).

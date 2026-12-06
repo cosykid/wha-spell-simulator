@@ -154,8 +154,8 @@ export function createJetCell(track: Track<'jet'>, ctx: CellContext): Cell {
 	// Quality is form roughness and never magnitude: a sloppier seal throws a
 	// more ragged column rather than a weaker one.
 	emitter.scatter = 0.15 + 0.45 * (1 - clamp(ctx.quality));
-	// The quiet plume runs a thinner body, not a smaller pool: its deposits are
-	// lighter, so only its established tracers reach the skin.
+	// The quiet plume runs a thinner body, not a smaller pool: its tracers are
+	// laid lighter.
 	emitter.deposit = Math.sqrt(form.alpha);
 	emitter.throw = COLUMN_THROW;
 	emitter.squeeze = params.squeeze;

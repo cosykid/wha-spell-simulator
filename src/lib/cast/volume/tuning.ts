@@ -1,15 +1,7 @@
 /**
  * @file Every dial the volume substrate shares across elements, in one place.
- * The per-element numbers live in `elements.ts` and `pigment.ts`; this file is
- * the machinery they multiply.
- *
- * The chip law is the load-bearing lesson from the bake-off: any metaball
- * below about two grid cells polygonizes as an angular chip, which is the
- * exact rejected failure. Three numbers here enforce its mitigations — the
- * binary deposit cutoff, the loner floor, and a ball radius that clears two
- * cells on every row's grid (`SkinSpec.grid`). Ball sizes and smoothing are
- * set in world units, so a grid change refines the polygons and keeps every
- * shape.
+ * The per-element numbers live in `elements.ts`, `pigment.ts` and
+ * `wash/rows/`. This file is the machinery they multiply.
  */
 
 /** Tracers the whole cast shares, divided once among its tracks (`pool.ts`). */
@@ -18,15 +10,15 @@ export const TRACER_BUDGET = 2600;
 /** The fixed step both halves advance on, in seconds. The stage owns the clock. */
 export const STEP_S = 1 / 120;
 
-/** Steps of the stage's 120Hz clock between skin repolygonizes. Two: 60Hz. */
+/** Steps of the stage's 120Hz clock between paints. Two: 60Hz. */
 export const PAINT_EVERY = 2;
 
 /**
- * Repolygonizes one `render` call may take, however many steps it advances.
- * One: the skin is stateless per paint (the field is rebuilt from the live
- * tracers every time), so a call that fell behind simulates silently and
- * paints only its final state. Painting every caught-up step is the catch-up
- * spiral the prototype diagnosed.
+ * Paints one `render` call may take, however many steps it advances. One: the
+ * painter is stateless per paint (every image is redrawn from the live
+ * tracers), so a call that fell behind simulates silently and paints only its
+ * final state. Painting every caught-up step is the catch-up spiral the
+ * prototype diagnosed.
  */
 export const PAINT_BURST = 1;
 
@@ -39,49 +31,11 @@ export const PAINT_BURST = 1;
  */
 export const CHURN_STRIDE = 3;
 
-/** The marching-cubes field and its chip mitigations. */
-export const VOLUME = {
-	/**
-	 * Base deposit strength before the per-element `strengthScale`, in
-	 * grid-normalized units: radius = sqrt(strength * 0.6 / subtract). A
-	 * full-weight ball spans 2.4 cells of the coarsest row grid (56) and 3.1 of
-	 * the finest (72), clear of the chip law's two.
-	 */
-	strength: 0.037,
-	subtract: 12,
-	isolation: 60,
-	/**
-	 * Seconds a tracer's wake trails it by, before the element's smear scale.
-	 * The skin deposits a second ball there, so fast matter reads as a strand
-	 * along the path it actually took.
-	 */
-	wakeS: 0.18,
-	/** Metaballs one repolygonize may deposit, across every channel. */
-	maxBalls: 1600,
-	/** Cohesion pull toward the local centroid, before the element's scale. */
-	cohesion: 0.65,
-	/** Cohesion neighbourhood radius, seal units. */
-	cohesionR: 0.3,
-	/** Neighbours at which cohesion weight saturates. */
-	cohesionK: 8,
-	/**
-	 * The binary deposit cutoff: a weight below this is not deposited at all,
-	 * because a deposit that faint can only ever render as a stray grid chip.
-	 */
-	cutoff: 0.42,
-	/** Fade below which a tracer is skipped before it is even weighed. */
-	fadeFloor: 0.08,
-	/**
-	 * Grid-normalized distance from an x/y wall inside which deposits fade
-	 * out. The polygonizer closes any nonzero field against the grid box as a
-	 * flat face, so matter reaching the wall renders as a straight glass edge.
-	 */
-	wallMargin: 0.06
-} as const;
-
-/** Grid footprint in seal units: x,y in [-SPAN/2, SPAN/2], z in [Z0, Z0+SPAN]. */
-export const SPAN = 4.4;
-export const Z0 = -0.1;
+/**
+ * Seconds a tracer's wake trails it by. The painter smears a dab back toward
+ * its wake, so fast matter reads as a strand along the path it actually took.
+ */
+export const WAKE_S = 0.18;
 
 /**
  * The strike's overpressure window, as fractions of the 320ms strike beat.
@@ -92,18 +46,6 @@ export const PUNCH = {
 	windowT: 0.78,
 	fallT: 0.275,
 	riseT: 0.08
-} as const;
-
-/** The charge-beat ambient: R-10's medium as drifting washes on the paper. */
-export const AMBIENT = {
-	/** Washes the medium may show at once. Few and large, never countable dust. */
-	quads: 64,
-	/** Wash radius in seal units at full fade. */
-	size: 0.22,
-	/** Peak alpha of one wash. The e2e charge probe counts pixels above 0.125. */
-	alpha: 0.3,
-	/** How much a wash stretches along its own velocity. */
-	stretch: 1.4
 } as const;
 
 /**
@@ -177,11 +119,3 @@ export const BOUNDS = {
  * moat and a rim pinch stand around the seal. Only what is thrown leaves it.
  */
 export const PAGE_ROOM = 2.1;
-
-/** The ground wash: how tracer mass near the paper converts to paper contact. */
-export const WASH_GAUGE = {
-	/** Seal units above the paper that still count as touching it. */
-	nearZ: 0.16,
-	/** Grounded tracers at which the wash reads fully developed. */
-	fullAt: 260
-} as const;
