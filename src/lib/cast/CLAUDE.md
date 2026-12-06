@@ -83,7 +83,7 @@ the ring radius, x right, y screen-down, z out of the paper (spec R-03).
 - [`volume/`](volume/CLAUDE.md): the matter. The one law every tracer obeys, the
   per-element response matrix, the CPU tracer populations, and
   [`wash/`](volume/wash/CLAUDE.md), the painter that draws them as ink and
-  wash. The marching-cubes skin it replaced is kept behind `?skin=mesh`.
+  wash.
 - `looks/`: [`look.ts`](looks/look.ts) the contract,
   [`table.ts`](looks/table.ts) `LOOKS` and resolution, one file per row (`fire`,
   `water`, `wind`, `earth`, `light`, `crystal`, `aeroform`, `inert`).

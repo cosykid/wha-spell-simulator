@@ -26,9 +26,9 @@ place it becomes three.js world space.
   stage and the headless test tiers both build a cast here. `CastOptions.page`
   is the paper the seal was drawn on (R-32), and only the stage passes one.
 - [`surface.ts`](surface.ts) — the `WebGLRenderer`, the canvas it is allowed to
-  use, size bookkeeping and context loss. Knows nothing about a score. It asks
-  for a multisampled buffer only when the volume's painter says it draws bare
-  triangle edges, which the wash painter does not.
+  use, size bookkeeping and context loss. Knows nothing about a score. Its
+  drawing buffer is not multisampled, because the painter finds every edge it
+  paints per pixel and a multisampled buffer would have nothing to smooth.
 - [`frames.ts`](frames.ts): the fixed step (`STAGE`), the score-to-`CellFrame`
   sampling, how the score's couplings resolve into performer pairs, and R-38's
   two numbers read off the beats: how far the spell has let go (`letGoAt`) and
