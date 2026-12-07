@@ -1,9 +1,10 @@
 /**
- * @file The probe rows for R-33 to R-43: what the plain signs throw (the
+ * @file The probe rows for R-33 to R-44: what the plain signs throw (the
  * spray, the lance, the whirlpool), what two sign families make together (the
- * thunderhead, the palm, the shrapnel, the waterspout, the moons), and how a
- * cast ends when the spell lets go of it. One row is one claim about one cast
- * at one moment, written the way [`castProbes.ts`](castProbes.ts) writes them.
+ * thunderhead, the palm, the shrapnel, the waterspout, the moons), what a
+ * twisting pull holds back (the eye), and how a cast ends when the spell lets
+ * go of it. One row is one claim about one cast at one moment, written the way
+ * [`castProbes.ts`](castProbes.ts) writes them.
  *
  * A form takes the place of the tracks its families would have written alone,
  * so most groups also hold a row saying which cell stays silent. An absent
@@ -392,6 +393,30 @@ export const FORM_PROBES: CastProbe[] = [
 			expect: { metric: 'detail', name: 'breadth', above: 1.5 },
 			rulingId: 'R-43',
 			claim: 'and let go, the bodies are thrown out well past the ring they turned on'
+		}
+	]),
+
+	...on('eye', [
+		{
+			atMs: BODY_MS,
+			of: 'cloud',
+			expect: { metric: 'ink', below: SILENT },
+			rulingId: 'R-44',
+			claim: 'a twisting pull keeps its eye clear: the bank drawn beside it is held back'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'vortex',
+			expect: { metric: 'detail', name: 'height', above: 0.5 },
+			rulingId: 'R-44',
+			claim: 'and the whirl the seal drew still stands, with nothing over it'
+		},
+		{
+			atMs: BODY_MS,
+			of: 'intake',
+			expect: { metric: 'detail', name: 'twist', above: 1 },
+			rulingId: 'R-44',
+			claim: "and the pull still winds the world's matter in round it"
 		}
 	]),
 

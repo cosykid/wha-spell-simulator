@@ -123,14 +123,17 @@ exhaust lies in the paper authors a `volley` beside its own thinned exhaust
 at all. Its ink rides the score as `echo`, and the substrate winds the cast's
 own matter back along the paths it took (R-28).
 
-The plan's `forms` decide the rest (R-33 to R-43). A form is what two families
+The plan's `forms` decide the rest (R-33 to R-44). A form is what two families
 make together that neither makes alone, and the score is its only reader. It
 swaps a family's track for one of another kind or hands an existing kind other
 params. A column under the lens is a `lance` in place of the `jet`. A straight
 pull is a `whirlpool` in place of the `intake`. Float with collection is an
 `orbit` in place of both verbs. A thunderhead, a palm, shrapnel and a
 waterspout reuse the cloud, the spray, the crumble and the vortex, sized for
-the pairing. Dispersion ink is a `spray` whether or not a form names it.
+the pairing. Dispersion ink is a `spray` whether or not a form names it. An
+`eye` is the one form that writes nothing (R-44). Under a twisting pull the
+score leaves out the spray, the cloud, the gather, the float and the orbit, so
+the seal's whirl is not buried under them.
 
 **Stage.** `CastStage.render(spellIR, ring, timestamp, options)` kept the
 argument list of the renderer it replaced, which is what made the cutover a swap

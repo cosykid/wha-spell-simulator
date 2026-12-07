@@ -1,6 +1,6 @@
 /**
  * @file The lab presets for the forms: what two sign families make together
- * that neither makes alone (R-36, R-40 to R-43). Each is the smallest seal
+ * that neither makes alone (R-36, R-40 to R-44). Each is the smallest seal
  * that draws its form, so a tile shows the form and nothing beside it.
  * `spellEffectLabPresets.ts` lists them last, so the golden corpus keeps one
  * order.
@@ -24,6 +24,15 @@ function dispersionAt(angles: number[]): Recognition[] {
 		id: 'dispersion',
 		manifestation: 'dispersion',
 		facingDeg: angleDeg
+	}));
+}
+
+/** Signs drawn across the ring, all turning it the same way: a whirl's columns or a twisting pull. */
+function acrossAt(angles: number[], manifestation: 'column' | 'pull'): Recognition[] {
+	return signsAt(angles, (angleDeg) => ({
+		id: manifestation,
+		manifestation,
+		facingDeg: (angleDeg + 90) % 360
 	}));
 }
 
@@ -73,6 +82,19 @@ export const FORM_PRESETS: LabPreset[] = [
 		signs: [
 			...verbSigns('float', 'float', [0, 180]),
 			...verbSigns('collection', 'collection', [90, 270])
+		]
+	},
+	{
+		id: 'eye',
+		label: 'Columns ×4 + pulls ×3 + billowing ×2 — clear eye',
+		description:
+			'R-44: a twisting pull keeps its eye clear. The bank the billowing signs would raise over the whirl is held back, so the whirl and its inflow stand alone.',
+		// The whirl is here so the tile shows more than a pull. A twisting pull and
+		// a bank alone render as `pull-vortex` does, which is the ruling.
+		signs: [
+			...acrossAt([0, 90, 180, 270], 'column'),
+			...acrossAt([45, 165, 285], 'pull'),
+			...verbSigns('billowing', 'billowing', [135, 315])
 		]
 	}
 ];

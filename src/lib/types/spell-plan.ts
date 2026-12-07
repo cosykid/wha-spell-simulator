@@ -222,6 +222,8 @@ export type PlanForm =
 	| 'lance'
 	/** R-35. A pull that draws straight in. */
 	| 'whirlpool'
+	/** R-44. A twisting pull beside a spray or a verb's body: that body is held back. */
+	| 'eye'
 	/** R-36. Billowing over a standing column: a bank on the column's crown, which rains. */
 	| 'thunderhead'
 	/** R-40. Dispersion over a standing column: the spray is thrown from the column's crown. */

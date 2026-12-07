@@ -9,7 +9,8 @@
  * have written by itself.
  *
  * A form is named here and nowhere else. Its name shows in the plan's text, so
- * a seal that makes one says so where a reviewer reads it.
+ * a seal that makes one says so where a reviewer reads it. R-44's eye is the
+ * one form that writes no track: it holds back bodies the seal would raise.
  *
  * Each rule quotes the dictionary note it is argued from. Canon shows none of
  * these pairings, so every one is a simulator extension, and the spec says so.
@@ -29,6 +30,12 @@ const NEGLIGIBLE = 1e-6;
  * the pull is canon's twisting one, which climbs as a hollow vortex.
  */
 const STRAIGHT_PULL = 0.3;
+
+/**
+ * R-44. Swirl below this is a hand's incidental twist and not a twisting pull.
+ * It is the floor R-21 asks of a helix drawn on purpose.
+ */
+const DELIBERATE_SWIRL = 0.55;
 
 /** Below this share of the column family's ink there is no column to speak of (R-33). */
 const FAINTEST_COLUMN = 0.02;
@@ -80,6 +87,40 @@ function isWhirlpool(plan: Formless): boolean {
 	}
 	const slant = Math.hypot(intake.draw, intake.swirl);
 	return slant <= NEGLIGIBLE || Math.abs(intake.swirl) <= STRAIGHT_PULL * slant;
+}
+
+/**
+ * Whether the seal's pull is the notes' twisting one: slanted on purpose, past
+ * where R-35's straight pull ends, and not turned out of the seal. A pull whose
+ * outward part is more than that same sine of its slant pushes.
+ */
+function pullTwists(plan: Formless): boolean {
+	const intake = plan.intake;
+	if (!intake) {
+		return false;
+	}
+	const slant = Math.hypot(intake.draw, intake.swirl);
+	return (
+		Math.abs(intake.swirl) >= DELIBERATE_SWIRL &&
+		Math.abs(intake.swirl) > STRAIGHT_PULL * slant &&
+		intake.draw >= -STRAIGHT_PULL * slant
+	);
+}
+
+/**
+ * R-44. An angled pull "likely adds a twisting pull", and a seal that twists
+ * keeps its eye clear. The spray and the verb bodies its other signs would
+ * stand over it are held back. Canon says nothing of this. The 2026-12-07
+ * bake-off on the library's wind Tornado ruled it, as a look.
+ *
+ * It reads the pull and never the whirl. That seal's own circulation is 0.283
+ * against a vortex dead band of 0.25, so a whirl would gate it by the hand's luck.
+ */
+function isEye(plan: Formless): boolean {
+	const { billow, gather, float } = plan.verbs;
+	const raisesBodies =
+		plan.spray !== null || billow > NEGLIGIBLE || gather > NEGLIGIBLE || float > NEGLIGIBLE;
+	return raisesBodies && pullTwists(plan);
 }
 
 /** Whether the seal stands a column that is its own, and not a lance. */
@@ -136,6 +177,10 @@ export function resolveForms(plan: Formless): PlanForm[] {
 	const forms: PlanForm[] = [];
 	if (isLance(plan)) forms.push('lance');
 	if (isWhirlpool(plan)) forms.push('whirlpool');
+	if (isEye(plan)) {
+		// R-44: the forms below are made of a body the eye holds back, or need a straight pull.
+		return [...forms, 'eye'];
+	}
 	if (isThunderhead(plan)) forms.push('thunderhead');
 	if (isPalm(plan)) forms.push('palm');
 	if (isShrapnel(plan)) forms.push('shrapnel');

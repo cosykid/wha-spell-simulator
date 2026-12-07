@@ -70,6 +70,7 @@ export type RulingId =
 	| 'R-41'
 	| 'R-42'
 	| 'R-43'
+	| 'R-44'
 	/** Levitation, the force pair. */
 	| 'ground-truth-6'
 	/** Pull, the ambient coupling, and the ambient medium itself. */
