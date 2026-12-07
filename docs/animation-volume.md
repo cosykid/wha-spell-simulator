@@ -1221,6 +1221,11 @@ copy of the skin it was judged with. It imports nothing that went.
   describes, against this build and against a build of untouched `main`: all
   33 passed on both. The stage frames were not run a second time, because that
   change only alters what a classic case installs in the page.
+- After the library fix reached `main` on 2026-12-07 the branch was merged
+  with it and run again. Check and lint are clean, 764 unit tests and 126
+  golden passed, and the whole look spec passed against a production build of
+  the merged tree. That is 182 cases: 148 stage frames, 33 classic frames and
+  the floor that keeps presets distinct. None was re-recorded.
 
 Not verified: no frame was timed after the removal. The painter was already
 the only thing the stage ran, so the cost in the 2026-11-28 and 2026-12-05
