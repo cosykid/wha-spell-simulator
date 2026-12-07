@@ -18,9 +18,9 @@
  * The body and the ground are sums of wide soft dabs. A sum like that has no
  * fine detail, so both are drawn smaller than the page and read between their
  * pixels. A body's edge is wherever its sum crosses a level, and the
- * compositor finds that per pixel of the page, which is why the edge is smooth
- * where a polygonized field chips. The marks are fine lines and points, and
- * are drawn at the page's own size.
+ * compositor finds that per pixel of the page, which is why the edge is as
+ * sharp as the screen at any canvas size. The marks are fine lines and points,
+ * and are drawn at the page's own size.
  *
  * Every shape drawn here also marks the cover, so the compositor knows which
  * part of the page has anything on it.

@@ -2,8 +2,8 @@
  * @file What a cast baseline says: each cell's own state at one moment, as text
  * a reviewer can read.
  *
- * The volume rework keeps the mass on the CPU — a cast is a tracer cloud the
- * GPU only skins — so this tier reads the choreography directly: what each
+ * The volume rework keeps the mass on the CPU. A cast is a tracer cloud the
+ * GPU only paints, so this tier reads the choreography directly: what each
  * cell reported, its channel's population quantized into a digest, and what
  * the cast has left behind it (R-39). The
  * digest's band and ring masses are legible in a diff ("the column's mass

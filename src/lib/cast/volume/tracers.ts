@@ -1,8 +1,8 @@
 /**
  * @file One channel's tracer population: born from its emitter's mouth, moved
  * each fixed step by the matter laws in the cast's one flow, aged, faded. The
- * marching-cubes skin only watches these arrays. Nothing here draws, imports
- * three.js, or reads a clock.
+ * painter only watches these arrays. Nothing here draws, imports three.js, or
+ * reads a clock.
  *
  * Seal space: x/y in the paper plane, z up off it, one unit = the ring radius.
  * The step is the stage's own 120Hz product clock, so fresh-to-t and
@@ -37,15 +37,14 @@ import { curl } from './noise.js';
 import { onPage, PAGE_DROP, shownAt, type Page } from './page.js';
 import type { ResidueSink } from './residue.js';
 import { PathMemory, REWIND } from './rewind.js';
-import { BOUNDS, CHURN_STRIDE, HEAP, RIGIDITY_PER_FOCUS, STEP_S, VOLUME } from './tuning.js';
+import { BOUNDS, CHURN_STRIDE, HEAP, RIGIDITY_PER_FOCUS, STEP_S, WAKE_S } from './tuning.js';
 import { Trail } from './trail.js';
 import { mulberry32 } from '../rng.js';
-import { ribbonPoint, ribbonNormal, type RibbonFlow } from './ribbon.js';
+import { ribbonPoint, type RibbonFlow } from './ribbon.js';
 import type { Unrest } from './unrest.js';
 import { currentPulse } from './flowRibbon.js';
 import { blankSample, type FieldGroup, type FlowField } from '../field/field.js';
 import type { ApertureShape } from '../field/aperture.js';
-import type { Vec3 } from '../../types.js';
 
 /** What a population shares with every other channel of its group. */
 export interface MatterEnv {
@@ -78,7 +77,7 @@ const SHOWS = { seconds: 0.25, ofLife: 0.35 } as const;
 /** How fast the churn's noise scrolls, so a still body still boils. */
 const CHURN_SCROLL = 0.7;
 /** Share of the way a wake closes on its tracer each step. */
-const WAKE_GAIN = 1 - Math.exp(-STEP_S / VOLUME.wakeS);
+const WAKE_GAIN = 1 - Math.exp(-STEP_S / WAKE_S);
 /** Share of the way a channel closes on the unrest its cell asks for each step. A third of a second, about. */
 const RESTLESS_GAIN = 1 - Math.exp(-3 * STEP_S);
 
@@ -117,7 +116,7 @@ export class TracerPop implements Crowded {
 	readonly vel: Float32Array;
 	/**
 	 * Where each tracer was a moment ago, following it along its own path. The
-	 * skin smears matter back toward it, so a strand bends with a whirl where
+	 * painter smears a dab back toward it, so a strand bends with a whirl where
 	 * a smear along the velocity would fly off it on a tangent.
 	 */
 	readonly wake: Float32Array;
@@ -191,15 +190,6 @@ export class TracerPop implements Crowded {
 	/** Live tracers settled, on the paper or set in the air. */
 	get settled(): number {
 		return this.#pooledCount;
-	}
-
-	/** The weave's material normal, read by its deposit in the shared skin. */
-	surfaceNormal(index: number, ribbon: RibbonFlow, out: Vec3): void {
-		if (ribbon.current && ribbon.current.attachment < 0.5) {
-			out.x = out.y = out.z = 0;
-			return;
-		}
-		ribbonNormal(ribbon, this.#ribbonCoords[index * 3], out);
 	}
 
 	reset(): void {
@@ -602,11 +592,11 @@ export class TracerPop implements Crowded {
 				: shown;
 		}
 		// The ramp-in is capped by the tracer's own life, or a short-fused strike
-		// parcel would spend its whole life under the chip cutoff and the strike
-		// would render as a pile of separate grid-sized chips.
+		// parcel would stay faint for its whole life and the strike would have no
+		// body.
 		const shown = Math.min(this.#age[i] / showsOver(life), 1) * (1 - t01);
 		// Where the spell lets go a melting row thins to nothing, steeply, so a
-		// crown never freezes into stray grid-sized chips.
+		// crown fades out rather than lingering over the form.
 		return this.pooled[i] ? shown : shown * bodyKept(this.spec, sample.fed);
 	}
 }

@@ -18,9 +18,9 @@
  * substrate.step(tMs);
  */
 
-import { groundMass, massCaught } from './census.js';
+import { massCaught } from './census.js';
 import { VolumeChannel } from './channel.js';
-import { volumeElementFor, MOTION, SKIN, type VolumeElement } from './elements.js';
+import { volumeElementFor, MOTION, type VolumeElement } from './elements.js';
 import { lyingOf, shownMass, type Lying } from './lying.js';
 import { Neighbourhood } from './neighbourhood.js';
 import { allocateSeats } from './pool.js';
@@ -156,11 +156,6 @@ export class VolumeSubstrate {
 		return MOTION[this.element];
 	}
 
-	/** The element's field-shaping row, read by the skin every repolygonize. */
-	get skin() {
-		return SKIN[this.element];
-	}
-
 	/**
 	 * One fixed step of the whole cast: every channel's births, then every
 	 * tracer moved in the one flow its cells have just written. `letGo` is how
@@ -224,62 +219,12 @@ export class VolumeSubstrate {
 	}
 
 	/**
-	 * Live mass on or near the paper across every channel, fade-weighted. The
-	 * ground wash's gauge: it grows as matter lands and dies with the cast.
-	 */
-	groundMass(): number {
-		let mass = 0;
-		for (const channel of this.channels) {
-			mass += groundMass(channel.tracers);
-		}
-		return mass;
-	}
-
-	/**
-	 * The vertical band the visible mass actually occupies, for the skin's heat
-	 * axis. Measured on the tracers rather than declared, so a held ball is hot
-	 * at its own base and spent at its own crown wherever it hovers, and a
-	 * column keeps the paper-to-reach axis it had.
-	 */
-	heatBand(out: { lo: number; hi: number }): void {
-		let lo = Infinity;
-		let hi = -Infinity;
-		for (const channel of this.channels) {
-			if (channel.kind === 'shimmer' || channel.emitter.deposit <= 0) continue;
-			const { pos, alive, fade, capacity } = channel.tracers;
-			for (let i = 0; i < capacity; i += 1) {
-				if (!alive[i] || fade[i] < 0.15) continue;
-				const z = pos[i * 3 + 2];
-				if (z < lo) lo = z;
-				if (z > hi) hi = z;
-			}
-		}
-		if (!Number.isFinite(lo)) {
-			out.lo = 0;
-			out.hi = 1;
-			return;
-		}
-		out.lo = lo;
-		// A floor on the span, or a thin plate of mass would posterize violently.
-		out.hi = Math.max(hi, out.lo + 0.5);
-	}
-
-	/**
 	 * How far through its afterglow the cast is, 0..1. What it left on the
 	 * paper and in the air goes with it. A channel's own `drain` cannot say:
 	 * the strike's burst drains from the body on.
 	 */
 	get spent(): number {
 		return this.#spent;
-	}
-
-	/** The strongest drain any channel declares, for drying the wash out. */
-	drain(): number {
-		let drain = 0;
-		for (const channel of this.channels) {
-			if (channel.emitter.drain > drain) drain = channel.emitter.drain;
-		}
-		return drain;
 	}
 
 	reset(): void {

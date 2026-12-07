@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { MOTION, type VolumeElement } from '../src/lib/cast/volume/elements.js';
+import { INKS, rampJs } from '../src/lib/cast/volume/pigment.js';
 import { RESIDUE } from '../src/lib/cast/volume/residue.js';
 import { TRAIL, TRAIL_SPAN_S, Trail } from '../src/lib/cast/volume/trail.js';
 import { STEP_S } from '../src/lib/cast/volume/tuning.js';
@@ -55,6 +56,17 @@ test('what counts as heat adds to one on every row', () => {
 	for (const element of ELEMENTS) {
 		const { youth, speed, height } = WASH_STYLE[element].heat;
 		assert.ok(Math.abs(youth + speed + height - 1) < 1e-9, `${element} heat shares`);
+	}
+});
+
+test('the ink line runs dark against the wash it is drawn on: the contour is ink, never light', () => {
+	const wash = { r: 0, g: 0, b: 0 };
+	for (const element of ELEMENTS) {
+		const ink = INKS[element];
+		rampJs(element, WASH_STYLE[element].tone.base, wash);
+		const inkValue = ink[0] + ink[1] + ink[2];
+		const washValue = wash.r + wash.g + wash.b;
+		assert.ok(inkValue < washValue, `${element} line is brighter than its wash`);
 	}
 });
 

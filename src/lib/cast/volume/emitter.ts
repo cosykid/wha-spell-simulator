@@ -90,7 +90,7 @@ export interface Emitter {
 	 * show, and a needle has carried it off the page by then.
 	 */
 	shown: number;
-	/** 0..1 weight this channel's tracers deposit into the skin at. */
+	/** 0..1 weight this channel's tracers are laid into the body at. */
 	deposit: number;
 	/** Multiplier on how fast airborne mass ages. Rises through the release. */
 	burn: number;
@@ -259,7 +259,7 @@ export function birthAt(
 		}
 		case MOUTH.halo: {
 			// A seal drinks from everywhere at once, so no bearing is favored:
-			// any the births favor polygonizes as a limb the seal never drew.
+			// any the births favor shows as a limb the seal never drew.
 			const a = rng() * Math.PI * 2;
 			const r = emitter.radius + emitter.width * Math.pow(rng(), EMITTER_TUNING.haloCrowd);
 			out.x = emitter.x + Math.cos(a) * r;
