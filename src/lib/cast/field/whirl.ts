@@ -173,6 +173,7 @@ export function createWhirlTerm(): WhirlTerm {
 			joinHold(sample, grip);
 			const riding = onWall * standing * this.strength;
 			sample.calm = Math.max(sample.calm, 0.7 * riding);
+			sample.turning = Math.max(sample.turning, riding);
 			sample.keep = Math.max(sample.keep, WHIRL_TUNING.keeps * riding);
 			// The low core. It bends an orbit inward by exactly what the turn
 			// needs, so matter rides the wall instead of flying off it.

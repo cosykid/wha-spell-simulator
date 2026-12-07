@@ -215,6 +215,18 @@ test('[R-31] an aim with no height in it runs as fronts and stands no column', (
 	}
 });
 
+test('[R-21, R-31] a whirl with a column left out throws no fronts and stands no beam', () => {
+	// Three columns of four. Unspun, that ring leans its beam (spellPlan.test.ts).
+	const plan = planFor('held-whirl');
+	assert.ok(plan.notes.includes('spun-column'), 'the preset stopped spinning its column up');
+	assert.ok(!isFlatAim(plan.aim), 'the fused whirl kept an aim along the paper');
+
+	const kinds = kindsOf(scoreFor('held-whirl'));
+	assert.ok(kinds.includes('vortex'), 'the seal drew a whirl');
+	assert.ok(!kinds.includes('wave'), 'and its leftover lean ran as fronts across the page');
+	assert.ok(!kinds.includes('jet'), 'or stood as a beam beside it');
+});
+
 test('[R-30] a gate that exhausts along the paper shoots, and only such a gate', () => {
 	let shooting = 0;
 	let standing = 0;

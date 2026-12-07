@@ -7,10 +7,15 @@
  * skirt. Inside its reach the pair suspends weight and ageing by whatever
  * purchase the element gives it.
  *
- * R-18 needs no precedence rule here. The spring adds to the field like
+ * R-18 needs no precedence rule for a column. The spring adds to the field like
  * everything else, so a live column outruns it. What the term adds for R-18 is
  * which way is out of the pair, because the pair bears only what has arrived
  * and the matter law has to know what is leaving.
+ *
+ * A whirl is the other driven form, and it turns in place. Summed with a
+ * spring it would be wrung onto the locus as a spike, so the spring gives
+ * back its draw on whatever a live whirl is turning. The drive wins while it
+ * is driven, and as the turn winds down the grip takes the funnel in.
  *
  * A streaming element (section 6's wind) is held only across the axis. The
  * pair pumps it up through the locus as a wash and never keeps it.
@@ -73,6 +78,8 @@ const HOLD_TUNING = {
 } as const;
 
 export function createHoldTerm(): HoldTerm {
+	// What the spring drew at the sample in hand, kept for the gate.
+	const drawn = { x: 0, y: 0, z: 0 };
 	return {
 		group: 'own',
 		atX: 0,
@@ -90,6 +97,9 @@ export function createHoldTerm(): HoldTerm {
 		catchSpeed: 0.55,
 		strength: 0,
 		add(sample: FieldSample): void {
+			drawn.x = 0;
+			drawn.y = 0;
+			drawn.z = 0;
 			if (this.strength <= 0) return;
 			const dx = sample.x - this.atX;
 			const dy = sample.y - this.atY;
@@ -125,6 +135,9 @@ export function createHoldTerm(): HoldTerm {
 				sample.ux -= dx * draw;
 				sample.uy -= dy * draw;
 				sample.uz -= dz * draw;
+				drawn.x += dx * draw;
+				drawn.y += dy * draw;
+				drawn.z += dz * draw;
 			}
 			// The streaming share is drawn only onto the axis and thrown up it.
 			if (purchase < 1) {
@@ -133,6 +146,8 @@ export function createHoldTerm(): HoldTerm {
 					const draw = ((1 - purchase) * this.pull * smooth01(wide / HOLD_TUNING.ramp)) / across;
 					sample.ux -= dx * draw;
 					sample.uy -= dy * draw;
+					drawn.x += dx * draw;
+					drawn.y += dy * draw;
 				}
 				const column = across / (radius * 1.4);
 				sample.uz += (1 - purchase) * this.wash * Math.exp(-column * column) * zone;
@@ -180,6 +195,14 @@ export function createHoldTerm(): HoldTerm {
 			sample.keep = Math.max(sample.keep, kept * inside * keeps);
 			sample.calm = Math.max(sample.calm, HOLD_TUNING.calm * inside * this.strength);
 			sample.grain = Math.max(sample.grain, 1 + (this.grain - 1) * inside * this.strength);
+		},
+		gate(sample: FieldSample): void {
+			// R-18: the drive wins while driven. Nothing is given back where no
+			// whirl turns, so a cast without one is summed exactly as before.
+			if (sample.turning <= 0) return;
+			sample.ux += drawn.x * sample.turning;
+			sample.uy += drawn.y * sample.turning;
+			sample.uz += drawn.z * sample.turning;
 		}
 	};
 }

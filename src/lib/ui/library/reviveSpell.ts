@@ -1,11 +1,15 @@
 /**
- * @file Revives a legacy library row for the stage engine. Rows saved before
- * the Reading and Plan layers landed carry neither, and the stage replay fell
- * back to R-11's inert plan — a gray puff for every pre-redesign spell,
- * whatever its ink says. The stored drawing is still whole, so the replay
- * re-reads it through the same classifier the simulator runs (the template
- * pass, then the ML refinement that reads rotated signs) and resolves the
- * plan under current canon. A modern row passes through untouched.
+ * @file Makes a stored library row performable by the stage engine, under
+ * today's canon whenever it was saved.
+ *
+ * A row that carries a reading keeps it, named by the running dictionary, and
+ * its plan is resolved again from that reading (`storedReading.ts` says why a
+ * stored plan is never performed and a stored sign name is never trusted).
+ * Rows saved before the Reading and Plan layers landed carry neither, and the
+ * stage replay fell back to R-11's inert plan, a gray puff for every
+ * pre-redesign spell whatever its ink says. Their drawing is still whole, so
+ * the replay re-reads it through the same classifier the simulator runs (the
+ * template pass, then the ML refinement that reads rotated signs).
  *
  * One classification runs at a time: the classifier client supersedes
  * concurrent requests by design, because it serves one live drawing. A wall
@@ -20,6 +24,7 @@ import { readSeal } from '../../compiler/reading/readSeal.js';
 import { resolvePlan } from '../../compiler/plan/resolvePlan.js';
 import { deserializeSpellPreset, type SpellPresetData } from '../../structures/spellPreset.js';
 import type { ClassifiedDrawing, SpellIR } from '../../types.js';
+import { replanStored, signManifestations } from './storedReading.js';
 
 /** Canvas size the stored drawing is re-read at. Any fixed size works; the
  * parser normalizes ring-relative, so this only sets stroke resolution. */
@@ -85,18 +90,23 @@ async function classifySettled(
 }
 
 /**
- * The stored IR with a reading and plan the stage engine can perform. Modern
- * rows return as they are; a failed re-read returns the stored row too, which
- * replays inert exactly as it did before this existed.
+ * The stored IR without the plan it was saved with, so a replay that could not
+ * resolve one falls to R-11's inert plan and never to a stale one.
  */
-export function reviveSpellIr(
+function withoutPlan(stored: SpellIR): SpellIR {
+	const { plan: _stale, ...rest } = stored;
+	return rest as SpellIR;
+}
+
+/**
+ * The row's drawing read again, one classification at a time and once per
+ * signature. A drawing that cannot be read replays inert.
+ */
+function rereadDrawing(
 	data: SpellPresetData,
 	stored: SpellIR,
-	options: ReviveOptions = {}
+	options: ReviveOptions
 ): Promise<SpellIR> {
-	if (stored.reading && stored.plan) {
-		return Promise.resolve(stored);
-	}
 	const key = stored.signature;
 	const cached = revived.get(key);
 	if (cached) {
@@ -114,9 +124,23 @@ export function reviveSpellIr(
 			element: reading.element ?? stored.element
 		};
 	}).catch((error) => {
-		console.error('spell revival failed, replaying stored row', error);
-		return stored;
+		console.error('spell revival failed, replaying it inert', error);
+		return withoutPlan(stored);
 	});
 	revived.set(key, job);
 	return job;
+}
+
+/**
+ * The stored IR with a reading and a plan the stage engine can perform. A row
+ * with a reading is planned again from it at once. A row without one has its
+ * drawing re-read.
+ */
+export async function reviveSpellIr(
+	data: SpellPresetData,
+	stored: SpellIR,
+	options: ReviveOptions = {}
+): Promise<SpellIR> {
+	const authored = signManifestations(await loadDictionary());
+	return replanStored(stored, authored) ?? rereadDrawing(data, stored, options);
 }

@@ -10,6 +10,12 @@
  * circulation the vortex track is sized from, and the plan notes `spun-column`
  * where they went.
  *
+ * The column is consumed whole. Columns a hand left unbalanced also fold a
+ * sideways aim, which leans a standing column. A whirl stands where its inflow
+ * meets, so here that remainder leans nothing and the fused plan keeps no aim.
+ * Left behind with its height spent, it reads as R-31's aim along the paper
+ * and throws fronts across the page out of a seal that drew a whirl.
+ *
  * Scope is deliberately narrow. An outward helical push feeds no column, and
  * intake swirl opposing circulation the columns drew themselves is a new ruling,
  * not a licence to cancel ink; both keep the ruled jet-plus-intake reading.
@@ -70,7 +76,7 @@ export function spinUpColumn(plan: SpellPlan): SpellPlan | null {
 			SPIN_UP_TUNING.drawGain * intake.draw);
 	return {
 		...plan,
-		aim: { x: plan.aim.x, y: plan.aim.y, z: 0 },
+		aim: { x: 0, y: 0, z: 0 },
 		circulation: plan.circulation + transfer,
 		intake: null
 	};

@@ -49,6 +49,22 @@ thumbnails until `npm run spells:backfill-thumbnails -- --all` rebuilds them.
 
 ## Invariants and gotchas
 
+**A stored plan is never performed.** `previewIr` keeps the whole IR a spell was saved with, and its
+`plan` has the shape and the rulings of that day. The score compiler reads today's plan and throws on
+an older one, which is how every library preview once went blank after the plan gained fields. A
+replay keeps the stored `reading` and resolves the plan again
+([`../ui/library/storedReading.ts`](../ui/library/storedReading.ts)), which is pure and cheap, and
+only a row with no reading has its drawing read again. A new reader of `previewIr` goes through
+`reviveSpellIr` and never hands `previewIr.plan` to the stage. The frozen `classic` engine reads none
+of the plan and takes the stored IR as it is.
+
+**A stored sign name is not trusted either.** Each sign in a stored `reading` carries the
+`manifestation` the dictionary authored for it the day the spell was saved. Casting the spell reads
+its drawing under the running dictionary, so the replay names every stored sign from that dictionary
+by its `id` before it plans, and a preview shows what a cast gives. Rows saved while the float sign
+was authored as `levitation` are the standing case. Re-authoring a sign's manifestation therefore
+changes how every saved spell that drew it replays, with no migration.
+
 **A preset is always stored unsealed.** When the drawing is serialized with a closed ring,
 `serializeSpellPreset` routes the strokes through `cutRingGap` first, which removes the points inside a
 45 degree sector centered at -90 degrees and splits the ring into one stroke per surviving run. A recalled
