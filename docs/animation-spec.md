@@ -938,6 +938,68 @@ The ring stands in place of R-26's suspension and R-25's rain. It is sized from
 the two verbs' ink together and ignores facing, as both verbs do. Collection's
 ink still pays the strike (R-25).
 
+## R-44: A twisting pull keeps its eye clear `[creative extension, user-authorized]`
+
+The dictionary: "Pull is a directional sign that draws matching matter, such as
+water, air, or fire, toward the seal when its arrow portion points inward. If
+angled, it likely adds a twisting pull; if inverted, it probably pushes matter
+away."
+
+**A seal whose pull twists raises no spray and no verb body over itself.** The
+plan names it an `eye`. Dispersion's spray (R-33), billowing's bank (R-24),
+collection's rain (R-25), float's suspension (R-26) and the moons the last two
+make together (R-43) are held back. Everything else the seal draws plays as it
+did: its strike, its column or its fronts, its whirl, its weave, its grip, and
+the twisting pull itself.
+
+Ruled 2026-12-07 by bake-off, on the library's wind Tornado. That seal draws
+weave signs, a column and two pulls across the ring, with dispersion, billowing,
+float and collection signs beside them. Its fold leaves a faint whirl. R-33,
+R-24 and R-43 each gave the signs beside them a body of its own. The three stood
+over the seal together and hid the turn the drawing is about. The owner was
+shown the cast with those bodies and without them, and chose without. Canon
+shows no seal like it, and the notes say only that an angled pull twists. So
+this is a look and a simulator extension, as every form is.
+
+- **The pull has to twist on purpose.** Its swirl is 0.55 or more, the floor
+  R-21 asks of a helix, and the sine of its slant is above the 0.3 where R-35's
+  straight pull ends. One short sign drawn across the ring is a hand's
+  incidental twist and holds nothing back.
+- **It may not be turned out of the seal.** A pull pushes when its outward part
+  is more than 0.3 of its slant, and a push is no eye. The tolerance is there
+  because no hand draws square across the ring. The Tornado's own pulls fold to
+  a draw of -0.002.
+- **There has to be a body to hold back.** A twisting pull alone is Grasping
+  Wind and keeps R-13's intake as it was. `pull-vortex` is unmoved.
+- **It reads the pull and never the whirl.** The Tornado's circulation is 0.283
+  and the vortex track's dead band is 0.25. A gate on the whirl would hold
+  bodies back or let them stand by the luck of the hand.
+- **A pull that was spun into a whirl is no pull.** R-21 consumes the intake it
+  fuses, so a fire whirl drawn with dispersion beside it still sprays.
+- **What is held back still pays what it paid.** Collection's ink still pays
+  the strike (R-25). Dispersion's ink keeps its share of the column family
+  (R-33), so what stands beside it is fed no harder for the spray being gone,
+  and no fan takes the spray's place.
+- **A crush is not held back.** Its lump is raised on the seal and stands in the
+  eye. With the spray held back there are no grains to pour, so a crush beside
+  dispersion is a plain crush here and makes no shrapnel (R-41).
+- **Repetition is not held back.** It raises no body of its own (R-28).
+
+An eye stands in place of every form made of a body it holds back: the
+thunderhead (R-36), the palm (R-40), shrapnel (R-41) and moons (R-43). A lance
+is made of none of them and still stands. A waterspout needs a straight pull, so
+no seal makes both. A grip beside an eye catches no spray, because there is
+none to catch (R-13).
+
+The `eye` preset pins it: a pinwheel of columns for a whirl, three pulls across
+the ring, and two billowing signs whose bank never rises.
+
+How aeroform is painted changed on the same bake-off. That half is ruled in
+[`animation-volume.md`](animation-volume.md).
+
+Not ruled: whether a twisting pull should also hold back a crush's lump. No
+seal in the library draws one, so it stands.
+
 ## PDF defect register
 
 The original design PDF's defects (A through M), each with its resolution:

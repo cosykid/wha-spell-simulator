@@ -781,6 +781,16 @@ a pale veil carrying white and ink arcs, so a whirl is a funnel of hatching.
 Earth is cobbled rock. Crystal is shards. Light is a soft body with rays and
 twinkling stars. Aeroform is a cloud of lit lobes. Inert is grey smoke.
 
+**Amended 2026-12-07: aeroform is laid thin.** The row stood at an opacity of
+0.84, which painted a cloud as a slab. A whirl of it hid the seal it stood on
+and the strokes that say it turns. The library's wind Tornado was the case. The
+skin before this painter laid aeroform at 0.2, and the same cast read as a pale
+funnel. A bake-off on that spell ruled the row down to 0.3 with a softer edge
+(`edgeSoft` 0.03). Its lobes, its line and its tones are as they were. The cost
+is that a small aeroform cast is fainter than it was. What stands over that
+Tornado is the other half of the same ruling, R-44 in
+[`animation-spec.md`](animation-spec.md).
+
 ### What it sets aside
 
 These were rulings and the painter does not keep them. Each is named so that

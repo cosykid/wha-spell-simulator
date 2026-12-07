@@ -1,8 +1,8 @@
 /**
- * Law tests for the tracks R-33 to R-43 added to the Score: the spray, the
+ * Law tests for the tracks R-33 to R-44 added to the Score: the spray, the
  * lance, the whirlpool and the orbit, and what each form writes in place of
- * the tracks its families would have written alone. Each test names the
- * ruling it pins in `docs/animation-spec.md`.
+ * the tracks its families would have written alone. R-44's eye writes none of
+ * them. Each test names the ruling it pins in `docs/animation-spec.md`.
  *
  * What is pinned is which track a plan authors and what that track may be
  * sized from. How any of it looks belongs to the cells and the look tier.
@@ -96,10 +96,11 @@ const FORMS: Array<{ preset: string; forms: PlanForm[]; tracks: string[] }> = [
 		forms: ['whirlpool', 'waterspout'],
 		tracks: ['vortex-spout', 'whirlpool-pull']
 	},
-	{ preset: 'moons', forms: ['moons'], tracks: ['orbit-moons'] }
+	{ preset: 'moons', forms: ['moons'], tracks: ['orbit-moons'] },
+	{ preset: 'eye', forms: ['eye'], tracks: ['vortex-circulation', 'intake-pull'] }
 ];
 
-test('[R-34 to R-43] each form authors its own tracks in place of its families', () => {
+test('[R-34 to R-44] each form authors its own tracks in place of its families', () => {
 	for (const { preset, forms, tracks } of FORMS) {
 		assert.deepEqual(planFor(preset).forms, forms, `${preset} resolved other forms`);
 		assert.deepEqual(manifested(scoreFor(preset)), tracks, `${preset} authored other tracks`);
@@ -123,7 +124,7 @@ test('[R-10] a form keeps the population its families have', () => {
 		for (const { preset } of FORMS) {
 			for (const track of scoreTracks(scoreFor(preset, sigil))) {
 				// The pull family moves the world's matter under any sigil.
-				const ambient = track.kind === 'shimmer' || track.kind === 'whirlpool';
+				const ambient = ['shimmer', 'whirlpool', 'intake'].includes(track.kind);
 				assert.equal(
 					track.population,
 					ambient ? 'ambient' : 'own',
@@ -339,6 +340,75 @@ test('[R-43] moons are one ring sized by both verbs together', () => {
 	);
 	assert.ok(full.emission.gain > faint.emission.gain, 'more ink fed no harder');
 	assert.ok(full.params.radius >= faint.params.radius);
+});
+
+/** Pulls drawn across the ring: the twisting pull Grasping Wind draws. */
+const TWIST = [0, 120, 240].map((atDeg) => sign('pull', atDeg, atDeg + 270));
+
+test('[R-44] an eye authors none of the bodies it holds back, and its pull as it was', () => {
+	const bodies: Array<{ signs: SignReading[]; track: string }> = [
+		{ signs: [sign('billowing', 90), sign('billowing', 270)], track: 'cloud-sign' },
+		{ signs: [sign('collection', 90), sign('collection', 270)], track: 'gather-sign' },
+		{ signs: [sign('float', 90), sign('float', 270)], track: 'float-sign' },
+		{ signs: [sign('float', 90), sign('collection', 270)], track: 'orbit-moons' },
+		{ signs: [sign('dispersion', 90, 90), sign('dispersion', 270, 270)], track: 'spray-dispersion' }
+	];
+	const alone = trackById<'intake'>(scoreOf(TWIST), 'intake-pull');
+	for (const { signs, track } of bodies) {
+		assert.deepEqual(manifested(scoreOf(signs)), [track], `${track} stopped standing alone`);
+		const eyed = scoreOf([...signs, ...TWIST]);
+		assert.deepEqual(manifested(eyed), ['intake-pull'], `${track} in a twisting pull`);
+		assert.deepEqual(trackById<'intake'>(eyed, 'intake-pull'), alone, `${track} moved the pull`);
+	}
+	// The preset's whirl is the pinwheel's own, with nothing standing over it.
+	assert.deepEqual(
+		trackById<'vortex'>(scoreFor('eye'), 'vortex-circulation'),
+		trackById<'vortex'>(scoreFor('column-pinwheel'), 'vortex-circulation')
+	);
+});
+
+test('[R-44] what an eye holds back still pays what it paid', () => {
+	// R-25: collection ink pays the strike, held back or not.
+	const rain = [sign('collection', 90), sign('collection', 270)];
+	assert.equal(
+		trackById<'burst'>(scoreOf([...rain, ...TWIST]), 'burst').emission.gain,
+		trackById<'burst'>(scoreOf(rain), 'burst').emission.gain
+	);
+	// R-33: dispersion ink keeps its share of the column family, so what stands
+	// beside it is fed no harder for the spray being gone, and no fan takes its place.
+	const sweep = [sign('column', 90, 0), sign('column', 270, 0)];
+	const pour = [sign('dispersion', 0, 0), sign('dispersion', 180, 180)];
+	const thrown = scoreOf([...sweep, ...pour]);
+	const eyed = scoreOf([...sweep, ...pour, ...TWIST]);
+	assert.ok(idsOf(thrown).includes('spray-dispersion'), 'the fixture stopped spraying');
+	assert.deepEqual(manifested(eyed), [
+		...manifested(thrown).filter((id) => id !== 'spray-dispersion'),
+		'intake-pull'
+	]);
+	assert.deepEqual(trackById<'wave'>(eyed, 'wave-aim'), trackById<'wave'>(thrown, 'wave-aim'));
+	assert.equal(
+		trackById<'burst'>(eyed, 'burst').emission.gain,
+		trackById<'burst'>(thrown, 'burst').emission.gain
+	);
+});
+
+test('[R-27, R-44] a crush is not held back, and with the pour gone it is a plain crush', () => {
+	const lump = [90, 210, 330].map((atDeg) => sign('crush', atDeg));
+	const pour = [sign('dispersion', 0, 0), sign('dispersion', 180, 180)];
+	const plain = trackById<'crumble'>(scoreOf(lump), 'crumble-sign').params;
+	const eyed = scoreOf([...lump, ...pour, ...TWIST]);
+	assert.deepEqual(manifested(eyed), ['crumble-sign', 'intake-pull']);
+	// R-41's grains were the spray, and the spray is held back.
+	assert.deepEqual(trackById<'crumble'>(eyed, 'crumble-sign').params, plain);
+});
+
+test('[R-21, R-44] a fused whirl has no pull left, so it throws what its signs drew', () => {
+	const clash = [0, 90, 180, 270].map((atDeg) => sign('column', atDeg));
+	const helix = [45, 135, 225, 315].map((atDeg) => sign('pull', atDeg, atDeg + 225));
+	const pour = [sign('dispersion', 20, 20), sign('dispersion', 200, 200)];
+	const ids = manifested(scoreOf([...clash, ...helix, ...pour]));
+	assert.ok(ids.includes('vortex-circulation') && ids.includes('spray-dispersion'), `${ids}`);
+	assert.ok(!ids.includes('intake-pull'), 'the fixture stopped fusing');
 });
 
 test('[R-13] no form is a stand-in, so no form preset carries a routed note', () => {

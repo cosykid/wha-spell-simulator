@@ -1,5 +1,5 @@
 /**
- * Law tests for the spray and the forms: R-33 to R-36 and R-40 to R-43 in
+ * Law tests for the spray and the forms: R-33 to R-36 and R-40 to R-44 in
  * `docs/animation-spec.md`. A dispersion sign once ran as a column that
  * leaked, and two sign families on one seal once made two effects standing in
  * each other. Each test names the ruling it pins, the way `spellPlan.test.ts`
@@ -229,7 +229,77 @@ test('[R-43] float beside collection is moons, and either alone is not', () => {
 	assert.deepEqual(formsOf(ringOf('collection', THIRDS)), []);
 });
 
-test('[R-34 to R-43] a form is a ruling about families and never a count of signs', () => {
+/** Pulls drawn across the ring: the notes' twisting pull, as Grasping Wind draws it. */
+const TWIST = ringOf('pull', THIRDS, 90);
+
+test('[R-44] a twisting pull beside a spray or a verb body is an eye', () => {
+	assert.deepEqual(formsOf([...TWIST, ...ringOf('billowing', ACROSS)]), ['eye']);
+	assert.deepEqual(formsOf([...TWIST, ...ringOf('collection', ACROSS)]), ['eye']);
+	assert.deepEqual(formsOf([...TWIST, ...ringOf('float', ACROSS)]), ['eye']);
+	assert.deepEqual(formsOf([...TWIST, ...turnedOut('dispersion', ACROSS)]), ['eye']);
+	// It may turn either way, and need not be drawn square across the ring.
+	const bank = ringOf('billowing', ACROSS);
+	assert.deepEqual(formsOf([...ringOf('pull', THIRDS, -90), ...bank]), ['eye']);
+	assert.deepEqual(formsOf([...ringOf('pull', THIRDS, 40), ...bank]), ['eye']);
+	// With no body to hold back a twisting pull is Grasping Wind, as it was.
+	assert.deepEqual(formsOf(TWIST), []);
+	// A crush raises a lump and repetition raises nothing. Neither is held back.
+	assert.deepEqual(formsOf([...TWIST, ...ringOf('crush', THIRDS)]), []);
+	assert.deepEqual(formsOf([...TWIST, ...ringOf('repetition', ACROSS)]), []);
+});
+
+test('[R-44] the pull has to twist on purpose, and not out of the seal', () => {
+	const bank = ringOf('billowing', ACROSS);
+	// A straight pull drains (R-35), and so does one with a slight slant.
+	assert.deepEqual(formsOf([...ringOf('pull', ACROSS), ...bank]), ['whirlpool']);
+	assert.deepEqual(formsOf([...ringOf('pull', ACROSS, 10), ...bank]), ['whirlpool']);
+	// One short sign across the ring is a hand's incidental twist.
+	const faint = sign('pull', { atDeg: 0, facingDeg: 270, length: 0.4 });
+	assert.deepEqual(formsOf([faint, ...bank]), []);
+	// A hand rarely draws square, so a twist leaning a little out still twists.
+	assert.deepEqual(formsOf([...ringOf('pull', THIRDS, 100), ...bank]), ['eye']);
+	// Turned out of the seal the pull pushes, however it is slanted.
+	assert.deepEqual(formsOf([...ringOf('pull', THIRDS, 140), ...bank]), []);
+	assert.deepEqual(formsOf([...turnedOut('pull', THIRDS), ...bank]), []);
+});
+
+test('[R-44] an eye stands in place of every form made of a body it holds back', () => {
+	// R-43: float beside collection would have gone round as moons.
+	const ring = [...ringOf('float', ACROSS), ...ringOf('collection', [90, 270])];
+	assert.deepEqual(formsOf(ring), ['moons'], 'the fixture stopped making moons');
+	assert.deepEqual(formsOf([...TWIST, ...ring]), ['eye']);
+	// R-41: the grains would have been the spray, and the spray is held back.
+	const grit = [...ringOf('crush', THIRDS), ...turnedOut('dispersion', ACROSS)];
+	assert.deepEqual(formsOf(grit), ['shrapnel'], 'the fixture stopped making shrapnel');
+	assert.deepEqual(formsOf([...TWIST, ...grit]), ['eye']);
+	// A twist leaning a little out of the seal feeds no column (R-21), so a
+	// column can stand in it. Its bank and its pour are held back all the same.
+	const leaning = ringOf('pull', THIRDS, 100);
+	const crowned = [...ringOf('column', THIRDS), ...ringOf('billowing', [30, 150])];
+	assert.deepEqual(formsOf(crowned), ['thunderhead'], 'the fixture stopped crowning');
+	assert.deepEqual(formsOf([...leaning, ...crowned]), ['eye']);
+	const palm = [...ringOf('column', [45, 135, 225, 315]), ...turnedOut('dispersion', ACROSS)];
+	assert.deepEqual(formsOf(palm), ['palm'], 'the fixture stopped making a palm');
+	assert.deepEqual(formsOf([...leaning, ...palm]), ['eye']);
+	// The lens is no body, so a lance still stands in a seal that twists.
+	const lens = ringOf('convergence', [270]);
+	assert.deepEqual(formsOf([...leaning, ...crowned, ...lens]), ['lance', 'eye']);
+});
+
+test('[R-21, R-44] a pull spun into a whirl is no pull, so a fire whirl keeps what it throws', () => {
+	const clash = ringOf('column', [0, 90, 180, 270]);
+	const helix = ringOf('pull', [45, 135, 225, 315], 45);
+	const pour = turnedOut('dispersion', [20, 200]);
+	const whirl = planOf([...clash, ...helix, ...pour]);
+	assert.ok(whirl.notes.includes('spun-column'), 'the fixture stopped fusing');
+	assert.equal(whirl.intake, null);
+	assert.ok(whirl.spray, 'the fused seal lost its spray');
+	assert.ok(!whirl.forms.includes('eye'), `a fused seal made ${whirl.forms}`);
+	// The same pour and the same helix with no clash to feed is an eye.
+	assert.deepEqual(formsOf([...helix, ...pour]), ['eye']);
+});
+
+test('[R-34 to R-44] a form is a ruling about families and never a count of signs', () => {
 	const seals: SignReading[][] = [
 		[...ringOf('column', THIRDS), ...ringOf('billowing', [30, 150])],
 		[...ringOf('column', [45, 135, 225, 315]), ...turnedOut('dispersion', ACROSS)],
@@ -237,7 +307,8 @@ test('[R-34 to R-43] a form is a ruling about families and never a count of sign
 		[...ringOf('column', THIRDS), ...ringOf('pull', ACROSS)],
 		[...ringOf('float', ACROSS), ...ringOf('collection', [90, 270])],
 		ringOf('convergence', THIRDS),
-		ringOf('pull', ACROSS)
+		ringOf('pull', ACROSS),
+		[...ringOf('billowing', ACROSS), ...TWIST]
 	];
 	for (const seal of seals) {
 		const once = formsOf(seal);
@@ -254,7 +325,7 @@ test('[R-34 to R-43] a form is a ruling about families and never a count of sign
 	}
 });
 
-test('[R-34 to R-43] a seal that makes a form says so where a reviewer reads it', () => {
+test('[R-34 to R-44] a seal that makes a form says so where a reviewer reads it', () => {
 	const plain = planOf(ringOf('column', THIRDS));
 	const crowned = planOf([...ringOf('column', THIRDS), ...ringOf('billowing', [30, 150])]);
 	assert.ok(!planText(plain).includes('forms'), 'a plain plan grew a forms line');
@@ -268,9 +339,12 @@ test('[R-34 to R-43] a seal that makes a form says so where a reviewer reads it'
 	const sprayed = planOf(turnedOut('dispersion', ACROSS));
 	assert.ok(/^spray\s+ink=/m.test(planText(sprayed)), planText(sprayed));
 	assert.ok(!planText(plain).includes('spray'), 'a plain plan grew a spray line');
+	// An eye is named for what it holds back, and the plan still says what was drawn.
+	const eyed = planText(planOf([...TWIST, ...turnedOut('dispersion', ACROSS)]));
+	assert.ok(/^forms\s+eye$/m.test(eyed) && /^spray\s+ink=/m.test(eyed), eyed);
 });
 
-test('[R-13, R-33, R-42] the plan declares what a grip catches by the form that stands', () => {
+test('[R-13, R-33, R-42, R-44] the plan declares what a grip catches by the form that stands', () => {
 	const grip = ringOf('levitation', ACROSS);
 	const capturedBy = (signs: SignReading[]) =>
 		planOf([...signs, ...grip]).couplings.flatMap((coupling) => coupling.captures);
@@ -285,4 +359,7 @@ test('[R-13, R-33, R-42] the plan declares what a grip catches by the form that 
 	// A lance stands where the column would have.
 	const needle = capturedBy([...ringOf('column', THIRDS), ...ringOf('convergence', [30])]);
 	assert.ok(needle.includes('lance') && !needle.includes('jet'), `caught ${needle}`);
+	// R-44: an eye holds the pour back, so the grip catches neither a spray nor a fan.
+	const held = capturedBy([...turnedOut('dispersion', THIRDS), ...TWIST]);
+	assert.ok(!held.includes('spray') && !held.includes('fan'), `caught ${held}`);
 });

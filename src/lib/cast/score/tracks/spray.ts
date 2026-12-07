@@ -40,7 +40,8 @@ export const SPRAY_TUNING = {
 export function sprayTrack(plan: SpellPlan, population: Population): Track<'spray'> | null {
 	const spray = plan.spray;
 	// R-41: with a crush on the seal the lump's grains are the spray (`verbs.ts`).
-	if (!spray || plan.forms.includes('shrapnel')) {
+	// R-44: a twisting pull holds the spray back with the verb bodies.
+	if (!spray || plan.forms.includes('shrapnel') || plan.forms.includes('eye')) {
 		return null;
 	}
 	// R-40: beside a standing column it leaves that column's crown, and falls from there.
