@@ -1,6 +1,8 @@
 /**
- * @file How aeroform is painted. Air as a body: a cloud. Scalloped puffs lit as
- * balls, a soft line, pale against anything behind it.
+ * @file How aeroform is painted. Air as a body: a cloud you can see through.
+ * Scalloped puffs lit as balls and a soft line, laid thin enough to read the
+ * seal under it. The thinness is the 2026-12-07 bake-off's ruling
+ * (`docs/animation-volume.md`).
  */
 
 import { CLEAR, UNLIT, UNMARKED, WHOLE, type WashStyle } from '../style.js';
@@ -9,8 +11,8 @@ export const aeroform: WashStyle = {
 	sigma: 0.1,
 	smear: 0.9,
 	level: 1.4,
-	edgeSoft: 0.012,
-	opacity: 0.84,
+	edgeSoft: 0.03,
+	opacity: 0.3,
 	ageFade: 0.5,
 	heat: { youth: 0.5, speed: 0.2, height: 0.3 },
 	warp: { amount: 0.05, scale: 2.6, stretch: 1, aged: 1.3 },

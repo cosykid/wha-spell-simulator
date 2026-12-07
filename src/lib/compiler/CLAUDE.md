@@ -66,9 +66,10 @@ resolve. Each family owns a different verb and its own budget, so nothing overri
   the drawing. It marks the digest and the stage performs none of it.
 - [`spray.ts`](plan/spray.ts): R-33. Dispersion's own three numbers: its ink, the share of a standing
   column it takes the place of, and the loft its facing gives it.
-- [`forms.ts`](plan/forms.ts): R-34 to R-43. What two families make together that neither makes
-  alone, each rule quoting the dictionary note it is argued from. A form is named here and nowhere
-  else, and `planText` prints the list.
+- [`forms.ts`](plan/forms.ts): R-34 to R-44. What two families make together that neither makes
+  alone, each rule quoting the dictionary note it is argued from. R-44's `eye` is the one form
+  that makes nothing: a twisting pull holds back the spray and the verb bodies drawn beside it. A
+  form is named here and nowhere else, and `planText` prints the list.
 - [`planText.ts`](plan/planText.ts) — the golden and lab-panel text form.
 - [`planDigest.ts`](plan/planDigest.ts) — the same plan as one line, for `SpellIR.signature`.
 

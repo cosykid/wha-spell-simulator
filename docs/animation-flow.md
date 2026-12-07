@@ -768,6 +768,10 @@ nothing below the score knows that two families met.
 R-33's spray is not a form. It is dispersion's own kind, and it takes the place
 of the fan R-08 gave dispersion.
 
+R-44's eye was ruled on 2026-12-07 and is the one form that writes nothing.
+Under it the score leaves out the `spray`, `cloud`, `gather`, `float` and
+`orbit` tracks, and no track stands in their place.
+
 ### Five new terms
 
 Four are new kinds with a cell each. The fifth, the ring, has no kind: the jet

@@ -4,7 +4,8 @@
  *
  * None of these families is a force pair, so each track is sized from its own
  * ink alone and from nothing the column family drew. A verb with no ink
- * authors no track.
+ * authors no track. Nor does a cloud, a rain or a suspension drawn beside a
+ * twisting pull, which R-44 holds back.
  */
 
 import { aboveFloor, NEGLIGIBLE_INK, saturate } from './gain.js';
@@ -60,10 +61,15 @@ function strengthOf(ink: number): number | null {
 	return Math.abs(ink) <= NEGLIGIBLE_INK ? null : saturate(ink, VERB_TUNING.halfInk);
 }
 
+/** R-44. A twisting pull holds back the bodies a verb would raise over the seal. */
+function heldBack(plan: SpellPlan): boolean {
+	return plan.forms.includes('eye');
+}
+
 /** R-24. Billowing ink raises a cloud bank. */
 export function cloudTrack(plan: SpellPlan, population: Population): Track<'cloud'> | null {
 	const strength = strengthOf(plan.verbs.billow);
-	if (strength === null) return null;
+	if (strength === null || heldBack(plan)) return null;
 	const size = aboveFloor(VERB_TUNING.sizeFloor, strength);
 	const { height, radius, thick, roll, rain } = VERB_TUNING.cloud;
 	// R-36: over a standing column the bank is that column's crown.
@@ -89,7 +95,7 @@ export function cloudTrack(plan: SpellPlan, population: Population): Track<'clou
 export function gatherTrack(plan: SpellPlan, population: Population): Track<'gather'> | null {
 	const strength = strengthOf(plan.verbs.gather);
 	// R-43: with float on the seal the two are one ring of bodies (`orbit.ts`).
-	if (strength === null || plan.forms.includes('moons')) return null;
+	if (strength === null || plan.forms.includes('moons') || heldBack(plan)) return null;
 	const size = aboveFloor(VERB_TUNING.sizeFloor, strength);
 	const { radius, speed, mound } = VERB_TUNING.gather;
 	return verbTrack(
@@ -103,7 +109,7 @@ export function gatherTrack(plan: SpellPlan, population: Population): Track<'gat
 /** R-26. Float ink hangs matter weightless over the seal. */
 export function floatTrack(plan: SpellPlan, population: Population): Track<'float'> | null {
 	const strength = strengthOf(plan.verbs.float);
-	if (strength === null || plan.forms.includes('moons')) return null;
+	if (strength === null || plan.forms.includes('moons') || heldBack(plan)) return null;
 	const size = aboveFloor(VERB_TUNING.sizeFloor, strength);
 	const { radius, height, turn } = VERB_TUNING.float;
 	return verbTrack(

@@ -85,7 +85,8 @@ function ownPrimitives(plan: SpellPlan): PlanPrimitive[] {
 	}
 	if (plan.spray) {
 		// R-33: a dispersion sign's pour is thrown, so no fan hugs the paper for it.
-		primitives.push('spray');
+		// R-44: an eye holds that pour back, so a grip has none to catch.
+		if (!plan.forms.includes('eye')) primitives.push('spray');
 	} else if (plan.dispersion > NEGLIGIBLE) {
 		primitives.push('fan');
 	}
