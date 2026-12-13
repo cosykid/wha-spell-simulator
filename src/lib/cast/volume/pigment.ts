@@ -1,8 +1,8 @@
 /**
- * @file How the eight rows are PAINTED: a pigment ramp, a rim ink, the ink-skin
- * shader row, and the ground wash row per element. `elements.ts` owns how a row
- * moves; this file owns nothing but color and wash weights, which is the same
- * split the look table draws.
+ * @file The pigment the eight rows are PAINTED in: a ramp and a rim ink per
+ * element. `elements.ts` owns how a row moves and `wash/rows/` the hand it is
+ * painted with. This file owns nothing but color, which is the same split the
+ * look table draws.
  *
  * Fire's stops are the approved prototype's ramp digit for digit; water and
  * wind are the prototype's rows, themselves derived from the shipped look rows.
@@ -123,7 +123,10 @@ function smoothstep(a: number, b: number, v: number): number {
 	return t * t * (3 - 2 * t);
 }
 
-/** Samples an element's ramp in JS. Same fold of smoothsteps as the GLSL. */
+/**
+ * Samples an element's ramp in JS. Same fold of smoothsteps as the GLSL. The
+ * painter reads the ramp on the GPU, so this is how a test reads the palette.
+ */
 export function rampJs(
 	element: VolumeElement,
 	heat: number,
@@ -161,142 +164,4 @@ export function rampGlsl(element: VolumeElement): string {
 		'\treturn c;',
 		'}'
 	].join('\n');
-}
-
-/**
- * The ink-skin shader row: flat height-stepped washes, a dark fresnel rim,
- * granulation, and water's one concession to shine. `heatBase`/`heatSpan` aim
- * the ramp along seal height: fire is hot at the base and spent at the crown,
- * water is deep in the body and foam at the crest.
- */
-export interface InkStyleRow {
-	opacity: number;
-	bands: number;
-	rim: number;
-	glint: number;
-	heatBase: number;
-	heatSpan: number;
-	/** How fast the wash borders wobble. Fire flickers; crystal holds still. */
-	wobbleRate: number;
-	/** Flat-shaded facet normals. Crystal's alone: angular there is a choice. */
-	facet: 0 | 1;
-}
-
-export const INK_STYLE: Record<VolumeElement, InkStyleRow> = {
-	fire: {
-		opacity: 0.94,
-		bands: 4,
-		rim: 0.6,
-		glint: 0,
-		heatBase: 0.8,
-		heatSpan: -0.55,
-		wobbleRate: 1.6,
-		facet: 0
-	},
-	water: {
-		opacity: 0.88,
-		bands: 3,
-		rim: 0.9,
-		glint: 0.35,
-		heatBase: 0.3,
-		heatSpan: 0.55,
-		wobbleRate: 1,
-		facet: 0
-	},
-	wind: {
-		opacity: 0.28,
-		bands: 3,
-		rim: 0.4,
-		glint: 0,
-		heatBase: 0.5,
-		heatSpan: 0.3,
-		wobbleRate: 1.2,
-		facet: 0
-	},
-	earth: {
-		opacity: 1.0,
-		bands: 5,
-		rim: 0.75,
-		glint: 0,
-		heatBase: 0.35,
-		heatSpan: 0.45,
-		wobbleRate: 0.25,
-		facet: 0
-	},
-	light: {
-		opacity: 0.52,
-		bands: 3,
-		rim: 0.5,
-		glint: 0,
-		heatBase: 0.45,
-		heatSpan: 0.38,
-		wobbleRate: 0.7,
-		facet: 0
-	},
-	crystal: {
-		opacity: 0.9,
-		bands: 5,
-		rim: 0.85,
-		glint: 0,
-		heatBase: 0.35,
-		heatSpan: 0.55,
-		wobbleRate: 0.12,
-		facet: 1
-	},
-	aeroform: {
-		opacity: 0.2,
-		bands: 2,
-		rim: 0.25,
-		glint: 0,
-		heatBase: 0.55,
-		heatSpan: 0.25,
-		wobbleRate: 0.8,
-		facet: 0
-	},
-	inert: {
-		opacity: 0.5,
-		bands: 3,
-		rim: 0.5,
-		glint: 0,
-		heatBase: 0.4,
-		heatSpan: 0.3,
-		wobbleRate: 0.6,
-		facet: 0
-	}
-};
-
-/** The paper-contact wash under a cast: tint, weight, and how it grows. */
-export interface WashRow {
-	color: readonly [number, number, number];
-	strength: number;
-	baseRadius: number;
-	/** Seal units of radius the wash gains at a full gauge. */
-	grow: number;
-}
-
-export const WASH: Record<VolumeElement, WashRow> = {
-	// Soot under the flame, a puddle that grows with actually-pooled mass, a
-	// breath of dust under wind, a dust skirt under the mound, and a warm
-	// brightening under light: paper contact is per-element on purpose.
-	fire: { color: [0.3, 0.17, 0.1], strength: 0.3, baseRadius: 0.95, grow: 0.25 },
-	water: { color: [0.14, 0.34, 0.55], strength: 0.5, baseRadius: 0.55, grow: 1.15 },
-	wind: { color: [0.52, 0.6, 0.57], strength: 0.09, baseRadius: 1.1, grow: 0.3 },
-	earth: { color: [0.33, 0.26, 0.17], strength: 0.42, baseRadius: 0.65, grow: 0.75 },
-	light: { color: [0.99, 0.94, 0.78], strength: 0.16, baseRadius: 1.0, grow: 0.2 },
-	crystal: { color: [0.2, 0.22, 0.4], strength: 0.2, baseRadius: 0.6, grow: 0.3 },
-	aeroform: { color: [0.6, 0.68, 0.66], strength: 0.06, baseRadius: 1.2, grow: 0.2 },
-	inert: { color: [0.33, 0.33, 0.31], strength: 0.12, baseRadius: 0.8, grow: 0.2 }
-};
-
-/**
- * The charge-beat ambient's own tint: the medium is the seal's element seen
- * faint, so it samples the row's ramp low and lifts a touch toward the paper.
- */
-export function ambientTint(element: VolumeElement): { r: number; g: number; b: number } {
-	const out = { r: 0, g: 0, b: 0 };
-	rampJs(element, 0.42, out);
-	out.r = out.r * 0.82 + 0.12;
-	out.g = out.g * 0.82 + 0.12;
-	out.b = out.b * 0.82 + 0.12;
-	return out;
 }

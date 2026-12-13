@@ -20,7 +20,6 @@ import { WashCover } from './cover.js';
 import { WashField } from './field.js';
 import { framePage, strikeDrawn } from './page.js';
 import { WASH_STYLE } from './table.js';
-import type { BodyPainter } from '../bodyPainter.js';
 import type { VolumeElement } from '../elements.js';
 import type { VolumeSubstrate } from '../substrate.js';
 
@@ -31,7 +30,8 @@ const RESIDUE_STAYS = 0.4;
 /** A lit page's shade under this is not worth painting the whole paper for. */
 const FAINTEST_SHADE = 0.01;
 
-export class WashPainter implements BodyPainter {
+export class WashPainter {
+	/** What the painter hangs under the volume's group, in seal space. */
 	readonly meshes: readonly THREE.Object3D[];
 	/** The compositor, one quad per run of the cover's tiles. It hangs in the stage's own scene. */
 	readonly #mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.Material>;
@@ -62,7 +62,10 @@ export class WashPainter implements BodyPainter {
 		this.meshes = [this.#mesh];
 	}
 
-	/** Builds the field's programs, which are the same for every element. */
+	/**
+	 * Builds the field's programs, which are the same for every element, so the
+	 * first cast does not pay for them inside its charge.
+	 */
 	warm(camera: THREE.Camera): void {
 		this.#field.warm(this.#renderer, camera);
 	}

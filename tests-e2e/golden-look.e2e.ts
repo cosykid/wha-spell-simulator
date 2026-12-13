@@ -82,8 +82,8 @@ const CLASSIC_SIGILS = [
 /**
  * The stage is seeded end to end and reads no clock, so its baselines are held
  * tight and the tolerance only absorbs Chromium's gradient dithering. Classic
- * jitters particles with `Math.random` — seeded per page below, but its
- * gradients still dither a hair differently across machines — so a classic
+ * jitters particles with `Math.random`. That is seeded per page below, but its
+ * gradients still dither a hair differently across machines, so a classic
  * baseline pins the composition rather than every pixel.
  */
 const MAX_DIFF_PIXEL_RATIO: Record<EffectStyle, number> = { stage: 0.005, classic: 0.02 };
@@ -145,21 +145,56 @@ const LOOK_CASES: LookCase[] = [
 	}))
 ];
 
+const EFFECT_CANVAS_TEST_ID = 'lab-effect-canvas';
+
+/**
+ * How many numbers the page had drawn before classic drew its first when the
+ * frozen baselines were recorded. Classic's stream starts that far into the
+ * seed, which keeps those baselines the frames it paints.
+ */
+const CLASSIC_STREAM_SKIP = 76;
+
+/** What the seeded stream is told, as the one argument an init script takes. */
+interface SeededStream {
+	skip: number;
+	canvasTestId: string;
+}
+
 /**
  * Classic spawns and jitters every particle with `Math.random`, so an unseeded
  * page paints a different frame each run. Seeding it in the page is the test's
- * job; the app keeps its real randomness. Installed only for classic cases —
- * the stage draws from its own seeded `Rng` and must not have its baselines
+ * job, and the app keeps its real randomness. Installed only for classic cases.
+ * The stage draws from its own seeded `Rng` and must not have its baselines
  * moved by something the app never does.
+ *
+ * The stream restarts when the effect canvas gives out its 2d context, which
+ * classic takes once as it is built. The page draws from `Math.random` before
+ * that, because three.js stamps a UUID on every object and its modules build
+ * scratch objects as they load. How many depends on which three.js classes the
+ * bundle keeps, so without the restart a change that never touches classic
+ * moves every particle.
  */
-function installSeededRandom(): void {
-	let state = 0x9e3779b9;
+function installSeededRandom({ skip, canvasTestId }: SeededStream): void {
+	const stride = 0x6d2b79f5;
+	const start = (0x9e3779b9 + Math.imul(skip, stride)) | 0;
+	let state = start;
 	Math.random = () => {
-		state = (state + 0x6d2b79f5) | 0;
+		state = (state + stride) | 0;
 		let t = Math.imul(state ^ (state >>> 15), 1 | state);
 		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
 		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 	};
+
+	const getContext = HTMLCanvasElement.prototype.getContext;
+	HTMLCanvasElement.prototype.getContext = function (
+		this: HTMLCanvasElement,
+		...args: Parameters<typeof getContext>
+	) {
+		if (args[0] === '2d' && this.dataset.testid === canvasTestId) {
+			state = start;
+		}
+		return getContext.apply(this, args);
+	} as typeof getContext;
 }
 
 function baselineName(caseId: string, atMs: number): string {
@@ -192,10 +227,13 @@ for (const lookCase of LOOK_CASES) {
 			);
 
 			if (lookCase.style === 'classic') {
-				await page.addInitScript(installSeededRandom);
+				await page.addInitScript(installSeededRandom, {
+					skip: CLASSIC_STREAM_SKIP,
+					canvasTestId: EFFECT_CANVAS_TEST_ID
+				});
 			}
 			await page.goto(labUrl(lookCase, atMs));
-			const effectCanvas = page.getByTestId('lab-effect-canvas');
+			const effectCanvas = page.getByTestId(EFFECT_CANVAS_TEST_ID);
 			await expect(effectCanvas).toHaveAttribute('data-effect-style', lookCase.style);
 			await expect(effectCanvas).toHaveAttribute('data-golden-frame', String(atMs));
 

@@ -7,10 +7,6 @@ by [`wash/`](wash/CLAUDE.md) as ink and wash into ONE merged body per element,
 over what that body casts on the paper. The charge-beat ambient is the same
 tracers drawn as motes.
 
-The marching-cubes skin that painted before the wash painter is still here,
-behind `?skin=mesh`, for a side-by-side. Every law below that names the skin is
-that path's, the chip law first among them. The CPU half is shared by both.
-
 Two documents rule this directory. How matter moves is
 [`../../../../docs/animation-flow.md`](../../../../docs/animation-flow.md). How
 it is painted is
@@ -30,11 +26,11 @@ cells/  ->  FieldTerm (in the cast's one FlowField)   +   Emitter (per channel)
               VolumeSubstrate.step: births, then every tracer of every channel
               moved by matter.ts in the flow, under one MOTION row
                                            |
-          +-----------------------------+-----------------------------+
-          |                             |                             |
-   wash/ WashPainter              MeshBody (?skin=mesh)        (golden tier reads
-   field, ground and sites        VolumeSkin, GroundWash,       the arrays directly)
-   images, one compositor pass    AmbientWashes
+                         +-----------------+-----------------+
+                         |                                   |
+                  wash/ WashPainter                  (golden tier reads
+                  field, ground and sites             the arrays directly)
+                  images, one compositor pass
 ```
 
 A cell writes its term and its channel's emitter. It never touches a mesh, a
@@ -49,10 +45,10 @@ CPU half. Pure arithmetic, no three.js, so a whole cast performs in plain Node
 for the golden tier:
 
 - [`substrate.ts`](substrate.ts): `VolumeSubstrate`. The cast's flow, its
-  seats, one neighbourhood per group, the one `step`, and the gauges the GPU
-  half and a hold cell read (`massCaught`, `groundMass`, `heatBand`, `drain`,
-  `presence`). Its `step` also hears how far the spell has let go and how far
-  through the afterglow the cast is (R-38).
+  seats, one neighbourhood per group, the one `step`, and the gauges the
+  painter and a hold cell read (`presence`, `spent`, `massCaught`). Its `step`
+  also hears how far the spell has let go and how far through the afterglow
+  the cast is (R-38).
 - [`channel.ts`](channel.ts): `VolumeChannel`, one track's seat. The emitter
   its cell writes, its tracers, and the facts about its row a cell may read
   (`grip`, `mouth`).
@@ -63,8 +59,8 @@ for the golden tier:
   off (`SHATTER`) and how much of itself matter has given up this far through
   the afterglow (`spentBy`).
 - [`elements.ts`](elements.ts): the response matrix. `MOTION` (how each of the
-  eight rows answers the flow, and its floor behavior) and `SKIN` (how its
-  field fuses), plus `volumeElementFor`, the sigil, element, inert resolution.
+  eight rows answers the flow, and its floor behavior), plus
+  `volumeElementFor`, the sigil, element, inert resolution.
 - [`unrest.ts`](unrest.ts): how each row's matter refuses to stand still.
   `UNREST` (the surge, the swing and the whip of every element) and the one
   `Unrest` a cast shares.
@@ -93,55 +89,32 @@ for the golden tier:
   runs [`hoodPasses.ts`](hoodPasses.ts) over it: each airborne pair met once,
   and the landed crowd counted on the paper.
 - [`census.ts`](census.ts): what a population measures out to. A channel's
-  reading, a grip's caught mass, the ground mass and the digests a cast
-  baseline quantizes, the residue's among them.
+  reading, a grip's caught mass and the digests a cast baseline quantizes,
+  the residue's among them.
 - [`residue.ts`](residue.ts): R-39. `RESIDUE`, what each row leaves, and the
   `Residue` a cast keeps: a [`stain.ts`](stain.ts) on the paper and a
   [`veil.ts`](veil.ts) in the air. [`lying.ts`](lying.ts) is one population as
   the stain and a lit page read it, each tracer at the thickness its channel
   lays it.
 - [`pool.ts`](pool.ts): how the one tracer budget is divided into seats, once.
-- [`ribbon.ts`](ribbon.ts), [`flowRibbon.ts`](flowRibbon.ts),
-  [`sheetDeposit.ts`](sheetDeposit.ts): the weave's material surface, R-23's
-  animated currents, and their flat deposits in the same shared field.
+- [`ribbon.ts`](ribbon.ts), [`flowRibbon.ts`](flowRibbon.ts): the weave's
+  material surface and R-23's animated currents.
 - [`trail.ts`](trail.ts): where each tracer has been, sampled by step count.
   The painter draws its strokes along it and nothing in the step reads it.
 - [`pigment.ts`](pigment.ts): the eight pigment ramps (JS and emitted GLSL)
-  and the rim inks, which both painters read, then the mesh body's ink-skin
-  rows and ground-wash rows.
+  and the rim inks the painter reads.
 - [`noise.ts`](noise.ts): the hash, the value noise, the curl, and `wander`,
   the path a lean or a foot takes when it must not circle.
 - [`tuning.ts`](tuning.ts): every shared dial. The step, the paint cadence,
-  the marching-cubes numbers, the chip-law constants, the excluded volume, the
-  kin and the heap.
+  the wake, the excluded volume, the kin, the heap and the bounds.
 
 GPU half. three.js, owned by the stage:
 
 - [`volumeStage.ts`](volumeStage.ts): the assembly. Warm, attach, paint,
-  present, detach, over one [`BodyPainter`](bodyPainter.ts).
+  present, detach, over the wash painter.
 - [`wash/`](wash/CLAUDE.md): the wash painter, which is the look. The images
   it splats the tracers into, the cover that says which part of the page they
   touch, the compositor that reads them, and one style row per element.
-- [`meshBody.ts`](meshBody.ts): the marching-cubes body behind `?skin=mesh`.
-  It assembles everything from here to the end of this list.
-- [`skin.ts`](skin.ts): `VolumeSkin`, which gathers a paint's deposits from the
-  live tracers, pulls them together, deposits them on the attached row's grid
-  and repolygonizes, then uploads only the vertices it wrote. It works through
-  three parts:
-  - [`cohesion.ts`](cohesion.ts): who keeps company with whom, as each
-    deposit's count and centroid inside the cohesion radius.
-  - [`marchingField.ts`](marchingField.ts): the field and the box of it a
-    paint touched. The ball and sheet deposits, the smoothing and the wipe
-    each walk only that box, and `smoothingPasses` turns a row's reach into
-    passes on its grid.
-  - [`polygonize.ts`](polygonize.ts): marching cubes over that box, triangle
-    for triangle what three's `MarchingCubes` emits, on any grid up to the
-    finest a row asks for.
-- [`inkSkin.ts`](inkSkin.ts): the watercolor-and-ink shader, one program per
-  element row.
-- [`groundWash.ts`](groundWash.ts): the paper-contact circle.
-- [`ambient.ts`](ambient.ts): the charge-beat washes over the shimmer
-  channel's tracers.
 
 ## Invariants and gotchas
 
@@ -168,19 +141,10 @@ integrated would part a fresh replay from an incremental one. Its swell and its
 lean average to nothing, so it moves matter in time and to one side and adds
 none. A channel shows only the share its cell asks for (`emitter.unrest`).
 
-**The chip law is the mesh skin's.** The wash painter polygonizes nothing, so
-of the four mitigations only the melt in `matter.ts` reaches its picture. Any
-metaball below about two grid cells polygonizes as an angular chip, which is
-the exact look this rework replaced. Four mitigations, all load-bearing: the
-binary deposit cutoff (`VOLUME.cutoff`, so a deposit is big enough to render
-round or not made at all), the cohesion loner floor (isolated deposits melt
-instead of chipping), the melt of an unfed row in `matter.ts` (a crown thins
-below the cutoff before it can freeze), and a base `strength` sized so a full
-ball clears two cells of every row's `SKIN` grid. Strength and `smoothing` are
-in world units, so a grid change refines the polygons and keeps every shape.
-Crystal is the one row allowed to lean the other way (it keeps its loners and
-the coarse 56 grid that cuts them into facets, where every other row runs 72),
-and `castVolume.test.ts` pins that it stays the only one.
+**An unfed row melts.** Where the spell lets go of a bodiless row its matter
+thins to nothing, steeply (`melt` in `MOTION`, read by `matter.ts`), so a crown
+fades out above the body instead of lingering over it. Water, earth and
+crystal are matter and do not melt.
 
 **Same medium merges, and moves as one.** Every non-shimmer channel adds into
 the one body, so a burst and the column standing in it fuse. They also share
@@ -189,7 +153,7 @@ take up each other's motion. The shimmer channel's deposit is zero by law and
 it crowds nothing: R-10's medium is motes in the air and may never merge into
 the manifestation it surrounds.
 
-**A painter is stateless per paint.** Everything it draws is rebuilt from the
+**The painter is stateless per paint.** Everything it draws is rebuilt from the
 live tracers every paint, so pixels are a pure function of CPU state, the
 camera and the cast clock. All determinism lives in `TracerPop`: seeded rng
 only, fixed 120Hz steps, churn and the neighbours' say on a stride
@@ -202,16 +166,11 @@ paints its final state. Painting every caught-up step is the catch-up spiral
 the prototype diagnosed. The picture may lag one sim step at high display
 rates. It never interpolates.
 
-**The mesh skin's fast paths change no pixel.** The field, its trimmed kernels,
-the bounded smoothing and the polygonizer reproduce three's `MarchingCubes`
-bit for bit, in the same cell and triangle order (the ink skin blends without
-sorting, so order is part of the picture). Cohesion visits pairs in any order
-because its sums are exact (float32 coordinates in [0, 1], fewer than 2048 of
-them, summed in doubles), and the noise memo returns the hash it would
-recompute. [`castSkin.test.ts`](../../../../tests/castSkin.test.ts) and
-[`castNoise.test.ts`](../../../../tests/castNoise.test.ts) pin each one
-against the code it replaced. A speedup that moves a float here is a look
-change, and has to be argued and re-baselined as one.
+**The noise memo changes no float.** `noise.ts` remembers the lattice hashes
+a step asks for more than once, and a remembered hash is the hash it would
+recompute. [`castNoise.test.ts`](../../../../tests/castNoise.test.ts) pins it
+against the code it replaced. A speedup that moves a float in the CPU half
+moves a cast baseline, and has to be argued and re-baselined as one.
 
 **A standing form is a steady flow.** A channel has a fixed number of seats
 and births arrive at `spawnPerSec * rate * (1 + 2.4 * punch)`. A form stands
@@ -247,7 +206,7 @@ relaxes toward its kin's motion at its row's `viscosity` plus
 `RIGIDITY_PER_FOCUS` per unit of lens above one. The plan's `focus` reaches
 here as `VolumeKey.focus` because no track owns it. `EXCLUDED.strength` is
 sized against the thin walls: too strong and it sprays a whirl's crown and
-breaks a gripless rotor into countable blobs, both chip-law failures.
+breaks a gripless rotor into countable blobs.
 
 **Three settled states.** Airborne, landed (`LANDED`: slides with the flow
 over the paper by its row's `slide`, spreads to its row's `edge`, drags, heaps
@@ -255,7 +214,7 @@ to its row's `heap` where the landed crowd is dense, and is lifted off again by
 an updraft past its row's `liftoff`) and set (`FROZEN`: matter slower than its
 row's `settleSpeed` once clear of the mouth, which neither spreads nor heaps
 nor melts). Only crystal sets, and `castVolume.test.ts` pins that it stays the
-only row, the way it pins the loner floor.
+only row.
 
 **A hard landing hops.** A row's `pool.splash` sends part of a fast landing
 back up and out, on no bearing in particular, and only once: the hop's own
@@ -343,12 +302,6 @@ time and adds what each does to the other to both. Its sums are symmetric by
 construction, so do not add a term to it that only one of a pair feels: put
 that in the per-tracer pass that follows.
 
-**The heat axis is measured, not declared.** `heatBand` reads the vertical
-band the visible mass occupies, so a held ball is hot at its own base wherever
-it hovers and a column keeps its paper-to-crown axis. Do not replace it with
-a declared reach: that is what painted every hold as spent crown. The mesh
-skin's ink reads it. The wash painter takes each row's own heat shares.
-
 **The pool is divided once, when the cast is built.** A share that moved with
 the live population would make one cell's state a function of another's.
 
@@ -371,10 +324,8 @@ nothing to keep in sync by hand.
 - **A new element row:** one row in each of `MOTION`, `UNREST`, `HABIT` (which
   may be `null`), `RESIDUE`, `RAMPS` and `INKS`, and a style row in
   `wash/rows/` with its line in `wash/table.ts`.
-  While the mesh body is kept it also owes `SKIN`, `INK_STYLE` and `WASH`.
-  `castVolume.test.ts`'s completeness test and the table's own type fail until
-  all of them exist. Argue the row from its look row's `@file` block, and keep
-  the loner floor under 0.5 unless the angular read is the design.
+  `castVolume.test.ts`'s completeness test and each table's own type fail
+  until all of them exist. Argue the row from its look row's `@file` block.
 - **A new mouth:** a member on `MOUTH`, a case in `birthAt`, and a cell that
   asks for it. A mouth says where matter is born. Where it goes is a term.
 - **A new per-element fact a cell needs:** a column in `MOTION`, read by the
@@ -384,7 +335,7 @@ nothing to keep in sync by hand.
   `matter.ts`. If it needs something the flow does not say, that is a new
   channel, and [`../field/CLAUDE.md`](../field/CLAUDE.md) has the recipe.
 - **A new gauge for the GPU half:** a method on `VolumeSubstrate` beside
-  `groundMass`, reading tracer state only.
+  `presence`, reading tracer state only.
 - **Never from here:** the score, a cell, or the look table (data, behind an
   ESLint wall: the `no-restricted-imports` rule in `eslint.config.js` names
   this directory).

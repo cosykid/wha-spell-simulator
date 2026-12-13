@@ -120,8 +120,8 @@ export function slide(
 ): boolean {
 	const rho = Math.hypot(parcel.x, parcel.y);
 	if (rho > 1e-4) {
-		// The spread runs out at the pool's edge, or a long fed cast grows its
-		// puddle to the grid walls and the skin clips it flat.
+		// The spread runs out at the pool's edge, or a long fed cast keeps
+		// widening its puddle for as long as it is fed.
 		const spread = pool.spread * smooth01((pool.edge - rho) / MATTER.spreadSoft) * dt;
 		parcel.vx += (parcel.x / rho) * spread;
 		parcel.vy += (parcel.y / rho) * spread;

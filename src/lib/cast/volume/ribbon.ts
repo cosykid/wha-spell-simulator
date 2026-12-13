@@ -44,27 +44,3 @@ export function ribbonPoint(ribbon: RibbonFlow, u: number, v: number, w: number,
 	out.y = sampleAcross + (stretchedY - sampleAcross) * pull;
 	out.z = 0.25 + w * 0.22 + (stretchedZ - 0.25 - w * 0.22) * pull;
 }
-
-const behind = { x: 0, y: 0, z: 0 };
-const ahead = { ...behind };
-const edge = { ...behind };
-
-/** The shared skin flattens along the surface as the solid is stretched. */
-export function ribbonNormal(ribbon: RibbonFlow, u: number, out: Vec3): void {
-	ribbonPoint(ribbon, Math.max(0, u - 0.005), 0, 0, behind);
-	ribbonPoint(ribbon, Math.min(1, u + 0.005), 0, 0, ahead);
-	ribbonPoint(ribbon, Math.min(1, u + 0.005), 1, 0, edge);
-	const tx = ahead.x - behind.x,
-		ty = ahead.y - behind.y,
-		tz = ahead.z - behind.z;
-	const wx = edge.x - ahead.x,
-		wy = edge.y - ahead.y,
-		wz = edge.z - ahead.z;
-	const nx = ty * wz - tz * wy,
-		ny = tz * wx - tx * wz,
-		nz = tx * wy - ty * wx;
-	const length = Math.hypot(nx, ny, nz) || 1;
-	out.x = nx / length;
-	out.y = ny / length;
-	out.z = nz / length;
-}

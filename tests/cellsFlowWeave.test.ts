@@ -7,7 +7,7 @@ import { readPresetSeal } from '../src/lib/ui/spellEffectLab.js';
 import { presetById } from '../src/lib/ui/spellEffectLabPresets.js';
 import { advanceTo, castFor, disposeCast, reportOf, reportsOf } from './castHarness.js';
 import { digest } from '../src/lib/cast/volume/census.js';
-import { ribbonNormal, ribbonPoint } from '../src/lib/cast/volume/ribbon.js';
+import { ribbonPoint } from '../src/lib/cast/volume/ribbon.js';
 import { WEAVE_CURRENTS } from '../src/lib/cast/score/tracks/weaveCurrents.js';
 
 const SIGILS = ['water', 'fire', 'wind-directs-air', 'aeroform', 'light'] as const;
@@ -76,9 +76,9 @@ test('[R-23] creative current replay is independent of display frame batching', 
 	}
 });
 
-test('[R-23] authored currents stay within the stage and have stable surface normals', () => {
-	const point = { x: 0, y: 0, z: 0 },
-		normal = { ...point };
+test('[R-23] authored currents stay within the stage and keep their width along the whole band', () => {
+	const near = { x: 0, y: 0, z: 0 },
+		far = { ...near };
 	for (const style of Object.values(WEAVE_CURRENTS)) {
 		for (const phase of [0, 1, 3, 6]) {
 			const ribbon = {
@@ -89,13 +89,14 @@ test('[R-23] authored currents stay within the stage and have stable surface nor
 				current: { ...style.current, phase, open: 1, attachment: 1 }
 			};
 			for (let i = 0; i <= 100; i++) {
-				for (const side of [-1, 1]) {
-					ribbonPoint(ribbon, i / 100, side, 0, point);
+				ribbonPoint(ribbon, i / 100, -1, 0, near);
+				ribbonPoint(ribbon, i / 100, 1, 0, far);
+				for (const point of [near, far]) {
 					assert.ok(Math.hypot(point.x, point.y) < 2.1);
 					assert.ok(point.z >= 0 && point.z < 3.5);
 				}
-				ribbonNormal(ribbon, i / 100, normal);
-				assert.ok(Math.abs(Math.hypot(normal.x, normal.y, normal.z) - 1) < 1e-6);
+				const across = Math.hypot(near.x - far.x, near.y - far.y, near.z - far.z);
+				assert.ok(across > 1e-3, 'the band has closed to a line');
 			}
 		}
 	}

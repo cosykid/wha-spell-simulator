@@ -8,8 +8,8 @@ edge: the wash inside it, the pigment pooled along it, the ink line drawn on
 it, the shine just inside it, the bleed outside it, and the flecks and strokes
 that left the body altogether.
 
-This is what the stage paints. The marching-cubes skin one directory up is kept
-behind `?skin=mesh` for a side-by-side and nothing else reaches it.
+This is the stage's one painter. [`../volumeStage.ts`](../volumeStage.ts) holds
+it, and nothing else draws a cast's matter.
 
 The ruling is the 2026-11-28 addendum of
 [`../../../../../docs/animation-volume.md`](../../../../../docs/animation-volume.md).
@@ -87,8 +87,8 @@ count and read only here. A change in this directory cannot move a cast
 baseline, only a look baseline.
 
 **The edge is found per pixel.** It comes from the sum and its slope at the
-pixel, so it is as sharp as the screen at any canvas size. This is why a body
-has no chips, and why no deposit cutoff or loner floor applies here.
+pixel, so it is as sharp as the screen at any canvas size, and a small body is
+as round as a large one.
 
 **A row is a hand and never a shape.** Where matter is comes from the tracers.
 A row decides how it is drawn: cut edge or soft, licked or puffed, in one piece
@@ -176,8 +176,9 @@ stage first renders. The compositor's program is the element's own and is
 built on `attach`, inside the charge.
 
 **The canvas is not multisampled.** Whole tiles and per-pixel edges have
-nothing for it to smooth. `VOLUME_ANTIALIAS` one directory up asks for it only
-under the mesh skin.
+nothing for it to smooth, so
+[`../../stage/surface.ts`](../../stage/surface.ts) never asks for a
+multisampled buffer.
 
 **`cast` is a reserved word in GLSL.** Name nothing `cast` in a program. A
 shader that does fails to compile only on the GPU, with the body gone.

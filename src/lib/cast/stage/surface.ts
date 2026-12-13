@@ -11,19 +11,19 @@
 
 import * as THREE from 'three';
 
-/** The context the effect layer needs: transparent, because it overlays the drawn paper. */
+/**
+ * The context the effect layer needs. Transparent, because it overlays the
+ * drawn paper. Not multisampled, because the painter lays whole tiles of the
+ * page and finds every edge it paints per pixel, so a multisampled buffer would
+ * be paid for on every frame and never seen.
+ */
 const CONTEXT_ATTRIBUTES = {
 	alpha: true,
+	antialias: false,
 	powerPreference: 'high-performance'
 } as const;
 
 export interface StageSurfaceOptions {
-	/**
-	 * Ask for a multisampled drawing buffer. Only a painter that draws bare
-	 * triangle edges needs one, and every frame pays for it, so it is off unless
-	 * asked for.
-	 */
-	antialias?: boolean;
 	/**
 	 * Keep the last frame readable after it is composited. The scripted-clock path
 	 * renders once and stops, and a screenshot of a swapped buffer is blank.
@@ -78,7 +78,6 @@ function rendererOn(
 		return new THREE.WebGLRenderer({
 			canvas,
 			...CONTEXT_ATTRIBUTES,
-			antialias: options.antialias ?? false,
 			preserveDrawingBuffer: options.preserveDrawingBuffer ?? false
 		});
 	} catch {
@@ -101,7 +100,6 @@ export function createStageSurface(
 		renderer = new THREE.WebGLRenderer({
 			canvas,
 			...CONTEXT_ATTRIBUTES,
-			antialias: options.antialias ?? false,
 			preserveDrawingBuffer: options.preserveDrawingBuffer ?? false
 		});
 	}

@@ -8,7 +8,6 @@
  */
 
 import { smooth01 } from './noise.js';
-import { WASH_GAUGE } from './tuning.js';
 import { VEIL } from './veil.js';
 import type { Crowded } from './neighbourhood.js';
 import type { Residue } from './residue.js';
@@ -80,20 +79,6 @@ export function measure(pop: Crowded, out: TracerReading): void {
 	out.reach = reach;
 	out.crest = crest;
 	out.speed = count > 0 ? speed / count : 0;
-}
-
-/** Live tracers on or near the paper, fade-weighted. The ground wash's gauge. */
-export function groundMass(pop: Crowded): number {
-	let mass = 0;
-	for (let i = 0; i < pop.capacity; i += 1) {
-		if (!pop.alive[i]) continue;
-		if (pop.pooled[i]) {
-			mass += 1;
-		} else if (pop.pos[i * 3 + 2] >= 0 && pop.pos[i * 3 + 2] < WASH_GAUGE.nearZ) {
-			mass += pop.fade[i];
-		}
-	}
-	return mass;
 }
 
 /**

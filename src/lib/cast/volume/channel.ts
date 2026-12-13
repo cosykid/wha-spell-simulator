@@ -49,7 +49,7 @@ const GROUP: Record<PlayedKind, FieldGroup> = {
 export class VolumeChannel {
 	readonly emitter: Emitter = blankEmitter();
 	readonly tracers: TracerPop;
-	/** Which track this seat belongs to, for the skin's own bookkeeping. */
+	/** Which track this seat belongs to, so the medium can be told from the spell's own matter. */
 	readonly kind: PlayedKind;
 	readonly group: FieldGroup;
 

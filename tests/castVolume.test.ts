@@ -1,9 +1,8 @@
 /**
  * The volume substrate's pure core: the per-element response matrix, the one
- * matter law every tracer obeys in the cast's one flow, the chip-law numbers
- * the skin depends on, and the one shared pool. The marching-cubes skin itself
- * is GPU-side geometry and the look tier owns its pixels. What is pinned here
- * is the CPU state that fully determines them.
+ * matter law every tracer obeys in the cast's one flow, and the one shared
+ * pool. The painter is GPU-side and the look tier owns its pixels. What is
+ * pinned here is the CPU state that fully determines them.
  *
  * Each physics case builds the smallest cast that shows its law: one
  * population, one or two field terms, one emitter, stepped the way
@@ -13,20 +12,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-	MOTION,
-	SKIN,
-	volumeElementFor,
-	type VolumeElement
-} from '../src/lib/cast/volume/elements.js';
-import {
-	INK_STYLE,
-	INKS,
-	WASH,
-	ambientTint,
-	rampGlsl,
-	rampJs
-} from '../src/lib/cast/volume/pigment.js';
+import { MOTION, volumeElementFor, type VolumeElement } from '../src/lib/cast/volume/elements.js';
+import { INKS, rampGlsl, rampJs } from '../src/lib/cast/volume/pigment.js';
 import { shapeAperture } from '../src/lib/cast/field/aperture.js';
 import {
 	blankSample,
@@ -38,12 +25,12 @@ import { createIntakeTerm } from '../src/lib/cast/field/intake.js';
 import { createJetTerm } from '../src/lib/cast/field/jet.js';
 import { createValveTerm } from '../src/lib/cast/field/valve.js';
 import { createWhirlTerm } from '../src/lib/cast/field/whirl.js';
-import { digest, groundMass } from '../src/lib/cast/volume/census.js';
+import { digest } from '../src/lib/cast/volume/census.js';
 import { MOUTH } from '../src/lib/cast/volume/emitter.js';
 import { Neighbourhood } from '../src/lib/cast/volume/neighbourhood.js';
 import { allocateSeats } from '../src/lib/cast/volume/pool.js';
 import { TracerPop } from '../src/lib/cast/volume/tracers.js';
-import { CHURN_STRIDE, STEP_S, TRACER_BUDGET, VOLUME } from '../src/lib/cast/volume/tuning.js';
+import { CHURN_STRIDE, STEP_S, TRACER_BUDGET } from '../src/lib/cast/volume/tuning.js';
 import { UNREST } from '../src/lib/cast/volume/unrest.js';
 import { scoreTracks } from '../src/lib/cast/score/compileScore.js';
 import { scoreFor } from './castHarness.js';
@@ -73,9 +60,6 @@ const ELEMENTS: VolumeElement[] = [
 test('every element row is complete, and resolution never returns undefined', () => {
 	for (const element of ELEMENTS) {
 		assert.ok(MOTION[element], `${element} has no motion row`);
-		assert.ok(SKIN[element], `${element} has no skin row`);
-		assert.ok(INK_STYLE[element], `${element} has no ink row`);
-		assert.ok(WASH[element], `${element} has no wash row`);
 		assert.ok(INKS[element], `${element} has no rim ink`);
 		const sample = { r: 0, g: 0, b: 0 };
 		rampJs(element, 0.5, sample);
@@ -98,8 +82,8 @@ test('elements literally behave differently: the motion table is not a palette s
 	// Water spreads where earth piles, and earth's mound outlives water's puddle.
 	assert.ok(MOTION.water.pool!.spread > 4 * MOTION.earth.pool!.spread);
 	assert.ok(MOTION.earth.pool!.ageRate < MOTION.water.pool!.ageRate);
-	// Both pools stop spreading inside the volume grid, or a long fed cast
-	// grows its puddle to the walls and the skin clips it into a glass slab.
+	// Both pools stop spreading close to the seal, or a long fed cast keeps
+	// widening its puddle for as long as it is fed.
 	assert.ok(MOTION.water.pool!.edge < 1.9 && MOTION.earth.pool!.edge < 1.9);
 	// Wind is the whip row and moves fastest. Aeroform is its slower cousin.
 	assert.ok(UNREST.wind.whip >= 4);
@@ -134,55 +118,20 @@ test('elements literally behave differently: the motion table is not a palette s
 	assert.ok(MOTION.inert.spawnPerSec <= 900);
 });
 
-test('the chip law: deposits are big enough to render round or not made at all', () => {
-	// A full-weight metaball must span at least two cells of its row's grid,
-	// or it polygonizes as the angular chip the bake-off rejected.
-	for (const element of ELEMENTS) {
-		const radiusCells = Math.sqrt((VOLUME.strength * 0.6) / VOLUME.subtract) * SKIN[element].grid;
-		assert.ok(radiusCells >= 2, `${element} full ball spans ${radiusCells.toFixed(2)} cells`);
-	}
-	assert.ok(VOLUME.cutoff >= 0.4, 'the binary deposit cutoff has been tuned away');
-	// Crystal is the one row allowed to keep its loners: facets are a choice
-	// there and only there.
-	for (const element of ELEMENTS) {
-		if (element !== 'crystal') {
-			assert.ok(SKIN[element].loner < 0.5, `${element} keeps chip-sized loners`);
-			assert.ok(
-				SKIN[element].grid > SKIN.crystal.grid,
-				`${element} cuts facets as coarse as crystal`
-			);
-		}
-	}
-	assert.ok(SKIN.crystal.loner >= 0.5);
-	assert.equal(SKIN.crystal.smoothing, 0);
-});
-
-test('rim inks run dark against their own washes: the contour is ink, never light', () => {
-	const wash = { r: 0, g: 0, b: 0 };
-	for (const element of ELEMENTS) {
-		const ink = INKS[element];
-		rampJs(element, INK_STYLE[element].heatBase, wash);
-		const inkValue = ink[0] + ink[1] + ink[2];
-		const washValue = wash.r + wash.g + wash.b;
-		assert.ok(inkValue < washValue, `${element} rim is brighter than its wash`);
-	}
-	// Water keeps the table's one glint; nothing else speculates.
-	for (const element of ELEMENTS) {
-		if (element !== 'water') {
-			assert.equal(INK_STYLE[element].glint, 0, `${element} glints`);
-		}
-	}
-	assert.ok(INK_STYLE.water.glint > 0);
-});
-
 test('the ramp GLSL and JS are the same fold', () => {
-	// The GLSL is emitted from the same stop list the JS samples, so checking
-	// the emitted source carries the stops is what "written twice" costs here.
+	// The GLSL is emitted from the same stop list the JS samples, so the stops
+	// it opens and closes on are what the JS fold returns at the two ends of
+	// the heat axis.
+	const glslVec = ({ r, g, b }: { r: number; g: number; b: number }) =>
+		`vec3(${[r, g, b].map((c) => c.toFixed(4)).join(', ')})`;
+	const end = { r: 0, g: 0, b: 0 };
 	for (const element of ELEMENTS) {
 		const source = rampGlsl(element);
 		assert.ok(source.includes('vec3 pigment(float heat)'), `${element} emits no pigment()`);
-		const tint = ambientTint(element);
-		assert.ok(tint.r >= 0 && tint.r <= 1 && tint.g >= 0 && tint.b >= 0);
+		rampJs(element, 0, end);
+		assert.ok(source.includes(`vec3 c = ${glslVec(end)};`), `${element} opens off its ramp`);
+		rampJs(element, 1, end);
+		assert.ok(source.includes(`mix(c, ${glslVec(end)},`), `${element} closes off its ramp`);
 	}
 });
 
@@ -282,7 +231,7 @@ test('water pools and spreads; earth lands and stays a mound', () => {
 	assert.equal(columnOf('fire', 500, 11, 2.5).pop.settled, 0);
 });
 
-test('fire melts where the spell lets go of it, so the crown cannot freeze into chips', () => {
+test('fire melts where the spell lets go of it, so the crown thins out above the body', () => {
 	const rig = rigFor('fire', 600, 21);
 	const term = column(rig);
 	const fire = run(rig, 2).pop;
@@ -462,19 +411,24 @@ test('one pool, divided once: seats follow demand and sum to the budget', () => 
 	assert.ok(seats[jetAt] > seats[shimmerAt]);
 });
 
-test('the ground gauge grows as matter lands and drains with the pool', () => {
-	const rig = rigFor('water', 500, 61);
-	column(rig);
-	run(rig, 1);
-	const early = groundMass(rig.pop);
-	run(rig, 1.5);
-	const landed = groundMass(rig.pop);
-	assert.ok(landed > early, 'nothing accumulated on the paper');
-	// The afterglow dries the pool out.
-	rig.emitter.rate = 0;
-	rig.emitter.drain = 1;
-	run(rig, 2.5);
-	assert.ok(groundMass(rig.pop) < landed * 0.4, 'the puddle never dries');
+test('a pool gathers where water lands, and the afterglow dries it out', () => {
+	// The pool a fed column leaves, and what is left of it a second after the
+	// feed stops.
+	const poolAfter = (drain: number) => {
+		const rig = rigFor('water', 500, 61);
+		column(rig);
+		run(rig, 4);
+		const landed = rig.pop.settled;
+		rig.emitter.rate = 0;
+		rig.emitter.drain = drain;
+		run(rig, 1);
+		return { landed, left: rig.pop.settled };
+	};
+	const kept = poolAfter(0);
+	assert.ok(kept.landed > 50, 'nothing gathered on the paper');
+	assert.ok(kept.left >= kept.landed * 0.9, 'a pool nothing drains dried out on its own');
+	const drained = poolAfter(1);
+	assert.ok(drained.left < drained.landed * 0.4, 'the puddle never dries');
 });
 
 /** Mean vertical velocity and the top of a population. */
